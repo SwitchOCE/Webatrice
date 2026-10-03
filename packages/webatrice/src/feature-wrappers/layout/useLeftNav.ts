@@ -6,6 +6,8 @@ import { useWebClient } from '@cockatrice/datatrice/react';
 import { server, rooms, games } from '@cockatrice/datatrice';
 import { useAppSelector } from '@app/store';
 import { RouteEnum } from '@app/types';
+
+import { useStaffNavOptions } from './useStaffNavOptions';
 export interface LeftNavOption {
   label: string;
   route: RouteEnum;
@@ -36,16 +38,11 @@ const BASE_OPTIONS: LeftNavOption[] = [
   { label: 'Replays', route: RouteEnum.REPLAYS },
 ];
 
-const MODERATOR_OPTIONS: LeftNavOption[] = [
-  { label: 'Administration', route: RouteEnum.ADMINISTRATION },
-  { label: 'Logs', route: RouteEnum.LOGS },
-];
-
 export function useLeftNav(): LeftNav {
   const joinedRooms = useAppSelector((state) => rooms.Selectors.getJoinedRooms(state));
   const joinedGames = useAppSelector(games.Selectors.getActiveGames);
   const isConnected = useAppSelector(server.Selectors.getIsConnected);
-  const isModerator = useAppSelector(server.Selectors.getIsUserModerator);
+  const staffOptions = useStaffNavOptions();
   const navigate = useNavigate();
   const webClient = useWebClient();
   const leaveGameRequest = useLeaveGame();
@@ -53,8 +50,8 @@ export function useLeftNav(): LeftNav {
   const [showCardImportDialog, setShowCardImportDialog] = useState(false);
 
   const options = useMemo<LeftNavOption[]>(
-    () => (isModerator ? [...BASE_OPTIONS, ...MODERATOR_OPTIONS] : BASE_OPTIONS),
-    [isModerator],
+    () => [...BASE_OPTIONS, ...staffOptions],
+    [staffOptions],
   );
 
   const state: LeftNavState = { anchorEl, showCardImportDialog, options };

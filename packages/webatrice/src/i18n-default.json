@@ -464,6 +464,83 @@
       "replayId": "Enter a replay ID (digits only)"
     }
   },
+  "CardArtRules": {
+    "title": "Card Art Rules",
+    "label": {
+      "card": "Card",
+      "cardPlaceholder": "Type a card name...",
+      "providerId": "ProviderId",
+      "mode": "Mode",
+      "reason": "Reason"
+    },
+    "column": {
+      "card": "Card",
+      "providerId": "ProviderId",
+      "mode": "Mode",
+      "reason": "Reason"
+    },
+    "button": {
+      "add": "Add rule",
+      "remove": "Remove rule",
+      "refresh": "Refresh"
+    }
+  },
+  "Developer": {
+    "table": {
+      "stats": "Server statistics",
+      "commands": "Command statistics"
+    },
+    "column": {
+      "statistic": "Statistic",
+      "value": "Value",
+      "command": "Command",
+      "count": "Count",
+      "totalMs": "Total ms",
+      "avgMs": "Avg ms"
+    },
+    "stat": {
+      "usersOnline": "Registered users online",
+      "modsOnline": "Moderators online",
+      "gamesRunning": "Games running",
+      "trafficSent": "Traffic sent (last tick)",
+      "trafficReceived": "Traffic received (last tick)",
+      "uptime": "Server uptime",
+      "snapshot": "Snapshot taken",
+      "liveMetrics": "Live Metrics",
+      "cardsInGames": "Cards in live games",
+      "totalCommands": "Total commands processed",
+      "avgCommandTime": "Avg command time",
+      "activeCommandTypes": "Active command types",
+      "stalls": "Event loop stalls",
+      "lastStall": "Last stall overshoot",
+      "worstStall": "Worst stall overshoot",
+      "gameStarts": "Game starts",
+      "avgGameStart": "Avg game start time"
+    },
+    "unit": {
+      "gib": "{value} GiB",
+      "mib": "{value} MiB",
+      "kib": "{value} KiB",
+      "bytes": "{value} bytes",
+      "seconds": "{value} s",
+      "milliseconds": "{value} ms",
+      "uptimeDays": "{days}d {hours}h {minutes}m",
+      "uptimeHours": "{hours}h {minutes}m"
+    },
+    "autoRefresh": {
+      "label": "Auto-refresh",
+      "tooltip": "Automatically request fresh server statistics at a fixed interval.",
+      "interval": "Refresh interval (seconds)",
+      "intervalTooltip": "Seconds between automatic refreshes."
+    },
+    "status": {
+      "updated": "Updated {time}",
+      "unavailable": "No server statistics available yet."
+    },
+    "button": {
+      "refresh": "Refresh server stats"
+    }
+  },
   "AccountActivationDialog": {
     "title": "Account Activation",
     "subtitle1": "Your account has not been activated yet.",

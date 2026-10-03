@@ -89,6 +89,7 @@ export function createMockWebClient() {
         reloadConfig: vi.fn(),
         shutdownServer: vi.fn(),
         updateServerMessage: vi.fn(),
+        resetUserPassword: vi.fn(),
       },
       moderator: {
         viewLogHistory: vi.fn(),
@@ -96,6 +97,19 @@ export function createMockWebClient() {
         warnUser: vi.fn(),
         warnHistory: vi.fn(),
         banHistory: vi.fn(),
+        grantReplayAccess: vi.fn(),
+        forceActivateUser: vi.fn(),
+        reportUserInfo: vi.fn(),
+        getUserAlts: vi.fn(),
+        getUserSessions: vi.fn(),
+        getModeratorLastLogins: vi.fn(),
+        removeUserAvatar: vi.fn(),
+        listCardArtRules: vi.fn(),
+        addCardArtRule: vi.fn(),
+        removeCardArtRule: vi.fn(),
+      },
+      developer: {
+        getServerStats: vi.fn(),
       },
     },
   } as unknown as WebClient;

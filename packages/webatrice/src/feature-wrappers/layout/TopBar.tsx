@@ -3,7 +3,7 @@ import { useLocation, useNavigate, generatePath, matchPath } from 'react-router-
 import {
   User, LogOut, Home as HomeIcon, Swords, Library, LibraryBig,
   UserCircle2, Settings as SettingsIcon, FileText, X, Circle, Grid3x3,
-  Keyboard, PanelLeftOpen,
+  Keyboard, PanelLeftOpen, ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -16,6 +16,7 @@ import { Images } from '@app/images';
 import { RouteEnum } from '@app/types';
 
 import { useShellLifecycle } from './ShellLifecycleContext';
+import { useStaffNavOptions, type StaffNavOption } from './useStaffNavOptions';
 
 const USER_MENU_ITEM_CLASS =
   'w-full flex items-center gap-2 px-3 py-2 text-sm text-text-secondary '
@@ -33,6 +34,7 @@ type TabType =
   | 'account'
   | 'logs'
   | 'player'
+  | 'staff' // Administration / Moderation / Card Art Rules / Developer
   | 'unknown';
 
 interface Tab {
@@ -56,6 +58,7 @@ const TYPE_ICON: Record<TabType, LucideIcon> = {
   account: UserCircle2,
   logs: FileText,
   player: User,
+  staff: ShieldCheck,
   unknown: FileText,
 };
 
@@ -74,6 +77,7 @@ export default function TopBar() {
   const leaveGameRequest = useLeaveGame();
 
   const user = useAppSelector(server.Selectors.getUser);
+  const staffOptions = useStaffNavOptions();
   const serverName = useAppSelector(server.Selectors.getName);
   const isConnected = useAppSelector(server.Selectors.getIsConnected);
   const connectionHealth = useAppSelector(server.Selectors.getConnectionHealth);
@@ -378,6 +382,8 @@ export default function TopBar() {
             phaseTrackPinned={phaseTrackPinned}
             onTogglePhaseTrackPinned={() => setPhaseTrackPinned(!phaseTrackPinned)}
             onOpenShortcuts={() => navigate(generatePath(RouteEnum.SHORTCUTS))}
+            staffOptions={staffOptions}
+            onOpenStaffPage={(option) => navigate(generatePath(option.route))}
             onSignOut={() => webClient.request.authentication.disconnect()}
           />
         </div>
@@ -455,6 +461,8 @@ interface UserMenuProps {
   phaseTrackPinned: boolean;
   onTogglePhaseTrackPinned: () => void;
   onOpenShortcuts: () => void;
+  staffOptions: StaffNavOption[];
+  onOpenStaffPage: (option: StaffNavOption) => void;
   onSignOut: () => void;
 }
 
@@ -465,6 +473,8 @@ function UserMenu({
   phaseTrackPinned,
   onTogglePhaseTrackPinned,
   onOpenShortcuts,
+  staffOptions,
+  onOpenStaffPage,
   onSignOut,
 }: UserMenuProps) {
   const [open, setOpen] = useState(false);
@@ -547,6 +557,20 @@ function UserMenu({
             <Keyboard size={14} />
             <span className="flex-1 text-left">Shortcuts</span>
           </button>
+          {staffOptions.length > 0 && <div className="my-1 border-t border-border-subtle" />}
+          {staffOptions.map((option) => (
+            <button
+              key={option.route}
+              onClick={() => {
+                setOpen(false);
+                onOpenStaffPage(option);
+              }}
+              className={USER_MENU_ITEM_CLASS}
+            >
+              <ShieldCheck size={14} />
+              <span className="flex-1 text-left">{option.label}</span>
+            </button>
+          ))}
           <div className="my-1 border-t border-border-subtle" />
           <button
             onClick={() => {
@@ -572,6 +596,13 @@ function routeMatches(pathname: string, route: string): boolean {
   }
   return matchPath({ path: route, end: true }, pathname) !== null;
 }
+
+const STAFF_TABS: { key: string; title: string; route: RouteEnum }[] = [
+  { key: 'administration', title: 'Administration', route: RouteEnum.ADMINISTRATION },
+  { key: 'moderation', title: 'Moderation', route: RouteEnum.MODERATION },
+  { key: 'card-art-rules', title: 'Card Art Rules', route: RouteEnum.CARD_ART_RULES },
+  { key: 'developer', title: 'Developer', route: RouteEnum.DEVELOPER },
+];
 
 /** Build a transient tab for the current route if it's one of the
  *  non-primary pages (Decks, Settings, Account, Logs, Player). Returns
@@ -603,6 +634,10 @@ function detectTransientTab(pathname: string): Tab | null {
   }
   if (matchPath({ path: RouteEnum.LOGS, end: true }, pathname)) {
     return { key: 'logs', type: 'logs', title: 'Logs', route: pathname, closeable: true };
+  }
+  const staffTab = STAFF_TABS.find(({ route }) => matchPath({ path: route, end: true }, pathname));
+  if (staffTab) {
+    return { key: staffTab.key, type: 'staff', title: staffTab.title, route: pathname, closeable: true };
   }
   const playerMatch = matchPath({ path: RouteEnum.PLAYER, end: true }, pathname);
   if (playerMatch) {
