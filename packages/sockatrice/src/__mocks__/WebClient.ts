@@ -126,6 +126,7 @@ const game = {
   turnReversed: vi.fn(),
   zoneDumped: vi.fn(),
   zonePropertiesChanged: vi.fn(),
+  deckSelected: vi.fn(),
 };
 
 const admin = {

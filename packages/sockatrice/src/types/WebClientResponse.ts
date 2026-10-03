@@ -161,6 +161,8 @@ export interface IGameResponse {
   turnReversed(gameId: number, reversed: boolean): void;
   zoneDumped(gameId: number, playerId: number, data: Event_DumpZone): void;
   zonePropertiesChanged(gameId: number, playerId: number, data: Event_ChangeZoneProperties): void;
+  // Optional so existing IGameResponse implementations keep compiling.
+  deckSelected?(gameId: number, deckList: string): void;
 }
 
 export interface IAdminResponse {
