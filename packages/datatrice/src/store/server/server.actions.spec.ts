@@ -93,7 +93,7 @@ describe('Actions', () => {
   });
 
   it('updateInfo', () => {
-    const info = { name: 'Servatrice', version: '2.0' };
+    const info = { name: 'Servatrice', version: '2.0', supportsPasswordHash: false };
     expect(Actions.updateInfo({ info })).toEqual({ type: Types.UPDATE_INFO, payload: { info } });
   });
 

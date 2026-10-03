@@ -22,7 +22,7 @@ export const disconnectedState: Partial<RootState> = {
     connectionHealth: { missedPongs: 0, silentForMs: 0 },
     connectUnreachable: false,
     loginFailureCode: null,
-    info: { message: null, name: null, version: null },
+    info: { message: null, name: null, version: null, supportsPasswordHash: false },
     logs: { room: [], game: [], chat: [] },
     user: null,
     users: {},

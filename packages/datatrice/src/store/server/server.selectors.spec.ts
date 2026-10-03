@@ -32,17 +32,22 @@ describe('Selectors', () => {
   });
 
   it('getMessage → returns info.message', () => {
-    const state = makeServerState({ info: { message: 'Welcome!', name: null, version: null } });
+    const state = makeServerState({ info: { message: 'Welcome!', name: null, version: null, supportsPasswordHash: false } });
     expect(Selectors.getMessage(rootState(state))).toBe('Welcome!');
   });
 
   it('getName → returns info.name', () => {
-    const state = makeServerState({ info: { message: null, name: 'Servatrice', version: null } });
+    const state = makeServerState({ info: { message: null, name: 'Servatrice', version: null, supportsPasswordHash: false } });
     expect(Selectors.getName(rootState(state))).toBe('Servatrice');
   });
 
+  it('getSupportsPasswordHash → returns info.supportsPasswordHash', () => {
+    const state = makeServerState({ info: { message: null, name: null, version: null, supportsPasswordHash: true } });
+    expect(Selectors.getSupportsPasswordHash(rootState(state))).toBe(true);
+  });
+
   it('getVersion → returns info.version', () => {
-    const state = makeServerState({ info: { message: null, name: null, version: '2.9.0' } });
+    const state = makeServerState({ info: { message: null, name: null, version: '2.9.0', supportsPasswordHash: false } });
     expect(Selectors.getVersion(rootState(state))).toBe('2.9.0');
   });
 

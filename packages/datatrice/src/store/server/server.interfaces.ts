@@ -88,6 +88,8 @@ export interface ServerStateInfo {
   message: string | null;
   name: string | null;
   version: string | null;
+  /** Server advertised `SupportsPasswordHash`; gates the password-check prompt on account edits. */
+  supportsPasswordHash: boolean;
 }
 
 export interface ServerStateLogs {
