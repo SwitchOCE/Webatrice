@@ -440,6 +440,9 @@
       "malformed": "unexpected response"
     }
   },
+  "DeckBanner": {
+    "label": "Banner Card"
+  },
   "DeckHistory": {
     "undo": "Undo",
     "redo": "Redo",
@@ -471,6 +474,14 @@
   "DeckSidebar": {
     "saveFailed": "The deck could not be saved.",
     "retrySave": "Retry"
+  },
+  "DeckTags": {
+    "label": "Tags",
+    "add": "Add Tag",
+    "placeholder": "Add a new tag (e.g., Aggro)",
+    "remove": "Remove tag {tag}",
+    "empty": "Tag name cannot be empty!",
+    "duplicate": "This tag already exists."
   },
   "AccountActivationDialog": {
     "title": "Account Activation",
