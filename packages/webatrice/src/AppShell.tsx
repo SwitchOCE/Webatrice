@@ -6,6 +6,7 @@ import './AppShell.css';
 
 import { ToastProvider } from '@app/components';
 import { useSyncLocaleToStore } from '@app/hooks';
+import { useApplyLanguagePreference } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
 import { PrivateMessageNotifier } from '@app/features/player';
@@ -18,6 +19,7 @@ import { appShellLifecycle } from './appShellLifecycle';
 // live in index.css so we control them without MUI's opinions.
 function AppShell() {
   useSyncLocaleToStore();
+  useApplyLanguagePreference();
 
   useEffect(() => {
     window.onbeforeunload = () => true;
