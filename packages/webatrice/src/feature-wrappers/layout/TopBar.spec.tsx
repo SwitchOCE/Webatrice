@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 
 import { connectedState, renderWithProviders } from '../../__test-utils__';
@@ -62,5 +62,17 @@ describe('TopBar shell lifecycle port', () => {
 
     expect(lifecycle.onIdentityChanged).not.toHaveBeenCalled();
     expect(window.localStorage.getItem(OWNER_KEY)).toBe(IDENTITY);
+  });
+});
+
+describe('TopBar user menu', () => {
+  it('opens the debug log', () => {
+    renderTopBar();
+
+    fireEvent.click(screen.getByRole('button', { name: /testUser/ }));
+    fireEvent.click(screen.getByRole('button', { name: /TopBar\.userMenu\.debugLog/ }));
+
+    expect(screen.getByRole('dialog', { name: /DebugLogDialog\.title/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sign out/ })).not.toBeInTheDocument();
   });
 });

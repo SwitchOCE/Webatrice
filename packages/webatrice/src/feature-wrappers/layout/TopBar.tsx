@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, generatePath, matchPath } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   User, LogOut, Home as HomeIcon, Swords, Library, LibraryBig,
   UserCircle2, Settings as SettingsIcon, FileText, X, Circle, Grid3x3,
   Keyboard, PanelLeftOpen,
+  ScrollText,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -13,6 +15,7 @@ import { useAppSelector } from '@app/store';
 import { useWebClient } from '@cockatrice/datatrice/react';
 import { useLeaveGame, usePhaseTrackPinnedSetting, useSnapGridSetting } from '@app/hooks';
 import { Images } from '@app/images';
+import { DebugLogDialog } from '@app/dialogs';
 import { RouteEnum } from '@app/types';
 
 import { useShellLifecycle } from './ShellLifecycleContext';
@@ -467,7 +470,9 @@ function UserMenu({
   onOpenShortcuts,
   onSignOut,
 }: UserMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [debugLogOpen, setDebugLogOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -547,6 +552,16 @@ function UserMenu({
             <Keyboard size={14} />
             <span className="flex-1 text-left">Shortcuts</span>
           </button>
+          <button
+            onClick={() => {
+              setOpen(false);
+              setDebugLogOpen(true);
+            }}
+            className={USER_MENU_ITEM_CLASS}
+          >
+            <ScrollText size={14} />
+            <span className="flex-1 text-left">{t('TopBar.userMenu.debugLog')}</span>
+          </button>
           <div className="my-1 border-t border-border-subtle" />
           <button
             onClick={() => {
@@ -559,6 +574,7 @@ function UserMenu({
           </button>
         </div>
       )}
+      <DebugLogDialog isOpen={debugLogOpen} onClose={() => setDebugLogOpen(false)} />
     </div>
   );
 }

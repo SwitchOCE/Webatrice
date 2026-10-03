@@ -294,6 +294,15 @@
       "yue": "Cantonese"
     }
   },
+  "DebugLogDialog": {
+    "title": "Debug Log",
+    "logLabel": "Client log",
+    "clearOnClose": "Clear log when closing",
+    "clear": "Clear log",
+    "copy": "Copy to clipboard",
+    "copied": "Copied",
+    "copyFailed": "The browser blocked the clipboard. Select the text and copy it instead."
+  },
   "CardImportForm": {
     "steps": {
       "importFiles": "Import files",
@@ -426,6 +435,11 @@
       "deck.addCard": "Add card",
       "deck.removeCard": "Remove card",
       "room.sendMessage": "Send message"
+    }
+  },
+  "TopBar": {
+    "userMenu": {
+      "debugLog": "View debug log"
     }
   },
   "AccountActivationDialog": {
@@ -654,7 +668,13 @@
   },
   "SettingsGeneral": {
     "group": {
-      "language": "Language"
+      "language": "Language",
+      "diagnostics": "Diagnostics"
+    },
+    "debugLog": {
+      "label": "Debug log",
+      "description": "Recent client messages, to copy into a bug report. Kept in memory only; passwords are left out.",
+      "button": "View debug log"
     },
     "language": {
       "label": "Language",
