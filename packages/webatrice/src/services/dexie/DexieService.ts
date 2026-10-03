@@ -1,7 +1,8 @@
 import Dexie from 'dexie';
 
 import { schemaV1 } from './DexieSchemas/v1.schema';
-import { Stores, schemaV2 } from './DexieSchemas/v2.schema';
+import { schemaV2 } from './DexieSchemas/v2.schema';
+import { Stores, schemaV5 } from './DexieSchemas/v5.schema';
 
 class DexieService {
   private db: Dexie = new Dexie('Webatrice');
@@ -9,6 +10,7 @@ class DexieService {
   constructor() {
     schemaV1(this.db);
     schemaV2(this.db);
+    schemaV5(this.db);
   }
 
   get settings() {
@@ -43,6 +45,38 @@ class DexieService {
   // survives a page reload — see the note on Stores.SCRYFALL_CACHE.
   get scryfallCache() {
     return this.db.table(Stores.SCRYFALL_CACHE);
+  }
+
+  get cardSources() {
+    return this.db.table(Stores.CARD_SOURCES);
+  }
+
+  get setPreferences() {
+    return this.db.table(Stores.SET_PREFERENCES);
+  }
+
+  get cardDataSettings() {
+    return this.db.table(Stores.CARD_DATA_SETTINGS);
+  }
+
+  /**
+   * Run `work` in one read-write transaction over the card-data tables, so a
+   * failed import or rebuild leaves the previous database untouched.
+   */
+  cardDataTransaction<T>(work: () => Promise<T>): Promise<T> {
+    return this.db.transaction(
+      'rw',
+      [
+        Stores.CARDS,
+        Stores.SETS,
+        Stores.TOKENS,
+        Stores.FORMATS,
+        Stores.INFO,
+        Stores.CARD_SOURCES,
+        Stores.SET_PREFERENCES,
+      ],
+      work,
+    );
   }
 
   testConnection() {
