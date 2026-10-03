@@ -3,9 +3,10 @@ import { Route, Routes } from 'react-router-dom';
 import { RouteEnum } from '@app/types';
 import { Account } from '@app/features/account';
 import { Decks, DeckEditor } from '@app/features/decks';
-import { Game } from '@app/features/game';
+import { Game, GameReplay } from '@app/features/game';
 import { Logs } from '@app/features/logs';
 import { Player } from '@app/features/player';
+import { Replays } from '@app/features/replays';
 import { Login } from '@app/features/login';
 import { Room } from '@app/features/rooms';
 import { Server } from '@app/features/server';
@@ -24,6 +25,8 @@ const AppShellRoutes = () => (
       <Route path={RouteEnum.GAME} element={<Game />} />
       <Route path={RouteEnum.LOGS} element={<Logs />} />
       <Route path={RouteEnum.PLAYER} element={<Player />} />
+      <Route path={RouteEnum.REPLAYS} element={<Replays />} />
+      <Route path={RouteEnum.REPLAY} element={<GameReplay />} />
       <Route path={RouteEnum.ROOM} element={<Room />} />
       <Route path={RouteEnum.SERVER} element={<Server />} />
       <Route path={RouteEnum.SETTINGS} element={<Settings />} />
