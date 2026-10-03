@@ -65,7 +65,7 @@ describe('deckColorIdentity', () => {
     ({ name: 'x', quantity: 1, category, colors, lookupSource: 'dexie' });
 
   it('collects main and side colors in WUBRG order', () => {
-    expect(deckColorIdentity([card('main', ['G', 'U']), card('side', ['W']), card('main')])).toBe('WUG');
+    expect(deckColorIdentity([card('main', ['G', 'U']), card('sideboard', ['W']), card('main')])).toBe('WUG');
   });
 
   it('is empty for colorless decks', () => {

@@ -100,7 +100,7 @@ const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 export function deckColorIdentity(cards: readonly DeckCard[]): string {
   const colors = new Set<string>();
   for (const card of cards) {
-    if (card.category === 'main' || card.category === 'side') {
+    if (card.category === 'main' || card.category === 'sideboard') {
       card.colors?.forEach((color) => colors.add(color));
     }
   }
