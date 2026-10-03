@@ -99,4 +99,23 @@ describe('useUserDisplay', () => {
     });
     expect(webClient.request.session.removeFromIgnoreList).toHaveBeenCalledWith('target');
   });
+
+  it('reports whether the user is online', () => {
+    const online = { ...connectedState, server: { ...(connectedState.server as RootState['server']), users: { bob: {} as never } } };
+    expect(setup(online, 'bob').result.current.isOnline).toBe(true);
+    expect(setup(online, 'carol').result.current.isOnline).toBe(false);
+  });
+
+  it('onShowGames closes the menu and opens the games dialog until closeGamesDialog', () => {
+    const { result } = setup(connectedState, 'someUser');
+    act(() => {
+      result.current.handleClick({ clientX: 1, clientY: 1, preventDefault: vi.fn() } as never);
+    });
+    act(() => result.current.onShowGames());
+    expect(result.current.position).toBeNull();
+    expect(result.current.gamesDialogOpen).toBe(true);
+
+    act(() => result.current.closeGamesDialog());
+    expect(result.current.gamesDialogOpen).toBe(false);
+  });
 });

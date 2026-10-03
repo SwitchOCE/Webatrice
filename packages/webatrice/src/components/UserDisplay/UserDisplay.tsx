@@ -4,6 +4,7 @@ import { Images } from '@app/images';
 import { ServerInfo_User } from '@cockatrice/sockatrice/generated';
 import { RouteEnum } from '@app/types';
 import { UserBadges } from '../UserBadges/UserBadges';
+import UserGamesDialog from '../UserGamesDialog/UserGamesDialog';
 import UserActionsMenu from './UserActionsMenu';
 import { useUserDisplay } from './useUserDisplay';
 
@@ -19,12 +20,16 @@ const UserDisplay = ({ user }: UserDisplayProps) => {
     position,
     isABuddy,
     isIgnored,
+    isOnline,
+    gamesDialogOpen,
     handleClick,
     handleClose,
     onAddBuddy,
     onRemoveBuddy,
     onAddIgnore,
     onRemoveIgnore,
+    onShowGames,
+    closeGamesDialog,
   } = useUserDisplay(name);
 
   return (
@@ -48,8 +53,11 @@ const UserDisplay = ({ user }: UserDisplayProps) => {
           onRemoveBuddy={onRemoveBuddy}
           onAddIgnore={onAddIgnore}
           onRemoveIgnore={onRemoveIgnore}
+          isOnline={isOnline}
+          onShowGames={onShowGames}
         />
       )}
+      {gamesDialogOpen && <UserGamesDialog userName={name} onClose={closeGamesDialog} />}
     </div>
   );
 };

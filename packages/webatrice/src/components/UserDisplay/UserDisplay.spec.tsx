@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders, connectedState, makeUser, createMockWebClient } from '../../__test-utils__';
 import UserDisplay from './UserDisplay';
 
@@ -42,5 +42,26 @@ describe('UserDisplay', () => {
 
     const link = screen.getByRole('link', { name: /TestPlayer/ });
     expect(link).toHaveAttribute('href', '/player/TestPlayer');
+  });
+
+  it('opens the games of the user from the context menu while they are online', () => {
+    const user = makeUser({ name: 'TestPlayer', country: 'us' });
+    const state = { ...connectedState, server: { ...(connectedState.server as any), users: { TestPlayer: user } } };
+    renderWithProviders(<UserDisplay user={user} />, { preloadedState: state });
+
+    fireEvent.contextMenu(screen.getByText('TestPlayer'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /UserActionsMenu\.showGames/ }));
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'UserGamesDialog.title' })).toBeInTheDocument();
+    expect(mockWebClient.request.session.getGamesOfUser).toHaveBeenCalledWith('TestPlayer');
+  });
+
+  it('disables Show games for an offline user, as desktop does', () => {
+    const user = makeUser({ name: 'TestPlayer', country: 'us' });
+    renderWithProviders(<UserDisplay user={user} />, { preloadedState: connectedState });
+
+    fireEvent.contextMenu(screen.getByText('TestPlayer'));
+    expect(screen.getByRole('menuitem', { name: /UserActionsMenu\.showGames/ })).toBeDisabled();
   });
 });

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { CALLOUT_BOUNDARY_REGEX, CARD_CALLOUT_REGEX, MENTION_REGEX, RouteEnum, URL_REGEX } from '@app/types';
 import UserActionsMenu from '../UserDisplay/UserActionsMenu';
+import UserGamesDialog from '../UserGamesDialog/UserGamesDialog';
 import { useUserDisplay } from '../UserDisplay/useUserDisplay';
 import CardCallout from './CardCallout';
 import { useParsedMessage } from './useMessage';
@@ -62,12 +63,16 @@ const PlayerLink = ({ name, label = name }: PlayerLinkProps) => {
     position,
     isABuddy,
     isIgnored,
+    isOnline,
+    gamesDialogOpen,
     handleClick,
     handleClose,
     onAddBuddy,
     onRemoveBuddy,
     onAddIgnore,
     onRemoveIgnore,
+    onShowGames,
+    closeGamesDialog,
   } = useUserDisplay(name);
   return (
     <>
@@ -90,8 +95,11 @@ const PlayerLink = ({ name, label = name }: PlayerLinkProps) => {
           onRemoveBuddy={onRemoveBuddy}
           onAddIgnore={onAddIgnore}
           onRemoveIgnore={onRemoveIgnore}
+          isOnline={isOnline}
+          onShowGames={onShowGames}
         />
       )}
+      {gamesDialogOpen && <UserGamesDialog userName={name} onClose={closeGamesDialog} />}
     </>
   );
 };

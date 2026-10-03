@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, generatePath } from 'react-router-dom';
-import { MessageSquare, UserRoundPlus, UserRoundMinus, VolumeX, Volume2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Gamepad2, MessageSquare, UserRoundPlus, UserRoundMinus, VolumeX, Volume2 } from 'lucide-react';
 
 import { RouteEnum } from '@app/types';
 
@@ -20,6 +21,9 @@ interface UserActionsMenuProps {
   onRemoveBuddy: () => void;
   onAddIgnore: () => void;
   onRemoveIgnore: () => void;
+  // Desktop enables "Show this user's games" only while the user is online.
+  isOnline?: boolean;
+  onShowGames?: () => void;
 }
 
 /**
@@ -27,7 +31,8 @@ interface UserActionsMenuProps {
  * `UserDisplay` (buddies / players-online lists) and any chat surface
  * that wants to expose the same actions on message-author names (see
  * `Message.PlayerLink`). Cockatrice-parity items: Private chat (opens
- * the Player page's chat panel), buddy toggle, ignore toggle.
+ * the Player page's chat panel), Show this user's games (opens
+ * `UserGamesDialog`), buddy toggle, ignore toggle.
  *
  * Closes on outside click, Escape, or after any option is chosen.
  * Portalled into `document.body` so it isn't clipped by ancestors with
@@ -44,7 +49,10 @@ export default function UserActionsMenu({
   onRemoveBuddy,
   onAddIgnore,
   onRemoveIgnore,
+  isOnline = false,
+  onShowGames,
 }: UserActionsMenuProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -74,7 +82,7 @@ export default function UserActionsMenu({
   // Clamp the menu inside the viewport so a click near the bottom or
   // right edge doesn't spawn a menu that runs off-screen.
   const MENU_W = 200;
-  const MENU_H = 160;
+  const MENU_H = 192;
   const left = Math.min(x, window.innerWidth - MENU_W - 8);
   const top = Math.min(y, window.innerHeight - MENU_H - 8);
 
@@ -98,6 +106,17 @@ export default function UserActionsMenu({
          *  the PrivateChat panel for this user. */}
         <MessageSquare size={14} /> Private chat
       </NavLink>
+      {onShowGames && (
+        <button
+          type="button"
+          onClick={onShowGames}
+          disabled={!isOnline}
+          className={`${MENU_ITEM_CLASS} disabled:opacity-40 disabled:pointer-events-none`}
+          role="menuitem"
+        >
+          <Gamepad2 size={14} /> {t('UserActionsMenu.showGames')}
+        </button>
+      )}
       <div className="my-1 border-t border-border-subtle" />
       {!isABuddy ? (
         <button
