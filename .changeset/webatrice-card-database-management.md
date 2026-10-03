@@ -2,7 +2,7 @@
 '@cockatrice/webatrice': minor
 ---
 
-Card database management, matching desktop's Card Database menu. The card-import dialog now has tabs for the Oracle import, the loaded data, Manage sets, custom tokens and card sources.
+Card database management, matching desktop's Card Database menu. The card-import dialog now has tabs for the Oracle import, the loaded data, Manage sets and custom tokens.
 
 **Sources and reload.** Every imported file (cards.xml, tokens.xml, spoiler.xml, custom set files, editor tokens) is kept as a source, and the card tables are rebuilt from all of them in desktop's load order inside one transaction: the first file to define a card wins, later files add printings. Re-importing a file replaces the one of the same kind, custom sets can be added and removed, "Reload card database" re-derives everything, and a malformed file leaves the previous database untouched. The loaded-data tab lists each file with its counts, origin, version and import time.
 
@@ -12,6 +12,8 @@ Card database management, matching desktop's Card Database menu. The card-import
 
 **Custom tokens.** Add tokens (refusing names already in use), edit color, P/T and annotation, remove them and export them as `TK.xml`.
 
-**Card sources.** An ordered list of picture URL templates (desktop's defaults and placeholders) is tried per printing after the card's own picture URL and before the Scryfall fallback; a failed image moves on to the next URL. `CardSourcesSettings` is exported for the Settings page.
+**Card sources.** Settings › Card Sources edits an ordered list of picture URL templates (desktop's defaults and placeholders), tried per printing after the card's own picture URL and before the Scryfall fallback; a failed image moves on to the next URL.
+
+**Storage.** Settings › Storage counts the loaded card files, set preferences and download settings. "Delete card data" also removes the loaded files, so a reload cannot bring the cards back, and keeps set preferences and download URLs.
 
 Existing imports are migrated (Dexie v7) without a re-import.
