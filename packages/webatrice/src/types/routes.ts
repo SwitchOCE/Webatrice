@@ -10,6 +10,7 @@ export enum RouteEnum {
   ACCOUNT = '/account',
   ADMINISTRATION = '/administration',
   REPLAYS = '/replays',
+  REPLAY = '/replay/:replayKey',
   SETTINGS = '/settings',
   SHORTCUTS = '/shortcuts',
   INITIALIZE = '/initialize',
