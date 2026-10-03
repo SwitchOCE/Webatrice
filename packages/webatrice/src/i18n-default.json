@@ -293,6 +293,62 @@
       "retry": "Try again"
     }
   },
+  "AlertDialog": {
+    "details": "Show details"
+  },
+  "ReportUserDialog": {
+    "title": "Report User",
+    "info": "Reports are reviewed by moderators. False reports may result in account penalties.",
+    "detailsGroup": "Report Details",
+    "reportedUser": "Reported User:",
+    "gameId": "Game ID:",
+    "gameIdPlaceholder": "(Optional) Enter game ID if available",
+    "gameIdTooltip": "If the report is related to a specific game, enter its ID.",
+    "categoryGroup": "Category",
+    "category": "Category:",
+    "descriptionGroup": "Description",
+    "descriptionPlaceholder": "Please describe what happened. Include dates, game details, or any evidence if available.",
+    "chatGroup": "Chat Log Context",
+    "chatEmpty": "No chat context available (not triggered from chat).",
+    "chatNote": "This chat log is captured from your local chat window and may not reflect the full conversation.",
+    "cancel": "Cancel",
+    "submit": "Submit Report",
+    "submitting": "Submitting...",
+    "confirmTitle": "Confirm Report",
+    "confirmMessage": "Submit report against {user} for {category}?",
+    "confirmYes": "Yes",
+    "confirmNo": "No",
+    "submittedTitle": "Report Submitted",
+    "submittedMessage": "Your report has been submitted and will be reviewed by a moderator. Thank you.",
+    "validation": {
+      "description": "Please describe what happened before submitting.",
+      "gameId": "Enter a game number, or leave it empty."
+    },
+    "error": {
+      "tooManyRequests": "You have reached the daily report limit. Please try again later.",
+      "nameNotFound": "The reported user could not be found. Guests (unregistered users) cannot be reported.",
+      "generic": "Failed to submit report. Please try again."
+    },
+    "categoryLabel": {
+      "cheating": "Cheating / Unsporting behavior",
+      "bug_abuse": "Bug Abuse",
+      "harassment": "Harassment / Abuse",
+      "verbal_abuse": "Verbal Abuse",
+      "hate_speech": "Hate speech",
+      "spam": "Spam",
+      "other": "Other"
+    },
+    "categoryTooltip": {
+      "cheating": "Using external tools, cheat programs, or exploiting game bugs",
+      "bug_abuse": "Exploiting a bug or glitch to gain an unfair advantage",
+      "harassment": "Threatening, bullying, or persistent unwanted contact",
+      "verbal_abuse": "Abusive or offensive language directed at another player",
+      "hate_speech": "Discriminatory language targeting race, gender, religion, etc.",
+      "spam": "Repeated unwanted messages or advertisements",
+      "other": "Any behavior not covered by the above categories"
+    },
+    "menuItem": "Report user"
+  },
   "CardImportForm": {
     "steps": {
       "importFiles": "Import files",
@@ -562,8 +618,8 @@
     "password": {
       "title": "Password required",
       "label": "Password for \"{name}\":",
-      "submit": "Join",
-      "gameIdLabel": "Password for game #{gameId}:"
+      "gameIdLabel": "Password for game #{gameId}:",
+      "submit": "Join"
     }
   },
   "TopBar": {
@@ -632,11 +688,11 @@
   },
   "EditUserDialog": {
     "title": "Edit user profile",
+    "fetchFailed": "Failed to load your user information. Please try again.",
     "label": {
       "passwordCheck": "Current password (required to change your email)"
     },
-    "success": "User information updated.",
-    "fetchFailed": "Failed to load your user information. Please try again."
+    "success": "User information updated."
   },
   "Administration": {
     "admin": {
@@ -706,13 +762,13 @@
       "remove": "Remove rule",
       "refresh": "Refresh"
     },
-    "validation": {
-      "tooLong": "At most {max} characters"
-    },
     "error": {
       "list": "Failed to load card art rules.",
       "add": "Failed to add the card art rule.",
       "remove": "Failed to remove the card art rule."
+    },
+    "validation": {
+      "tooLong": "At most {max} characters"
     }
   },
   "DeckEditor": {
@@ -812,35 +868,6 @@
       "skipEmptySections": "Skip empty sections"
     }
   },
-  "Login": {
-    "header": {
-      "title": "Login",
-      "subtitle": "A cross-platform virtual tabletop for multiplayer card games."
-    },
-    "footer": {
-      "registerPrompt": "Not registered yet?",
-      "registerAction": "Create an account",
-      "credit": "Cockatrice is an open source project",
-      "version": "Version"
-    },
-    "content": {
-      "subtitle1": "Play multiplayer card games online.",
-      "subtitle2": "Cross-platform virtual tabletop for multiplayer card games. Forever free."
-    },
-    "toasts": {
-      "passwordResetSuccessToast": "Password Reset Successfully",
-      "accountActivationSuccess": "Account Activated Successfully"
-    },
-    "status": {
-      "serverUnreachable": "Trouble reaching the server. Wait a minute and try again.",
-      "passwordChangeRequired": "An administrator has reset your password. The server will not log you in until you choose a new one: use Forgot Password to set it, then log in with the new password.",
-      "passwordChangeRequiredAction": "Reset password",
-      "serverFull": "The server has reached its maximum number of users. Please check back later."
-    },
-    "action": {
-      "watchReplay": "Watch replay"
-    }
-  },
   "AccountActivationDialog": {
     "title": "Account Activation",
     "subtitle1": "Your account has not been activated yet.",
@@ -892,6 +919,55 @@
       "reset": "Reset Password"
     }
   },
+  "Login": {
+    "header": {
+      "title": "Login",
+      "subtitle": "A cross-platform virtual tabletop for multiplayer card games."
+    },
+    "action": {
+      "watchReplay": "Watch replay"
+    },
+    "footer": {
+      "registerPrompt": "Not registered yet?",
+      "registerAction": "Create an account",
+      "credit": "Cockatrice is an open source project",
+      "version": "Version"
+    },
+    "content": {
+      "subtitle1": "Play multiplayer card games online.",
+      "subtitle2": "Cross-platform virtual tabletop for multiplayer card games. Forever free."
+    },
+    "toasts": {
+      "passwordResetSuccessToast": "Password Reset Successfully",
+      "accountActivationSuccess": "Account Activated Successfully"
+    },
+    "status": {
+      "serverUnreachable": "Trouble reaching the server. Wait a minute and try again.",
+      "passwordChangeRequired": "An administrator has reset your password. The server will not log you in until you choose a new one: use Forgot Password to set it, then log in with the new password.",
+      "passwordChangeRequiredAction": "Reset password",
+      "serverFull": "The server has reached its maximum number of users. Please check back later."
+    }
+  },
+  "Logs": {
+    "tab": {
+      "rooms": "Room Logs",
+      "games": "Game Logs",
+      "chats": "Chat Logs"
+    },
+    "column": {
+      "time": "Time",
+      "senderName": "Sender Name",
+      "senderIp": "Sender IP",
+      "message": "Message",
+      "targetId": "Target ID",
+      "targetName": "Target Name"
+    },
+    "notice": {
+      "title": "Message History",
+      "empty": "There are no messages for the selected filters.",
+      "failed": "Failed to collect message history information."
+    }
+  },
   "LogSearchForm": {
     "group": {
       "filters": "Filters",
@@ -922,26 +998,6 @@
     "button": {
       "search": "Get User Logs",
       "clear": "Clear Filters"
-    }
-  },
-  "Logs": {
-    "tab": {
-      "rooms": "Room Logs",
-      "games": "Game Logs",
-      "chats": "Chat Logs"
-    },
-    "column": {
-      "time": "Time",
-      "senderName": "Sender Name",
-      "senderIp": "Sender IP",
-      "message": "Message",
-      "targetId": "Target ID",
-      "targetName": "Target Name"
-    },
-    "notice": {
-      "title": "Message History",
-      "empty": "There are no messages for the selected filters.",
-      "failed": "Failed to collect message history information."
     }
   },
   "ModerationPage": {
@@ -1210,6 +1266,9 @@
     "subtitle": "<1>Cockatrice is run by volunteers</1><2>that love card games!</2>"
   },
   "ServerNotices": {
+    "closed": {
+      "title": "Connection closed"
+    },
     "shutdown": {
       "title": "Scheduled server shutdown",
       "message": "The server is going to be restarted in {countdown}.\nAll running games will be lost.\nReason for shutdown: {reason}"
@@ -1232,9 +1291,6 @@
     },
     "custom": {
       "message": "You have received the following message from the server.\n(custom messages like these could be untranslated)"
-    },
-    "closed": {
-      "title": "Connection closed"
     }
   },
   "Unsupported": {
@@ -1246,9 +1302,6 @@
     "notSent": "You are not connected to the server.",
     "timeout": "The server did not respond. Please try again.",
     "disconnected": "The connection to the server has been lost."
-  },
-  "AlertDialog": {
-    "details": "Show details"
   },
   "JoinGameError": {
     "notInRoom": "Please join the appropriate room first.",
