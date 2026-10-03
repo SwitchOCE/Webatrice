@@ -35,7 +35,6 @@ import { getGamesOfUser } from './getGamesOfUser';
 import { getUserInfo } from './getUserInfo';
 import { joinRoom } from './joinRoom';
 import { _resetPendingRoomJoins } from './pendingRoomJoins';
-import { CommandFailure } from '../../services/command-options';
 import { listRooms } from './listRooms';
 import { listUsers } from './listUsers';
 import { message } from './message';
