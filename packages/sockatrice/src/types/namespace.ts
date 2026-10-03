@@ -14,3 +14,4 @@ export * from './WebSocketConfig';
 export * from './StatusEnum';
 export * from './ConnectOptions';
 export * from './SignalContexts';
+export * from './CommandFailure';

@@ -1,6 +1,7 @@
 ﻿vi.mock('../../WebClient');
 
 import { makeCallbackHelpers } from '../../testing/callback-helpers';
+import { CommandFailure } from '../../types/CommandFailure';
 import { WebClient } from '../../WebClient';
 import {
   Command_BanFromServer_ext,
@@ -293,6 +294,12 @@ describe('viewLogHistory', () => {
     const resp = { logMessage: ['log1'] };
     invokeOnSuccess(resp, { responseCode: 0 });
     expect(WebClient.instance.response.moderator.viewLogs).toHaveBeenCalledWith(['log1']);
+  });
+
+  it('onError reports the failure to viewLogsFailed', () => {
+    viewLogHistory(create(Command_ViewLogHistorySchema, { dateRange: 7 }));
+    invokeOnError(-1, {}, CommandFailure.Timeout);
+    expect(WebClient.instance.response.moderator.viewLogsFailed).toHaveBeenCalledWith(-1, CommandFailure.Timeout);
   });
 
   it('forwards decoded ServerInfo_ChatMessage entries to response.moderator.viewLogs', () => {

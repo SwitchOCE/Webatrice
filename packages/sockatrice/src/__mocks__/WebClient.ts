@@ -76,6 +76,9 @@ const session = {
   replayModifyMatch: vi.fn(),
   replayDeleteMatch: vi.fn(),
   replayDownloaded: vi.fn(),
+  deckListFailed: vi.fn(),
+  deckDownloadFailed: vi.fn(),
+  deckUploadFailed: vi.fn(),
 };
 
 const room = {
@@ -92,6 +95,8 @@ const room = {
   joinedGame: vi.fn(),
   setJoinGamePending: vi.fn(),
   setJoinGameError: vi.fn(),
+  joinRoomFailed: vi.fn(),
+  createGameFailed: vi.fn(),
 };
 
 const game = {
@@ -146,6 +151,7 @@ const moderator = {
   forceActivateUser: vi.fn(),
   getAdminNotes: vi.fn(),
   updateAdminNotes: vi.fn(),
+  viewLogsFailed: vi.fn(),
 };
 
 export const WebClient = {
