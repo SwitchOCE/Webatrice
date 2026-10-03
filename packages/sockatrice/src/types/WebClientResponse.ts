@@ -103,8 +103,8 @@ export interface ISessionResponse {
   deleteServerDeck(deckId: number): void;
   updateServerDecks(deckList: Response_DeckList): void;
   uploadServerDeck(path: string, treeItem: ServerInfo_DeckStorage_TreeItem): void;
-  updateServerDeck(deckId: number, treeItem: ServerInfo_DeckStorage_TreeItem | undefined): void;
-  updateServerDeckFailed(deckId: number): void;
+  updateServerDeck?(deckId: number, treeItem: ServerInfo_DeckStorage_TreeItem | undefined): void;
+  updateServerDeckFailed?(deckId: number): void;
   downloadServerDeck(deckId: number, response: Response_DeckDownload): void;
   createServerDeckDir(path: string, dirName: string): void;
   deleteServerDeckDir(path: string): void;
