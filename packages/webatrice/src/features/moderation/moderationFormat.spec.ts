@@ -9,7 +9,7 @@ const { IsAdmin, IsDeveloper, IsModerator, IsJudge, IsRegistered } = ServerInfo_
 
 describe('formatEpoch', () => {
   it('shows 0 as unknown, as the server stores "never"', () => {
-    expect(formatEpoch(0n, t)).toBe('Moderation.value.unknown');
+    expect(formatEpoch(0n, t)).toBe('ModerationPage.value.unknown');
   });
 
   it('formats epoch seconds as local yyyy-MM-dd HH:mm', () => {
@@ -21,7 +21,7 @@ describe('formatEpoch', () => {
 describe('formatStaffLevel', () => {
   it('lists staff roles in desktop order, ignoring non-staff bits', () => {
     expect(formatStaffLevel(IsRegistered | IsJudge | IsModerator | IsDeveloper | IsAdmin, t))
-      .toBe('Moderation.level.admin / Moderation.level.developer / Moderation.level.moderator / Moderation.level.judge');
+      .toBe('ModerationPage.level.admin / ModerationPage.level.developer / ModerationPage.level.moderator / ModerationPage.level.judge');
     expect(formatStaffLevel(IsRegistered, t)).toBe('');
   });
 });

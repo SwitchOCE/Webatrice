@@ -1,10 +1,10 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
-import type { Mock } from 'vitest';
 
 import { setAdminLocked } from '@app/hooks';
 import { server } from '@cockatrice/datatrice';
 import { Response_ResponseCode, ServerInfo_User_UserLevelFlag } from '@cockatrice/sockatrice/generated';
+import { WebsocketTypes } from '@cockatrice/sockatrice/types';
 
 import { connectedState, createMockWebClient, makeUser, renderWithProviders } from '../../__test-utils__';
 import Administration from './Administration';
@@ -125,55 +125,122 @@ describe('Administration server functions', () => {
 });
 
 describe('Administration moderator functions', () => {
-  it('grants replay access as the logged-in moderator and reports success', async () => {
-    const { webClient } = setup();
-    const grantButton = button(/moderator\.grantReplayAccess/);
-    expect(grantButton).toBeDisabled();
+  const failed = (command: 'grantReplayAccess' | 'forceActivateUser', target: string, responseCode: number,
+    failure?: WebsocketTypes.CommandFailure) => server.Actions.moderatorCommandFailed({ command, responseCode, target, failure });
 
-    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.replayId/ }), { target: { value: '42' } });
+  async function grant(value: string) {
+    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.replayId/ }), { target: { value } });
     await act(async () => {
-      fireEvent.click(grantButton);
+      fireEvent.click(button(/moderator\.grantReplayAccess/));
     });
+  }
 
-    const grant = webClient.request.moderator.grantReplayAccess as Mock;
-    expect(grant).toHaveBeenCalledWith(42, 'staff', expect.any(Function), expect.any(Function));
-    act(() => grant.mock.calls[0][2]());
+  async function activate(value: string) {
+    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.userToActivate/ }), { target: { value } });
+    await act(async () => {
+      fireEvent.click(button(/moderator\.forceActivateUser/));
+    });
+  }
+
+  it('keeps each button disabled until its field has text, and takes digits only for the replay id', () => {
+    setup();
+    expect(button(/moderator\.grantReplayAccess/)).toBeDisabled();
+    expect(button(/moderator\.forceActivateUser/)).toBeDisabled();
+    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.replayId/ }), { target: { value: '4a2' } });
+    expect(screen.getByRole('textbox', { name: /moderator\.replayId/ })).toHaveValue('42');
+  });
+
+  it('grants replay access as the logged-in moderator, reports success and re-reads the replay list', async () => {
+    const { webClient, store } = setup();
+    await grant('42');
+
+    expect(webClient.request.moderator.grantReplayAccess).toHaveBeenCalledWith(42, 'staff');
+    act(() => {
+      store.dispatch(server.Actions.grantReplayAccess({ replayId: 42, moderatorName: 'staff' }));
+    });
     expect(screen.getByText('Administration.result.replayAccessGranted')).toBeInTheDocument();
+    expect(webClient.request.session.replayList).toHaveBeenCalled();
   });
 
-  it('explains an unknown replay id', async () => {
-    const { webClient } = setup();
-    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.replayId/ }), { target: { value: '7' } });
-    await act(async () => {
-      fireEvent.click(button(/moderator\.grantReplayAccess/));
+  it.each([
+    [Response_ResponseCode.RespContextError, 'Administration.result.replayIdInvalid'],
+    [Response_ResponseCode.RespInternalError, 'Administration.result.replayAccessInternalError'],
+  ])('explains a refused grant (response code %i)', async (code, message) => {
+    const { store } = setup();
+    await grant('7');
+    act(() => {
+      store.dispatch(failed('grantReplayAccess', '7', code));
     });
-    const grant = webClient.request.moderator.grantReplayAccess as Mock;
-    act(() => grant.mock.calls[0][3](Response_ResponseCode.RespContextError));
-    expect(screen.getByText('Administration.result.replayIdInvalid')).toBeInTheDocument();
+    expect(screen.getByText(message)).toBeInTheDocument();
   });
 
-  it('does not send a non-numeric replay id', async () => {
-    const { webClient } = setup();
-    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.replayId/ }), { target: { value: 'abc' } });
-    await act(async () => {
-      fireEvent.click(button(/moderator\.grantReplayAccess/));
+  it('explains a grant the server never answered with the transport reason', async () => {
+    const { store } = setup();
+    await grant('7');
+    act(() => {
+      store.dispatch(failed('grantReplayAccess', '7', Response_ResponseCode.RespNotConnected, WebsocketTypes.CommandFailure.Timeout));
     });
-    expect(webClient.request.moderator.grantReplayAccess).not.toHaveBeenCalled();
+    expect(screen.getByText('CommandFailure.timeout')).toBeInTheDocument();
+  });
+
+  it('force-activates a trimmed user name and reports the activation', async () => {
+    const { webClient, store } = setup();
+    await activate(' newbie ');
+    expect(webClient.request.moderator.forceActivateUser).toHaveBeenCalledWith('newbie', 'staff');
+    act(() => {
+      store.dispatch(server.Actions.forceActivateUser({ usernameToActivate: 'newbie', moderatorName: 'staff' }));
+    });
+    expect(screen.getByText('Administration.result.userActivated')).toBeInTheDocument();
   });
 
   it.each([
     [Response_ResponseCode.RespNameNotFound, 'Administration.result.activateNameInvalid'],
     [Response_ResponseCode.RespActivationFailed, 'Administration.result.activateAlreadyActive'],
     [Response_ResponseCode.RespInternalError, 'Administration.result.activateInternalError'],
-  ])('force-activates a trimmed user name and explains response code %i', async (code, message) => {
-    const { webClient } = setup();
-    fireEvent.change(screen.getByRole('textbox', { name: /moderator\.userToActivate/ }), { target: { value: ' newbie ' } });
-    await act(async () => {
-      fireEvent.click(button(/moderator\.forceActivateUser/));
+  ])('explains a refused activation (response code %i)', async (code, message) => {
+    const { store } = setup();
+    await activate('newbie');
+    act(() => {
+      store.dispatch(failed('forceActivateUser', 'newbie', code));
     });
-    const activate = webClient.request.moderator.forceActivateUser as Mock;
-    expect(activate).toHaveBeenCalledWith('newbie', 'staff', expect.any(Function), expect.any(Function));
-    act(() => activate.mock.calls[0][3](code));
     expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it('ignores outcomes of requests it did not send', () => {
+    const { store } = setup();
+    act(() => {
+      store.dispatch(server.Actions.grantReplayAccess({ replayId: 5, moderatorName: 'someone' }));
+      store.dispatch(failed('forceActivateUser', 'other', Response_ResponseCode.RespNameNotFound));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Administration server function failures', () => {
+  it('explains a failed server command with desktop-style text or the transport reason', () => {
+    const { store } = setup();
+    act(() => {
+      store.dispatch(server.Actions.adminCommandFailed({
+        command: 'reloadConfig', responseCode: Response_ResponseCode.RespFunctionNotAllowed, target: '', failure: undefined,
+      }));
+    });
+    expect(screen.getByText('Administration.result.configReloadFailed')).toBeInTheDocument();
+    fireEvent.click(button(/button\.ok/));
+
+    act(() => {
+      store.dispatch(server.Actions.adminCommandFailed({
+        command: 'updateServerMessage', responseCode: Response_ResponseCode.RespNotConnected, target: '',
+        failure: WebsocketTypes.CommandFailure.Disconnected,
+      }));
+    });
+    expect(screen.getByText('CommandFailure.disconnected')).toBeInTheDocument();
+  });
+
+  it('leaves adjustMod failures to the user context menu', () => {
+    const { store } = setup();
+    act(() => {
+      store.dispatch(server.Actions.adminCommandFailed({ command: 'adjustMod', responseCode: 3, target: 'bob', failure: undefined }));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -12,6 +12,7 @@ import {
   ServerInfo_UserSessionSchema,
   ServerInfo_User_UserLevelFlag,
 } from '@cockatrice/sockatrice/generated';
+import { WebsocketTypes } from '@cockatrice/sockatrice/types';
 
 import { connectedState, createMockWebClient, makeUser, renderWithProviders } from '../../__test-utils__';
 import Moderation from './Moderation';
@@ -44,6 +45,11 @@ function setup(userLevel = MODERATOR, route = '/moderation', version?: string) {
 }
 
 const moderator = (webClient: ReturnType<typeof createMockWebClient>) => webClient.request.moderator as unknown as Record<string, Mock>;
+
+const failed = (
+  command: WebsocketTypes.ModeratorCommandName, target: string, responseCode: number, failure?: WebsocketTypes.CommandFailure,
+) =>
+  server.Actions.moderatorCommandFailed({ command, responseCode, target, failure });
 
 async function investigate(name: string) {
   fireEvent.change(screen.getByRole('searchbox', { name: /search\.placeholder/ }), { target: { value: name } });
@@ -83,7 +89,7 @@ describe('Moderation investigation', () => {
 
     const staff = screen.getByRole('region', { name: /staff\.title/ });
     expect(within(staff).getByText('boss')).toBeInTheDocument();
-    expect(within(staff).getByText('Moderation.level.admin / Moderation.level.moderator / Moderation.level.judge'))
+    expect(within(staff).getByText('ModerationPage.level.admin / ModerationPage.level.moderator / ModerationPage.level.judge'))
       .toBeInTheDocument();
   });
 
@@ -92,10 +98,10 @@ describe('Moderation investigation', () => {
     await investigate('  bad   guy ');
 
     const mod = moderator(webClient);
-    expect(mod.reportUserInfo).toHaveBeenCalledWith('bad guy', expect.any(Function));
-    expect(mod.getUserSessions).toHaveBeenCalledWith('bad guy', undefined, expect.any(Function));
-    expect(mod.getUserAlts).toHaveBeenCalledWith('bad guy', expect.any(Function));
-    expect(within(screen.getByRole('region', { name: /alts\.title/ })).getByText('Moderation.value.loading')).toBeInTheDocument();
+    expect(mod.reportUserInfo).toHaveBeenCalledWith('bad guy');
+    expect(mod.getUserSessions).toHaveBeenCalledWith('bad guy');
+    expect(mod.getUserAlts).toHaveBeenCalledWith('bad guy');
+    expect(within(screen.getByRole('region', { name: /alts\.title/ })).getByText('ModerationPage.value.loading')).toBeInTheDocument();
 
     act(() => {
       store.dispatch(server.Actions.userAlts({
@@ -115,25 +121,26 @@ describe('Moderation investigation', () => {
     expect(within(alts).getByText('bad guy2')).toBeInTheDocument();
     const sessions = screen.getByRole('region', { name: /sessions\.title/ });
     expect(within(sessions).getByText('10.1.2.3')).toBeInTheDocument();
-    expect(within(sessions).getByText('Moderation.value.activeSession')).toBeInTheDocument();
+    expect(within(sessions).getByText('ModerationPage.value.activeSession')).toBeInTheDocument();
     const info = screen.getByRole('region', { name: /info\.title/ });
-    expect(within(info).getByText('Moderation.info.inactive')).toBeInTheDocument();
-    expect(within(info).getByText('Moderation.info.noNotes')).toBeInTheDocument();
+    expect(within(info).getByText('ModerationPage.info.inactive')).toBeInTheDocument();
+    expect(within(info).getByText('ModerationPage.info.noNotes')).toBeInTheDocument();
   });
 
   it('reports a failed info lookup and leaves the alts table empty on failure', async () => {
-    const { webClient } = setup();
+    const { webClient, store } = setup();
     await investigate('ghost');
     const mod = moderator(webClient);
 
+    expect(mod.getUserAlts).toHaveBeenCalledWith('ghost');
     act(() => {
-      mod.reportUserInfo.mock.calls[0][1](Response_ResponseCode.RespNameNotFound);
-      mod.getUserAlts.mock.calls[0][1](Response_ResponseCode.RespInternalError);
+      store.dispatch(failed('reportUserInfo', 'ghost', Response_ResponseCode.RespNameNotFound));
+      store.dispatch(failed('getUserAlts', 'ghost', Response_ResponseCode.RespInternalError));
     });
 
-    expect(screen.getByText('Moderation.info.loadError')).toBeInTheDocument();
+    expect(screen.getByText('ModerationPage.info.loadError')).toBeInTheDocument();
     const alts = screen.getByRole('region', { name: /alts\.title/ });
-    expect(within(alts).queryByText('Moderation.value.loading')).not.toBeInTheDocument();
+    expect(within(alts).queryByText('ModerationPage.value.loading')).not.toBeInTheDocument();
   });
 
   it('ignores a late answer for a user no longer investigated', async () => {
@@ -146,12 +153,12 @@ describe('Moderation investigation', () => {
     });
 
     expect(screen.queryByText('stale')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: /alts\.title/ })).getByText('Moderation.value.loading')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /alts\.title/ })).getByText('ModerationPage.value.loading')).toBeInTheDocument();
   });
 
   it('investigates the user named in the route (useOpenUserInvestigation)', () => {
     const { webClient } = setup(MODERATOR, '/moderation?user=alice');
-    expect(moderator(webClient).getUserAlts).toHaveBeenCalledWith('alice', expect.any(Function));
+    expect(moderator(webClient).getUserAlts).toHaveBeenCalledWith('alice');
     expect(screen.getByRole('searchbox', { name: /search\.placeholder/ })).toHaveValue('alice');
   });
 });
@@ -161,7 +168,7 @@ describe('Moderation remediation', () => {
     const { webClient, store } = setup(ADMIN, '/moderation?user=alice');
 
     fireEvent.click(screen.getByRole('button', { name: /action\.resetPassword/ }));
-    expect(screen.getByText('Moderation.confirm.reset')).toBeInTheDocument();
+    expect(screen.getByText('ModerationPage.confirm.reset')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /button\.ok/ }));
 
     const reset = webClient.request.admin.resetUserPassword as unknown as Mock;
@@ -182,14 +189,57 @@ describe('Moderation remediation', () => {
     expect(webClient.request.admin.resetUserPassword).not.toHaveBeenCalled();
   });
 
-  it('removes an avatar after confirmation and reports the outcome', () => {
-    const { webClient } = setup(MODERATOR, '/moderation?user=alice');
+  it('removes an avatar after confirmation and reports a refusal', () => {
+    const { webClient, store } = setup(MODERATOR, '/moderation?user=alice');
     fireEvent.click(screen.getByRole('button', { name: /action\.removeAvatar/ }));
     fireEvent.click(screen.getByRole('button', { name: /button\.ok/ }));
 
-    const remove = moderator(webClient).removeUserAvatar;
-    expect(remove).toHaveBeenCalledWith('alice', expect.any(Function), expect.any(Function));
-    act(() => remove.mock.calls[0][2](Response_ResponseCode.RespNameNotFound));
-    expect(screen.getByText('Moderation.notice.avatarFailed')).toBeInTheDocument();
+    expect(moderator(webClient).removeUserAvatar).toHaveBeenCalledWith('alice');
+    act(() => {
+      store.dispatch(failed('removeUserAvatar', 'alice', Response_ResponseCode.RespNameNotFound));
+    });
+    expect(screen.getByText('ModerationPage.notice.avatarFailed')).toBeInTheDocument();
+  });
+});
+
+describe('Moderation failures and acknowledgements', () => {
+  it('reports a removed avatar once Servatrice acknowledges it', () => {
+    const { store } = setup(MODERATOR, '/moderation?user=alice');
+    fireEvent.click(screen.getByRole('button', { name: /action\.removeAvatar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /button\.ok/ }));
+    act(() => {
+      store.dispatch(server.Actions.userAvatarRemoved({ userName: 'Alice' }));
+    });
+    expect(screen.getByText('ModerationPage.notice.avatarRemoved')).toBeInTheDocument();
+  });
+
+  it('says why the user info could not load when the server never answered', async () => {
+    const { store } = setup();
+    await investigate('ghost');
+    act(() => {
+      store.dispatch(failed('reportUserInfo', 'ghost', Response_ResponseCode.RespNotConnected, WebsocketTypes.CommandFailure.Timeout));
+    });
+    expect(within(screen.getByRole('region', { name: /info\.title/ })).getByText('CommandFailure.timeout')).toBeInTheDocument();
+  });
+
+  it('clears the staff list when its lookup fails', () => {
+    const { store } = setup();
+    act(() => {
+      store.dispatch(server.Actions.moderatorLastLogins({ logins: [create(ServerInfo_ModeratorLoginSchema, { userName: 'boss' })] }));
+    });
+    expect(screen.getByText('boss')).toBeInTheDocument();
+    act(() => {
+      store.dispatch(failed('getModeratorLastLogins', '', Response_ResponseCode.RespInternalError));
+    });
+    expect(screen.queryByText('boss')).not.toBeInTheDocument();
+  });
+
+  it('explains a password reset the server never answered', () => {
+    const { webClient } = setup(ADMIN, '/moderation?user=alice');
+    fireEvent.click(screen.getByRole('button', { name: /action\.resetPassword/ }));
+    fireEvent.click(screen.getByRole('button', { name: /button\.ok/ }));
+    const reset = webClient.request.admin.resetUserPassword as unknown as Mock;
+    act(() => reset.mock.calls[0][2](Response_ResponseCode.RespNotConnected, WebsocketTypes.CommandFailure.Disconnected));
+    expect(screen.getByText('CommandFailure.disconnected')).toBeInTheDocument();
   });
 });
