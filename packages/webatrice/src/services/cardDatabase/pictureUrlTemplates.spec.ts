@@ -65,6 +65,7 @@ describe('pictureUrlTemplates', () => {
     expect(correctedCardName('Fire // Ice')).toBe('FireIce');
     expect(correctedCardName('Who/What/When')).toBe('Who What When');
     expect(correctedCardName('Question Elemental?')).toBe('Question Elemental');
+    expect(correctedCardName('Back\\slash: "quoted"')).toBe('Backslash quoted');
   });
 
   it('validates editor input as an absolute http(s) URL', () => {

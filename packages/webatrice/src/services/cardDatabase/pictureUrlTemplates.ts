@@ -45,14 +45,16 @@ export interface PictureTemplateContext {
   lang: string;
 }
 
-const UNFILLED_PLACEHOLDER = /!(?:name|name_lower|corrected_name|corrected_name_lower|setcode|setcode_lower|setname|setname_lower|sflang|localizedName|(?:prop|set):[^!]+)!/;
+const UNFILLED_PLACEHOLDER = new RegExp(
+  '!(?:(?:corrected_)?name(?:_lower)?|setcode(?:_lower)?|setname(?:_lower)?|sflang|localizedName|(?:prop|set):[^!]+)!',
+);
 const FILL_WITH = /^(.+)_fill_with_(.+)$/;
 const SUBSTR = /^(.+)_substr_(\d+)_(\d+)$/;
 
 /** `CardInfo::getCorrectedName`: strips characters reserved in file paths. */
 export function correctedCardName(name: string): string {
   // eslint-disable-next-line no-control-regex
-  return name.replace(/( \/\/ |[*<>:"\?\x00-\x08\x10-\x1f])/g, '').replace(/[/\x09-\x0f]/g, ' ');
+  return name.replace(/( \/\/ |[*<>:"\\?\x00-\x08\x10-\x1f])/g, '').replace(/[/\x09-\x0f]/g, ' ');
 }
 
 /** `QUrl::toPercentEncoding`: everything but RFC 3986 unreserved characters. */
