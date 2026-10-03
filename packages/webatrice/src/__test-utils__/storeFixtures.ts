@@ -75,6 +75,7 @@ export const connectedState: Partial<RootState> = {
       message: '<b>Welcome</b>',
       name: 'Test Server',
       version: '1.0.0',
+      supportsPasswordHash: false,
     },
     user: makeUser(),
     users: {
