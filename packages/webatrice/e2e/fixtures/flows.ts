@@ -16,6 +16,10 @@ export const E2E_HOST = { host: 'localhost', port: 4748 } as const;
 // Used by the judge-card-actions e2e to log in as a judge.
 export const E2E_JUDGE = { username: 'e2e_judge', password: 'password123' } as const;
 
+// Pre-seeded moderator account (same seed file, admin = 2 → IsModerator).
+// Used by the reports e2e to work the report queue.
+export const E2E_MODERATOR = { username: 'e2e_mod', password: 'password123' } as const;
+
 export interface RegisteredSession {
   login: LoginPage;
   rooms: RoomsPage;

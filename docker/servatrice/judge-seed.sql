@@ -24,3 +24,17 @@ VALUES
    'e2eJudgeSalt0001eR9xr14F8Fi7+K8J4Zi85Xh0GzNs0GBmW4paPsLgmgXzzSoIT1U9MrqkLt1YBQwIW0m6HYw5niKjU5Rg8zmhoA==',
    '', '', '', NOW(), 1, '', '', 'NONE', NOW(), NOW())
 ON DUPLICATE KEY UPDATE admin = 4;
+
+-- Seeds a moderator account for the report-queue e2e (Cockatrice #7091).
+-- admin = 2 is IsModerator (servatrice_database_interface.cpp: `is_admin & 2`)
+-- without admin rights. Same salt and password hash as the judge above: the
+-- hash covers salt + password only, so this account also logs in with
+-- "password123".
+INSERT INTO cockatrice_users
+  (admin, name, realname, password_sha512, email, country, avatar_bmp,
+   registrationDate, active, clientid, adminnotes, privlevel, privlevelStartDate, privlevelEndDate)
+VALUES
+  (2, 'e2e_mod', '',
+   'e2eJudgeSalt0001eR9xr14F8Fi7+K8J4Zi85Xh0GzNs0GBmW4paPsLgmgXzzSoIT1U9MrqkLt1YBQwIW0m6HYw5niKjU5Rg8zmhoA==',
+   '', '', '', NOW(), 1, '', '', 'NONE', NOW(), NOW())
+ON DUPLICATE KEY UPDATE admin = 2;
