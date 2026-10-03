@@ -3,3 +3,4 @@ export * from './analytics';
 export * from './dexie';
 export * from './notifications';
 export * from './sound';
+export * from './theme';
