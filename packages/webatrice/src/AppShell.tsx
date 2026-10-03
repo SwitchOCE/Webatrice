@@ -5,6 +5,7 @@ import Routes from './AppShellRoutes';
 import './AppShell.css';
 
 import { ToastProvider } from '@app/components';
+import { ReportUserProvider } from '@app/dialogs';
 import { useSyncLocaleToStore } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
@@ -49,7 +50,10 @@ function AppShell() {
                *  useLocation work; inside ToastProvider so pushToast
                *  is available. */}
               <PrivateMessageNotifier />
-              <Routes />
+              {/* Hosts the report-user dialog for useReportUser().openReportUser. */}
+              <ReportUserProvider>
+                <Routes />
+              </ReportUserProvider>
             </ShortcutProvider>
           </ShellLifecycleProvider>
         </Router>

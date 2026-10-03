@@ -30,6 +30,10 @@ export function createMockWebClient() {
         deckDel: vi.fn(),
         deckNewDir: vi.fn(),
         deckDelDir: vi.fn(),
+        report: vi.fn(),
+        reportMyList: vi.fn(),
+        reportDetails: vi.fn(),
+        reportAddComment: vi.fn(),
       },
       rooms: {
         joinRoom: vi.fn(),
@@ -96,6 +100,12 @@ export function createMockWebClient() {
         warnUser: vi.fn(),
         warnHistory: vi.fn(),
         banHistory: vi.fn(),
+        reportList: vi.fn(),
+        reportAssign: vi.fn(),
+        reportResolve: vi.fn(),
+        reportUserInfo: vi.fn(),
+        reportStats: vi.fn(),
+        replayDownloadByGameId: vi.fn(),
       },
     },
   } as unknown as WebClient;
