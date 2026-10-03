@@ -25,4 +25,9 @@ export { default as AuthGuard } from './Guard/AuthGuard';
 export { default as ModGuard } from './Guard/ModGuard';
 
 export { default as Toast, useToast, usePushToast, ToastProvider } from './Toast';
+<<<<<<< HEAD
 export { ErrorBoundary, ErrorFallback, RouteErrorBoundary } from './ErrorBoundary';
+=======
+export { NotificationToast, useNotify } from './Notifications';
+export type { NotifyOptions, NotifyResult } from './Notifications';
+>>>>>>> 4ecafd8 (feat(webatrice): add a browser notification service with toast fallback)
