@@ -16,6 +16,7 @@ export * as games from './games';
 // See .github/instructions/datatrice-store.instructions.md#slice-authoring.
 export type { GamesState } from './games/game.interfaces';
 export type { RoomsState, GameFilters, JoinGameError } from './rooms/rooms.interfaces';
+export type { JoinRoomError } from './rooms/rooms.interfaces';
 export type {
   ServerState,
   ServerStateStatus,
@@ -25,7 +26,7 @@ export type {
   TestConnectionStatus,
 } from './server/server.interfaces';
 export type { CommandFailedPayload } from './server/server.interfaces';
-export type { JoinRoomFailedPayload, RoomCommandFailedPayload } from './rooms/rooms.interfaces';
+export type { RoomCommandFailedPayload } from './rooms/rooms.interfaces';
 // ServerCapability is a const and a type of the same name; tsup's namespace bundle
 // keeps only the type, so the value is re-exported flat as well.
 export { ServerCapability } from './server/server.capabilities';
