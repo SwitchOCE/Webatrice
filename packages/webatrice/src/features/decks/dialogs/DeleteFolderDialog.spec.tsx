@@ -5,7 +5,8 @@ import { DeleteFolderDialog } from './DeleteFolderDialog';
 describe('DeleteFolderDialog', () => {
   it('states what goes with the folder and confirms', () => {
     const props = { onCancel: vi.fn(), onConfirm: vi.fn() };
-    render(<DeleteFolderDialog folder={{ name: 'Modern', path: 'Modern', deckCount: 3, folderCount: 1, visibility: 'private' }} {...props} />);
+    const folder = { name: 'Modern', path: 'Modern', deckCount: 3, folderCount: 1, visibility: 'private' as const };
+    render(<DeleteFolderDialog folder={folder} {...props} />);
     expect(screen.getByText('DeleteFolder.scope')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'DeleteFolder.delete' }));
