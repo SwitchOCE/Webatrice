@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { Response_ResponseCode, ServerInfo_User_UserLevelFlag } from '@cockatrice/sockatrice/generated';
 
@@ -31,7 +32,7 @@ function Probe({ target, gameId, chatContext }: { target: string; gameId?: numbe
   );
 }
 
-function renderProbe(state: Partial<RootState>, probe: JSX.Element, scope?: { gameId?: number; log?: string }) {
+function renderProbe(state: Partial<RootState>, probe: ReactElement, scope?: { gameId?: number; log?: string }) {
   const webClient = createMockWebClient();
   const tree = scope
     ? <ReportChatScope gameId={scope.gameId} getChatContext={scope.log ? () => scope.log! : undefined}>{probe}</ReportChatScope>
