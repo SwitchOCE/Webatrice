@@ -2,7 +2,6 @@ import { create, isFieldSet } from '@bufbuild/protobuf';
 import {
   Event_NotifyUserSchema,
   Event_NotifyUser_NotificationType,
-  Response_ReplayDownloadByGameIdSchema,
   Response_ReportStatsSchema,
   Response_ReportUserInfoSchema,
   ServerInfo_ReportCommentSchema,
@@ -116,8 +115,8 @@ describe('report reducers', () => {
   });
 
   it('reportReplayDownloaded keeps the latest replay with its game id', () => {
-    const response = create(Response_ReplayDownloadByGameIdSchema, { replayId: 3, replayData: new Uint8Array([1, 2]) });
-    const state = serverReducer(makeServerState(), Actions.reportReplayDownloaded({ gameId: 12, response }));
+    const replay = { gameId: 12, replayId: 3, replayData: new Uint8Array([1, 2]) };
+    const state = serverReducer(makeServerState(), Actions.reportReplayDownloaded(replay));
     expect(state.reports.replay).toEqual({ gameId: 12, replayId: 3, replayData: new Uint8Array([1, 2]) });
   });
 
