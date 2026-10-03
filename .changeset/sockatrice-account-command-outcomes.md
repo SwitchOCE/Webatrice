@@ -11,4 +11,5 @@ The account commands report their outcome and send the wire shape Servatrice exp
   since Servatrice prefers the plaintext field whenever it is present.
 - `accountImage(image, onChanged?, onFailure?)`.
 - `WebClient.serverSupportsPasswordHash` records the identification capability, and
-  `ISessionResponse.updateInfo` now receives it as a third argument.
+  `ISessionResponse.updateInfo` receives it as a new optional third argument (absent = unknown), so
+  existing response implementations keep compiling.

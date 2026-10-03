@@ -19,6 +19,11 @@ describe('needsPasswordCheck', () => {
     expect(needsPasswordCheck('new@example.com', hashed)).toBe(true);
     expect(needsPasswordCheck('new@example.com', { ...hashed, supportsPasswordHash: false })).toBe(false);
   });
+
+  it('treats an unknown capability like a hash-capable server', () => {
+    expect(needsPasswordCheck('new@example.com', { originalEmail: 'old@example.com', supportsPasswordHash: undefined }))
+      .toBe(true);
+  });
 });
 
 describe('buildEditUserFormSchema', () => {

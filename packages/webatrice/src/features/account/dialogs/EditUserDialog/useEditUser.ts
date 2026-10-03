@@ -15,7 +15,7 @@ export type EditUserProfile = Omit<EditUserFormValues, 'passwordCheck'>;
 export interface EditUser {
   /** Profile values the form starts from; refreshed when the server's copy arrives. */
   profile: EditUserProfile;
-  supportsPasswordHash: boolean;
+  supportsPasswordHash: boolean | undefined;
   pending: boolean;
   error: string | null;
   submit: (values: EditUserFormValues) => void;
@@ -47,10 +47,10 @@ export function useEditUser(onDone: () => void): EditUser {
   };
 
   const submit = ({ email, country, realName, passwordCheck }: EditUserFormValues) => {
-    const emailEdit = supportsPasswordHash
-      ? (needsPasswordCheck(email, { originalEmail: profile.email, supportsPasswordHash }) ? { email, passwordCheck } : {})
+    const emailEdit = supportsPasswordHash === false
       // Servers without password hashing take the full record, as desktop sends it.
-      : { email };
+      ? { email }
+      : (needsPasswordCheck(email, { originalEmail: profile.email, supportsPasswordHash }) ? { email, passwordCheck } : {});
 
     setPending(true);
     setError(null);

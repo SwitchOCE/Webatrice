@@ -30,8 +30,7 @@ export const initialState: ServerState = {
   info: {
     message: null,
     name: null,
-    version: null,
-    supportsPasswordHash: false,
+    version: null
   },
   logs: {
     room: [],
@@ -144,7 +143,7 @@ export const connectionReducers = {
     state.info.name = name;
     state.info.version = version;
     state.info.supportsPasswordHash = supportsPasswordHash;
-  }) as CaseReducer<ServerState, PayloadAction<{ info: { name: string; version: string; supportsPasswordHash: boolean } }>>,
+  }) as CaseReducer<ServerState, PayloadAction<{ info: { name: string; version: string; supportsPasswordHash?: boolean } }>>,
 
   updateStatus: ((state, action) => {
     const { status } = action.payload;

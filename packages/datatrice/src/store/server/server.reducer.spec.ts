@@ -235,7 +235,7 @@ describe('Registration', () => {
 
 describe('Server Info & Status', () => {
   it('SERVER_MESSAGE → merges message into state.info', () => {
-    const state = makeServerState({ info: { message: null, name: 'Old', version: '1.0', supportsPasswordHash: false } });
+    const state = makeServerState({ info: { message: null, name: 'Old', version: '1.0' } });
     const result = serverReducer(state, Actions.serverMessage({ message: 'Welcome!' }));
     expect(result.info.message).toBe('Welcome!');
     expect(result.info.name).toBe('Old');
@@ -243,12 +243,18 @@ describe('Server Info & Status', () => {
   });
 
   it('UPDATE_INFO → merges name, version and password-hash capability into state.info (not message)', () => {
-    const state = makeServerState({ info: { message: 'hi', name: null, version: null, supportsPasswordHash: false } });
+    const state = makeServerState({ info: { message: 'hi', name: null, version: null } });
     const result = serverReducer(state, Actions.updateInfo({ info: { name: 'Servatrice', version: '2.9.0', supportsPasswordHash: true } }));
     expect(result.info.name).toBe('Servatrice');
     expect(result.info.version).toBe('2.9.0');
     expect(result.info.supportsPasswordHash).toBe(true);
     expect(result.info.message).toBe('hi');
+  });
+
+  it('UPDATE_INFO without the capability leaves it unknown', () => {
+    const state = makeServerState({ info: { message: null, name: null, version: null, supportsPasswordHash: true } });
+    const result = serverReducer(state, Actions.updateInfo({ info: { name: 'Servatrice', version: '2.9.0' } }));
+    expect(result.info.supportsPasswordHash).toBeUndefined();
   });
 
   it('UPDATE_STATUS → merges state and description into status', () => {
