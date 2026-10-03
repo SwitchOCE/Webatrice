@@ -6,9 +6,10 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import { AuthGuard } from '@app/components';
-import { PlaymatSettingsPanel } from '@app/feature-widgets/playmat-settings';
 import { ShortcutsTab } from '@app/feature-widgets/shortcuts';
 import { Layout } from '@app/feature-wrappers/layout';
+
+import PlaymatSettingsPanel from './playmats/PlaymatSettingsPanel';
 
 import './Settings.css';
 

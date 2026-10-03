@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 
 import { DEFAULT_PLAYMAT_SETTINGS, getPlaymatSettings, setPlaymatSettings } from '@app/hooks';
-import { renderWithProviders } from '../../__test-utils__';
+import { renderWithProviders } from '../../../__test-utils__';
 
 import PlaymatSettingsPanel from './PlaymatSettingsPanel';
 
