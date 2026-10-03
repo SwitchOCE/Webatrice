@@ -1,5 +1,14 @@
 import type { Store } from '@reduxjs/toolkit';
-import { Response_WarnList, ServerInfo_Ban, ServerInfo_ChatMessage, ServerInfo_Warning } from '@cockatrice/sockatrice/generated';
+import {
+  Response_ReplayDownloadByGameId,
+  Response_ReportStats,
+  Response_ReportUserInfo,
+  Response_WarnList,
+  ServerInfo_Ban,
+  ServerInfo_ChatMessage,
+  ServerInfo_Report,
+  ServerInfo_Warning,
+} from '@cockatrice/sockatrice/generated';
 import type { WebsocketTypes } from '@cockatrice/sockatrice/types';
 
 import { Actions as ServerActions } from '../store/server/server.actions';
@@ -45,5 +54,29 @@ export class ModeratorResponseImpl implements WebsocketTypes.IModeratorResponse 
 
   updateAdminNotes(userName: string, notes: string): void {
     this.store.dispatch(ServerActions.updateAdminNotes({ userName, notes }));
+  }
+
+  reportList(reports: ServerInfo_Report[], totalCount: number): void {
+    this.store.dispatch(ServerActions.reportList({ reports, totalCount }));
+  }
+
+  reportAssigned(reportId: number): void {
+    this.store.dispatch(ServerActions.reportAssigned({ reportId }));
+  }
+
+  reportResolved(reportId: number, dismissed: boolean): void {
+    this.store.dispatch(ServerActions.reportResolved({ reportId, dismissed }));
+  }
+
+  reportUserInfo(info: Response_ReportUserInfo): void {
+    this.store.dispatch(ServerActions.reportUserInfo({ info }));
+  }
+
+  reportStats(stats: Response_ReportStats): void {
+    this.store.dispatch(ServerActions.reportStats({ stats }));
+  }
+
+  replayDownloadedByGameId(gameId: number, response: Response_ReplayDownloadByGameId): void {
+    this.store.dispatch(ServerActions.reportReplayDownloaded({ gameId, response }));
   }
 }

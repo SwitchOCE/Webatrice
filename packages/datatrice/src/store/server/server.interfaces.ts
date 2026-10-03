@@ -4,10 +4,13 @@ import {
   Event_ServerShutdown,
   Event_UserMessage,
   Response_DeckList,
+  Response_ReportStats,
+  Response_ReportUserInfo,
   Response_WarnList,
   ServerInfo_Ban,
   ServerInfo_ChatMessage,
   ServerInfo_ReplayMatch,
+  ServerInfo_Report,
   ServerInfo_User,
   ServerInfo_Warning,
 } from '@cockatrice/sockatrice/generated';
@@ -65,6 +68,7 @@ export interface ServerState {
   downloadedReplay: { replayId: number; replayData: Uint8Array } | null;
   gamesOfUser: { [userName: string]: { [gameId: number]: Enriched.Game } };
   registrationError: string | null;
+  reports: ServerStateReports;
 }
 
 export interface ServerStateStatus {
@@ -92,4 +96,21 @@ export interface ServerStateLogs {
 
 export interface ServerStateSortUsersBy extends App.SortBy {
   field: App.UserSortField;
+}
+
+// User reports and the moderator queue (Cockatrice #7091). Rows are normalized:
+// `mine` and `queue` hold ids in server order (newest first; null until the
+// first load) and `byId` holds the shared list rows. `details` holds the full
+// report (chat log + comment thread) Command_ReportDetails returns, which the
+// lists omit.
+export interface ServerStateReports {
+  mine: number[] | null;
+  queue: number[] | null;
+  queueTotalCount: number;
+  byId: { [reportId: number]: ServerInfo_Report };
+  details: { [reportId: number]: ServerInfo_Report };
+  userInfo: { [userName: string]: Response_ReportUserInfo };
+  stats: Response_ReportStats | null;
+  replay: { gameId: number; replayId: number; replayData: Uint8Array } | null;
+  lastNotice: { seq: number; notification: Event_NotifyUser } | null;
 }

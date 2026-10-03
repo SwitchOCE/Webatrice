@@ -10,6 +10,7 @@ import { SortUtil } from '../../common';
 import { ServerCapability, serverSupports } from './server.capabilities';
 import { ServerState } from './server.interfaces';
 import { HEALTHY_CONNECTION_HEALTH } from './server.reducer.connection';
+import { reportSelectors } from './server.selectors.reports';
 
 type State = { server: ServerState };
 
@@ -190,4 +191,6 @@ export const Selectors = {
       return Object.values(replays).sort((a, b) => a.gameId - b.gameId);
     }
   ),
+
+  ...reportSelectors,
 }

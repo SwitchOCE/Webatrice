@@ -22,8 +22,10 @@ export type {
   ServerStateInfo,
   ServerStateLogs,
   ServerConnectionHealth,
+  ServerStateReports,
   TestConnectionStatus,
 } from './server/server.interfaces';
+export type { ReportStatusCounts } from './server/server.reports';
 
 // Flat re-exports for utilities consumers reach for without going
 // through a slice namespace. `classifyLogTone` + `LogTone` are used

@@ -2,9 +2,13 @@ import { create } from '@bufbuild/protobuf';
 
 import { createStore } from '../store/createStore';
 import {
+  Response_ReplayDownloadByGameIdSchema,
+  Response_ReportStatsSchema,
+  Response_ReportUserInfoSchema,
   Response_WarnListSchema,
   ServerInfo_BanSchema,
   ServerInfo_ChatMessageSchema,
+  ServerInfo_ReportSchema,
   ServerInfo_WarningSchema,
 } from '@cockatrice/sockatrice/generated';
 import { Actions as ServerActions } from '../store/server/server.actions';
@@ -81,5 +85,35 @@ describe('ModeratorResponseImpl', () => {
     const { impl, dispatch } = setup();
     impl.updateAdminNotes('alice', 'updated notes');
     expect(dispatch).toHaveBeenCalledWith(ServerActions.updateAdminNotes({ userName: 'alice', notes: 'updated notes' }));
+  });
+});
+
+describe('ModeratorResponseImpl report queue', () => {
+  it('reportList dispatches the page with its total count', () => {
+    const { impl, dispatch } = setup();
+    const reports = [create(ServerInfo_ReportSchema, { reportId: 1 })];
+    impl.reportList(reports, 30);
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportList({ reports, totalCount: 30 }));
+  });
+
+  it('reportAssigned and reportResolved dispatch the status changes', () => {
+    const { impl, dispatch } = setup();
+    impl.reportAssigned(1);
+    impl.reportResolved(1, true);
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportAssigned({ reportId: 1 }));
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportResolved({ reportId: 1, dismissed: true }));
+  });
+
+  it('reportUserInfo, reportStats and replayDownloadedByGameId dispatch their payloads', () => {
+    const { impl, dispatch } = setup();
+    const info = create(Response_ReportUserInfoSchema, { userName: 'mallory' });
+    const stats = create(Response_ReportStatsSchema, { totalReports: 2 });
+    const response = create(Response_ReplayDownloadByGameIdSchema, { replayId: 4 });
+    impl.reportUserInfo(info);
+    impl.reportStats(stats);
+    impl.replayDownloadedByGameId(9, response);
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportUserInfo({ info }));
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportStats({ stats }));
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportReplayDownloaded({ gameId: 9, response }));
   });
 });
