@@ -9,6 +9,7 @@ export * from './deckDelDir';
 export * from './deckDownload';
 export * from './deckList';
 export * from './deckNewDir';
+export * from './deckUpdate';
 export * from './deckUpload';
 export * from './disconnect';
 export * from './forgotPasswordChallenge';

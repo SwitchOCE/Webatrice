@@ -27,6 +27,7 @@ import { deckDelDir } from './deckDelDir';
 import { deckDownload } from './deckDownload';
 import { deckList } from './deckList';
 import { deckNewDir } from './deckNewDir';
+import { deckUpdate } from './deckUpdate';
 import { deckUpload } from './deckUpload';
 import { disconnect } from './disconnect';
 import { getGamesOfUser } from './getGamesOfUser';
@@ -81,7 +82,7 @@ import {
   Response_ReplayList_ext,
 } from '../../generated';
 
-const { invokeOnSuccess, invokeCallback } = makeCallbackHelpers(
+const { invokeOnSuccess, invokeOnError, invokeCallback } = makeCallbackHelpers(
   WebClient.instance.protobuf.sendSessionCommand as Mock,
   2
 );
@@ -224,6 +225,30 @@ describe('deckUpload', () => {
     const resp = { newFile: { id: 1 } };
     invokeOnSuccess(resp, { responseCode: 0 });
     expect(WebClient.instance.response.session.uploadServerDeck).toHaveBeenCalledWith('/path', resp.newFile);
+  });
+});
+
+describe('deckUpdate', () => {
+  it('sends Command_DeckUpload with the deck id and no path', () => {
+    deckUpdate(7, 'content');
+    expect(WebClient.instance.protobuf.sendSessionCommand).toHaveBeenCalledWith(
+      Command_DeckUpload_ext,
+      expect.objectContaining({ deckId: 7, deckList: 'content' }),
+      expect.objectContaining({ responseExt: Response_DeckUpload_ext })
+    );
+  });
+
+  it('calls updateServerDeck on success', () => {
+    deckUpdate(7, 'content');
+    const resp = { newFile: { id: 7, name: 'Renamed' } };
+    invokeOnSuccess(resp, { responseCode: 0 });
+    expect(WebClient.instance.response.session.updateServerDeck).toHaveBeenCalledWith(7, resp.newFile);
+  });
+
+  it('calls updateServerDeckFailed on error', () => {
+    deckUpdate(7, 'content');
+    invokeOnError(19);
+    expect(WebClient.instance.response.session.updateServerDeckFailed).toHaveBeenCalledWith(7);
   });
 });
 

@@ -438,6 +438,10 @@
       "malformed": "unexpected response"
     }
   },
+  "DeckSidebar": {
+    "saveFailed": "The deck could not be saved.",
+    "retrySave": "Retry"
+  },
   "AccountActivationDialog": {
     "title": "Account Activation",
     "subtitle1": "Your account has not been activated yet.",
