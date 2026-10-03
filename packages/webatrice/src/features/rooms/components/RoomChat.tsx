@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Send, Hash } from 'lucide-react';
 
 import { Message as MessageBubble } from '@app/components';
+import { useChatHighlight, useRoomChatFilter } from '@app/hooks';
+import { isPrivilegedUser, isRoomMessageVisible } from '@app/utils';
 import type { Message } from '@cockatrice/datatrice';
+import type { ServerInfo_User } from '@cockatrice/sockatrice/generated';
 
 interface RoomChatProps {
   roomName: string;
   messages: Message[] | undefined;
+  /** The room's user list, for the sender's registration and moderator status. */
+  users: Readonly<Record<string, ServerInfo_User>>;
   onSay: (args: { message: string }) => void;
 }
 
@@ -16,9 +21,17 @@ interface RoomChatProps {
  * delegating each row to the `Message` component. Only chrome + input
  * are new; parsing logic is unchanged.
  */
-export default function RoomChat({ roomName, messages, onSay }: RoomChatProps) {
+export default function RoomChat({ roomName, messages: allMessages, users, onSay }: RoomChatProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
+  // Settings → Chat: history, unregistered-sender and ignore-list filtering, and the reader's
+  // mention / alert-word highlighting.
+  const filter = useRoomChatFilter();
+  const highlights = useChatHighlight();
+  const messages = useMemo(
+    () => allMessages?.filter((m) => isRoomMessageVisible(m, users, filter)),
+    [allMessages, users, filter],
+  );
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -59,7 +72,10 @@ export default function RoomChat({ roomName, messages, onSay }: RoomChatProps) {
               '[&_strong]:text-text-primary [&_strong]:mr-1',
             ].join(' ')}
           >
-            <MessageBubble message={m} />
+            <MessageBubble
+              message={m}
+              highlight={isPrivilegedUser(users[m.name]) ? highlights.moderator : highlights.user}
+            />
           </div>
         ))}
       </div>

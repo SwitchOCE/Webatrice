@@ -43,6 +43,7 @@ const Room = () => {
           <RoomChat
             roomName={room.info.name}
             messages={roomMessages}
+            users={room.users}
             onSay={handleRoomSay}
           />
         </div>

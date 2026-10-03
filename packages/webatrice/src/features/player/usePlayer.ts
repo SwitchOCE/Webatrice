@@ -3,7 +3,9 @@ import { useParams } from 'react-router-dom';
 
 import { useWebClient } from '@cockatrice/datatrice/react';
 import { server } from '@cockatrice/datatrice';
+import { usePrivateMessageFilter } from '@app/hooks';
 import { useAppSelector } from '@app/store';
+import { visiblePrivateMessages } from '@app/utils';
 import { Event_UserMessage, ServerInfo_User } from '@cockatrice/sockatrice/generated';
 export interface PlayerViewModel {
   name: string | null;
@@ -13,10 +15,11 @@ export interface PlayerViewModel {
   isABuddy: boolean;
   isIgnored: boolean;
   isModerator: boolean;
-  // Full private-chat history with this user (both sides). Empty until
-  // the first message goes either way. Cockatrice's shared reducer
-  // keys both sent + received under the OTHER user's name, so a
-  // single lookup returns the conversation.
+  // Private-chat history with this user (both sides), less what the
+  // Chat preferences filter out. Empty until the first message goes
+  // either way. Cockatrice's shared reducer keys both sent + received
+  // under the OTHER user's name, so a single lookup returns the
+  // conversation.
   privateMessages: Event_UserMessage[];
 
   onAddBuddy: () => void;
@@ -40,9 +43,11 @@ export function usePlayer(): PlayerViewModel {
   const buddyList = useAppSelector(server.Selectors.getBuddyList);
   const ignoreList = useAppSelector(server.Selectors.getIgnoreList);
   const isModerator = useAppSelector(server.Selectors.getIsUserModerator);
-  const privateMessages = useAppSelector((state) =>
+  const allPrivateMessages = useAppSelector((state) =>
     name ? server.Selectors.getPrivateMessagesForUser(state, name) : [],
   );
+  const onlinePeer = useAppSelector((state) => (name ? server.Selectors.getUsers(state)[name] : undefined));
+  const privateMessageFilter = usePrivateMessageFilter();
 
   useEffect(() => {
     if (name) {
@@ -55,6 +60,15 @@ export function usePlayer(): PlayerViewModel {
     isABuddy: Boolean(name && buddyList[name]),
     isIgnored: Boolean(name && ignoreList[name]),
   }), [currentUser, name, buddyList, ignoreList]);
+
+  const privateMessages = useMemo(
+    () => visiblePrivateMessages(
+      allPrivateMessages,
+      { selfName: currentUser?.name ?? null, peer: onlinePeer, peerIsBuddy: isABuddy },
+      privateMessageFilter,
+    ),
+    [allPrivateMessages, currentUser, onlinePeer, isABuddy, privateMessageFilter],
+  );
 
   const onAddBuddy = () => name && webClient.request.session.addToBuddyList(name);
   const onRemoveBuddy = () => name && webClient.request.session.removeFromBuddyList(name);

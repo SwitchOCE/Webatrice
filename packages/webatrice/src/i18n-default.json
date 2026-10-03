@@ -557,6 +557,9 @@
       "notFound": "User not found or still loading…"
     }
   },
+  "PrivateMessageNotifier": {
+    "title": "New message from {sender}"
+  },
   "SettingsAppearance": {
     "group": {
       "tableGrid": "Table grid layout"
