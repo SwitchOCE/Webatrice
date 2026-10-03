@@ -227,9 +227,6 @@ function GameBoard() {
                                           key={cell.playerId}
                                           cell={cell}
                                           totalPlayers={layout.cells.length}
-                                          onPlayerContextMenu={dialogs.handlePlayerContextMenu}
-                                          onPlayerClick={arrows.handlePlayerClick}
-                                          onHandContextMenu={dialogs.handleHandContextMenu}
                                         />
                                       ))}
                                     </div>
