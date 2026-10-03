@@ -102,7 +102,7 @@ describe('rooms', () => {
 
   // Desktop's processListRoomsEvent joins with setCurrent = false, and
   // joinRoomFinished shows no message box for such a join.
-  it('reports a failed auto-join as not user-initiated', () => {
+  it('keeps a failed auto-join silent', () => {
     connectAndHandshake();
     deliverMessage(buildSessionEventMessage(
       Data.Event_ListRooms_ext,
@@ -114,9 +114,7 @@ describe('rooms', () => {
       responseCode: Data.Response_ResponseCode.RespUserLevelTooLow,
     })));
 
-    expect(getMockResponse().room.joinRoomFailed).toHaveBeenCalledWith(
-      1, Data.Response_ResponseCode.RespUserLevelTooLow, undefined, false,
-    );
+    expect(getMockResponse().room.joinRoomFailed).not.toHaveBeenCalled();
   });
 
   it('dispatches addMessage on Event_RoomSay', () => {
