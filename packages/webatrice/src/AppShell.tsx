@@ -4,7 +4,7 @@ import Routes from './AppShellRoutes';
 
 import './AppShell.css';
 
-import { ToastProvider } from '@app/components';
+import { RouteErrorBoundary, ToastProvider } from '@app/components';
 import { useSyncLocaleToStore } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
@@ -53,7 +53,9 @@ function AppShell() {
                *  server answers (join room, create game, deck upload, log
                *  search). Renders nothing until one fails. */}
               <CommandFailureNotices />
-              <Routes />
+              <RouteErrorBoundary>
+                <Routes />
+              </RouteErrorBoundary>
             </ShortcutProvider>
           </ShellLifecycleProvider>
         </Router>
