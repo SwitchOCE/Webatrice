@@ -17,6 +17,10 @@ export class RoomResponseImpl implements WebsocketTypes.IRoomResponse<WebsocketT
     this.store.dispatch(RoomsActions.joinRoom({ roomInfo }));
   }
 
+  joinRoomFailed(roomId: number, responseCode: number): void {
+    this.store.dispatch(RoomsActions.joinRoomFailed({ roomId, code: responseCode }));
+  }
+
   leaveRoom(roomId: number): void {
     this.store.dispatch(RoomsActions.leaveRoom({ roomId }));
   }

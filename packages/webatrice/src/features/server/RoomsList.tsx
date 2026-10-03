@@ -1,15 +1,31 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { LogIn, ArrowRight } from 'lucide-react';
 
 import { useWebClient } from '@cockatrice/datatrice/react';
-import { Room } from '@cockatrice/datatrice';
+import { rooms as roomsSlice, type JoinRoomError, type Room } from '@cockatrice/datatrice';
+import { Response_ResponseCode } from '@cockatrice/sockatrice/generated';
+import { AlertDialog } from '@app/dialogs';
+import { useAppDispatch, useAppSelector } from '@app/store';
 import { RouteEnum } from '@app/types';
 import { getRoomPermissionDisplay } from '@app/utils';
 
 const HEADER_CELL_CLASS =
   'text-left px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-muted '
   + 'border-b border-border-subtle';
+
+// Desktop TabServer::joinRoomFinished messages, keyed by response code.
+const JOIN_ERROR_KEYS: Partial<Record<Response_ResponseCode, string>> = {
+  [Response_ResponseCode.RespNameNotFound]: 'RoomsList.joinError.notFound',
+  [Response_ResponseCode.RespContextError]: 'RoomsList.joinError.contextError',
+  [Response_ResponseCode.RespUserLevelTooLow]: 'RoomsList.joinError.userLevelTooLow',
+};
+
+function joinErrorMessage(error: JoinRoomError, t: (key: string, params?: Record<string, unknown>) => string): string {
+  const key = JOIN_ERROR_KEYS[error.code as Response_ResponseCode];
+  return key ? t(key) : t('RoomsList.joinError.unknown', { code: error.code });
+}
 
 interface RoomsListProps {
   rooms: Record<number, Room>;
@@ -21,8 +37,11 @@ interface RoomsListProps {
  *  straight to it; clicking a non-joined room fires the join command
  *  and the JOIN_ROOM reduxEffect in Server.tsx handles the redirect. */
 export default function RoomsList({ rooms, joinedRooms }: RoomsListProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const webClient = useWebClient();
+  const joinError = useAppSelector(roomsSlice.Selectors.getJoinRoomError);
 
   const joinedRoomIds = useMemo(
     () => new Set(joinedRooms.map((room) => room.info.roomId)),
@@ -131,6 +150,14 @@ export default function RoomsList({ rooms, joinedRooms }: RoomsListProps) {
           </tbody>
         </table>
       </div>
+
+      {/* A rejected join keeps the user in the lobby (desktop parity) and can be retried. */}
+      <AlertDialog
+        isOpen={joinError !== null}
+        title={t('RoomsList.joinError.title')}
+        message={joinError ? joinErrorMessage(joinError, t) : ''}
+        onDismiss={() => dispatch(roomsSlice.Actions.clearJoinRoomError())}
+      />
     </section>
   );
 }

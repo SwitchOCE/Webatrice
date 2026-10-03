@@ -116,6 +116,7 @@ export interface ISessionResponse {
 export interface IRoomResponse<T extends RoomEventMap = WebSocketRoomResponseOverrides> {
   clearStore(): void;
   joinRoom(roomInfo: ServerInfo_Room): void;
+  joinRoomFailed(roomId: number, responseCode: number): void;
   leaveRoom(roomId: number): void;
   updateRooms(rooms: ServerInfo_Room[]): void;
   updateGames(roomId: number, gameList: ServerInfo_Game[]): void;

@@ -521,6 +521,17 @@ describe('JoinGame error state', () => {
     expect(result.joinGameError).toBeNull();
   });
 
+  it('JOIN_ROOM_FAILED records the room and response code', () => {
+    const result = roomsReducer(makeRoomsState(), Actions.joinRoomFailed({ roomId: 3, code: 6 }));
+    expect(result.joinRoomError).toEqual({ roomId: 3, code: 6 });
+  });
+
+  it('CLEAR_JOIN_ROOM_ERROR nulls the error', () => {
+    const state = makeRoomsState({ joinRoomError: { roomId: 3, code: 6 } });
+    const result = roomsReducer(state, Actions.clearJoinRoomError());
+    expect(result.joinRoomError).toBeNull();
+  });
+
   it('CLEAR_STORE resets joinGame error state', () => {
     const state = makeRoomsState({
       joinGamePending: true,

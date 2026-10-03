@@ -85,4 +85,31 @@ describe('RoomsList', () => {
     });
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
+
+  describe('join failures', () => {
+    const withJoinError = (code: number) => ({
+      ...connectedState,
+      rooms: { ...(connectedState.rooms as any), joinRoomError: { roomId: 1, code } },
+    });
+
+    it.each([
+      [6, 'RoomsList.joinError.notFound'],
+      [11, 'RoomsList.joinError.contextError'],
+      [15, 'RoomsList.joinError.userLevelTooLow'],
+      [3, 'RoomsList.joinError.unknown'],
+    ])('maps response code %i to the desktop message', (code, key) => {
+      renderWithProviders(<RoomsList rooms={{ 1: makeRoom() }} joinedRooms={[]} />, {
+        preloadedState: withJoinError(code),
+      });
+      expect(screen.getByRole('dialog')).toHaveTextContent(key);
+    });
+
+    it('clears the error on dismiss so the join can be retried', () => {
+      const { store } = renderWithProviders(<RoomsList rooms={{ 1: makeRoom() }} joinedRooms={[]} />, {
+        preloadedState: withJoinError(6),
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+      expect(store.getState().rooms.joinRoomError).toBeNull();
+    });
+  });
 });

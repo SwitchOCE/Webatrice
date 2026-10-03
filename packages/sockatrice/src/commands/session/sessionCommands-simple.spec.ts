@@ -58,6 +58,7 @@ import {
   Command_GetGamesOfUser_ext,
   Command_GetUserInfo_ext,
   Command_JoinRoom_ext,
+  Command_LeaveRoom_ext,
   Command_ListRooms_ext,
   Command_ListUsers_ext,
   Command_Message_ext,
@@ -79,9 +80,10 @@ import {
   Response_ReplayDownload_ext,
   Response_ReplayGetCode_ext,
   Response_ReplayList_ext,
+  Response_ResponseCode,
 } from '../../generated';
 
-const { invokeOnSuccess, invokeCallback } = makeCallbackHelpers(
+const { invokeOnSuccess, invokeCallback, invokeResponseCode, invokeOnError } = makeCallbackHelpers(
   WebClient.instance.protobuf.sendSessionCommand as Mock,
   2
 );
@@ -285,6 +287,48 @@ describe('joinRoom', () => {
     const resp = { roomInfo: { roomId: 5 } };
     invokeOnSuccess(resp, { responseCode: 0 });
     expect(WebClient.instance.response.room.joinRoom).toHaveBeenCalledWith(resp.roomInfo);
+  });
+
+  it.each([
+    Response_ResponseCode.RespNameNotFound,
+    Response_ResponseCode.RespUserLevelTooLow,
+    Response_ResponseCode.RespInternalError,
+  ])('reports a failed user-initiated join with response code %i', (code) => {
+    joinRoom(5);
+    invokeOnError(code);
+    expect(WebClient.instance.response.room.joinRoomFailed).toHaveBeenCalledWith(5, code);
+  });
+
+  it('keeps a failed auto-join silent', () => {
+    joinRoom(5, false);
+    invokeOnError(Response_ResponseCode.RespNameNotFound);
+    expect(WebClient.instance.response.room.joinRoomFailed).not.toHaveBeenCalled();
+  });
+
+  it('heals RespContextError once by leaving and rejoining the room', () => {
+    const send = WebClient.instance.protobuf.sendSessionCommand as Mock;
+    joinRoom(5);
+    invokeResponseCode(Response_ResponseCode.RespContextError);
+
+    expect(WebClient.instance.protobuf.sendRoomCommand).toHaveBeenCalledWith(
+      5, Command_LeaveRoom_ext, expect.any(Object), expect.any(Object),
+    );
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1][0]).toBe(Command_JoinRoom_ext);
+    expect(WebClient.instance.response.room.joinRoomFailed).not.toHaveBeenCalled();
+
+    const resp = { roomInfo: { roomId: 5 } };
+    invokeOnSuccess(resp, { responseCode: 0 });
+    expect(WebClient.instance.response.room.joinRoom).toHaveBeenCalledWith(resp.roomInfo);
+  });
+
+  it('surfaces RespContextError when the healing rejoin is rejected the same way', () => {
+    joinRoom(5);
+    invokeResponseCode(Response_ResponseCode.RespContextError);
+    invokeResponseCode(Response_ResponseCode.RespContextError);
+
+    expect(WebClient.instance.protobuf.sendRoomCommand).toHaveBeenCalledTimes(1);
+    expect(WebClient.instance.response.room.joinRoomFailed).toHaveBeenCalledWith(5, Response_ResponseCode.RespContextError);
   });
 });
 

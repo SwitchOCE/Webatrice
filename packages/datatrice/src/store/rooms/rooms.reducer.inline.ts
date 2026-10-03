@@ -31,6 +31,7 @@ export const initialState: RoomsState = {
   gameFilters: {},
   joinGamePending: false,
   joinGameError: null,
+  joinRoomError: null,
 };
 
 export function removeGameFromRooms(state: RoomsState, gameId: number): void {
@@ -212,6 +213,17 @@ export const clearJoinGameError: CaseReducer<RoomsState> = (state) => {
   state.joinGameError = null;
 };
 
+export const joinRoomFailed: CaseReducer<
+  RoomsState,
+  PayloadAction<{ roomId: number; code: number }>
+> = (state, action) => {
+  state.joinRoomError = { roomId: action.payload.roomId, code: action.payload.code };
+};
+
+export const clearJoinRoomError: CaseReducer<RoomsState> = (state) => {
+  state.joinRoomError = null;
+};
+
 export const inlineReducers = {
   clearStore,
   updateRooms,
@@ -231,4 +243,6 @@ export const inlineReducers = {
   setJoinGamePending,
   setJoinGameError,
   clearJoinGameError,
+  joinRoomFailed,
+  clearJoinRoomError,
 };

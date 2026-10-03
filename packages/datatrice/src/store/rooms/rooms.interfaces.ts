@@ -11,11 +11,19 @@ export interface RoomsState {
   gameFilters: RoomsStateGameFilters;
   joinGamePending: boolean;
   joinGameError: JoinGameError | null;
+  joinRoomError: JoinRoomError | null;
 }
 
 export interface JoinGameError {
   code: number;
   message: string;
+}
+
+// A rejected user-initiated Command_JoinRoom. `code` is the raw Response.ResponseCode;
+// the UI maps it to desktop's joinRoomFinished message.
+export interface JoinRoomError {
+  roomId: number;
+  code: number;
 }
 
 export interface RoomsStateRooms {

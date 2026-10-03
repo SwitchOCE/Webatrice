@@ -81,6 +81,7 @@ const session = {
 const room = {
   clearStore: vi.fn(),
   joinRoom: vi.fn(),
+  joinRoomFailed: vi.fn(),
   leaveRoom: vi.fn(),
   updateRooms: vi.fn(),
   updateGames: vi.fn(),

@@ -94,4 +94,10 @@ describe('RoomResponseImpl', () => {
     impl.setJoinGameError(404, 'not found');
     expect(dispatch).toHaveBeenCalledWith(RoomsActions.setJoinGameError({ code: 404, message: 'not found' }));
   });
+
+  it('joinRoomFailed dispatches the joinRoomFailed action', () => {
+    const { impl, dispatch } = setup();
+    impl.joinRoomFailed(3, 15);
+    expect(dispatch).toHaveBeenCalledWith(RoomsActions.joinRoomFailed({ roomId: 3, code: 15 }));
+  });
 });
