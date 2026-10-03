@@ -24,3 +24,20 @@ VALUES
    'e2eJudgeSalt0001eR9xr14F8Fi7+K8J4Zi85Xh0GzNs0GBmW4paPsLgmgXzzSoIT1U9MrqkLt1YBQwIW0m6HYw5niKjU5Rg8zmhoA==',
    '', '', '', NOW(), 1, '', '', 'NONE', NOW(), NOW())
 ON DUPLICATE KEY UPDATE admin = 4;
+
+-- Staff accounts for the Administration / Moderation e2e (staff-tools.spec.ts).
+-- `admin` bitmask as above: 1 -> IsAdmin + IsModerator, 2 -> IsModerator.
+-- Same salt and hash as e2e_judge, so the password is also "password123". The
+-- names avoid "admin": servatrice-e2e.ini disallows that word in user names,
+-- and Servatrice checks it on login too.
+INSERT INTO cockatrice_users
+  (admin, name, realname, password_sha512, email, country, avatar_bmp,
+   registrationDate, active, clientid, adminnotes, privlevel, privlevelStartDate, privlevelEndDate)
+VALUES
+  (1, 'e2e_root', '',
+   'e2eJudgeSalt0001eR9xr14F8Fi7+K8J4Zi85Xh0GzNs0GBmW4paPsLgmgXzzSoIT1U9MrqkLt1YBQwIW0m6HYw5niKjU5Rg8zmhoA==',
+   '', '', '', NOW(), 1, '', '', 'NONE', NOW(), NOW()),
+  (2, 'e2e_mod', '',
+   'e2eJudgeSalt0001eR9xr14F8Fi7+K8J4Zi85Xh0GzNs0GBmW4paPsLgmgXzzSoIT1U9MrqkLt1YBQwIW0m6HYw5niKjU5Rg8zmhoA==',
+   '', '', '', NOW(), 1, '', '', 'NONE', NOW(), NOW())
+ON DUPLICATE KEY UPDATE admin = VALUES(admin);

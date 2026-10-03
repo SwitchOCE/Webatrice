@@ -16,6 +16,11 @@ export const E2E_HOST = { host: 'localhost', port: 4748 } as const;
 // Used by the judge-card-actions e2e to log in as a judge.
 export const E2E_JUDGE = { username: 'e2e_judge', password: 'password123' } as const;
 
+// Pre-seeded staff accounts (judge-seed.sql): admin = 1 (IsAdmin + IsModerator)
+// and admin = 2 (IsModerator). Used by the staff-tools e2e.
+export const E2E_ADMIN = { username: 'e2e_root', password: 'password123' } as const;
+export const E2E_MODERATOR = { username: 'e2e_mod', password: 'password123' } as const;
+
 export interface RegisteredSession {
   login: LoginPage;
   rooms: RoomsPage;
