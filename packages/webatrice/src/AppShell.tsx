@@ -9,7 +9,7 @@ import { useSyncLocaleToStore } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
 import { PrivateMessageNotifier } from '@app/features/player';
-import { FeatureDetection } from '@app/features/shell';
+import { CommandFailureNotices, FeatureDetection } from '@app/features/shell';
 import { appShellLifecycle } from './appShellLifecycle';
 
 // CssBaseline removed: it was MUI's global body reset (font, color,
@@ -49,6 +49,10 @@ function AppShell() {
                *  useLocation work; inside ToastProvider so pushToast
                *  is available. */}
               <PrivateMessageNotifier />
+              {/* Error dialogs for commands whose UI has moved on before the
+               *  server answers (join room, create game, deck upload, log
+               *  search). Renders nothing until one fails. */}
+              <CommandFailureNotices />
               <Routes />
             </ShortcutProvider>
           </ShellLifecycleProvider>
