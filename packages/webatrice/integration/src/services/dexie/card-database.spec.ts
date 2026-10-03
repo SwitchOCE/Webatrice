@@ -59,7 +59,7 @@ describe('card database sources (real Dexie)', () => {
 
     expect(result.allNewSetsEnabled).toBe(true);
     expect(result.summary).toEqual({ cards: 1, sets: 2, tokens: 0, formats: 0 });
-    expect(await dexieService.setPreferences.toArray()).toEqual([
+    expect(await dexieService.setPreferences.toCollection().sortBy('sortKey')).toEqual([
       { code: 'M10', sortKey: 0, enabled: true, isKnown: true },
       { code: 'LEA', sortKey: 1, enabled: true, isKnown: true },
     ]);
@@ -165,7 +165,7 @@ describe('Dexie v5 migration (real IndexedDB)', () => {
     await v5.open();
 
     expect(v5.verno).toBe(5);
-    expect(await v5.table('setPreferences').toArray()).toEqual([
+    expect(await v5.table('setPreferences').toCollection().sortBy('sortKey')).toEqual([
       { code: 'NEO', sortKey: 0, enabled: true, isKnown: true },
       { code: 'LEA', sortKey: 1, enabled: true, isKnown: true },
     ]);
