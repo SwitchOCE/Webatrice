@@ -1,7 +1,6 @@
 import { CaseReducer, PayloadAction } from '@reduxjs/toolkit';
 import {
   Event_NotifyUser,
-  Response_ReplayDownloadByGameId,
   Response_ReportStats,
   ServerInfo_Report,
   ServerInfo_ReportSchema,
@@ -98,10 +97,11 @@ export const reportReducers = {
   }) as CaseReducer<ServerState, PayloadAction<{ stats: Response_ReportStats }>>,
 
   // Only the latest download is kept: the queue saves or opens it right away.
+  // The bytes travel bare, not inside the response message: the dev freeze
+  // guard can't freeze a message holding a byte array (like replayDownloaded).
   reportReplayDownloaded: ((state, action) => {
-    const { gameId, response } = action.payload;
-    state.reports.replay = { gameId, replayId: response.replayId, replayData: response.replayData };
-  }) as CaseReducer<ServerState, PayloadAction<{ gameId: number; response: Response_ReplayDownloadByGameId }>>,
+    state.reports.replay = action.payload;
+  }) as CaseReducer<ServerState, PayloadAction<{ gameId: number; replayId: number; replayData: Uint8Array }>>,
 
   // REPORT_RESOLVED / REPORT_COMMENT, also kept in `notifications`. The counter
   // lets a view tell a new notice from the same text arriving twice.
