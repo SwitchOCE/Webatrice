@@ -180,7 +180,8 @@ export type ModeratorCommandName =
   | 'forceActivateUser';
 
 export interface IAdminResponse {
-  adjustMod(userName: string, shouldBeMod: boolean, shouldBeJudge: boolean): void;
+  /** An omitted flag was not part of the command and leaves that role unchanged. */
+  adjustMod(userName: string, shouldBeMod?: boolean, shouldBeJudge?: boolean): void;
   /** A command failed; `target` names what it acted on (the user name). Optional for backward compatibility. */
   commandFailed?(command: AdminCommandName, responseCode: number, target: string): void;
   reloadConfig(): void;
