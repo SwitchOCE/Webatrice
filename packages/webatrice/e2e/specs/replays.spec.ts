@@ -72,7 +72,11 @@ test('a finished game can be found, managed and watched from the replays tab', a
   await expect(shareDialog.getByTestId('replay-share-code')).toHaveText(/\S+/);
   await shareDialog.getByRole('button', { name: 'OK' }).click();
 
+  // A match is saved into its own <gameId>_<gameName> folder, as on desktop.
   await replays.serverAction('Save to local replays').click();
+  const matchFolder = replays.localPane.getByText(new RegExp(`^\\d+_${gameName}$`));
+  await expect(matchFolder).toBeVisible();
+  await matchFolder.dblclick();
   await expect(replays.localPane.getByText(/^replay_\d+\.cor$/)).toBeVisible();
 
   // ---- Playback (LONG-002) ----
@@ -80,6 +84,12 @@ test('a finished game can be found, managed and watched from the replays tab', a
   await expect(replays.controls).toBeVisible({ timeout: 30_000 });
   await expect(replays.log).toContainText('You are watching a replay of game #');
   await expect(replays.time).toHaveText(/^0:00 \/ \d+:\d\d$/);
+
+  // The replay keeps its tab after switching away, like a desktop replay tab.
+  await hostPage.getByRole('tab', { name: /Lobby/ }).click();
+  await expect(replays.controls).toBeHidden();
+  await hostPage.getByRole('tab', { name: new RegExp(gameName) }).click();
+  await expect(replays.controls).toBeVisible();
 
   // Step forward until both players have joined the recorded game. (A scripted
   // game is short: its events may all fall inside the first second.)
