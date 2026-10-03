@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, Send } from 'lucide-react';
 
 import type { Event_UserMessage } from '@cockatrice/sockatrice/generated';
+import { renderGameLinks } from '@app/components';
 
 interface PrivateChatProps {
   peerName: string;
@@ -74,7 +75,7 @@ export default function PrivateChat({ peerName, selfName, messages, onSend }: Pr
                     : 'bg-bg-elevated text-text-primary border border-border-subtle',
                 ].join(' ')}
               >
-                {m.message}
+                {renderGameLinks(m.message)}
               </div>
             </div>
           );

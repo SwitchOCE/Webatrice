@@ -5,6 +5,7 @@ import Routes from './AppShellRoutes';
 import './AppShell.css';
 
 import { ToastProvider } from '@app/components';
+import { GameLinkJoinHost } from '@app/components';
 import { useSyncLocaleToStore } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
@@ -49,6 +50,8 @@ function AppShell() {
                *  useLocation work; inside ToastProvider so pushToast
                *  is available. */}
               <PrivateMessageNotifier />
+              {/* Runs the join flow for game links clicked in any chat. */}
+              <GameLinkJoinHost />
               <Routes />
             </ShortcutProvider>
           </ShellLifecycleProvider>
