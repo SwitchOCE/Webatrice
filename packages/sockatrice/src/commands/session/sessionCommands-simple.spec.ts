@@ -86,7 +86,6 @@ import {
   Response_ReplayDownload_ext,
   Response_ReplayGetCode_ext,
   Response_ReplayList_ext,
-  Response_ResponseCode,
 } from '../../generated';
 
 const { invokeOnSuccess, invokeCallback, invokeResponseCode, invokeOnError } = makeCallbackHelpers(
