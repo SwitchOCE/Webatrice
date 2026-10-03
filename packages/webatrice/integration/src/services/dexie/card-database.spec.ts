@@ -6,7 +6,8 @@ import { currentCardDataPreferences } from '@app/hooks';
 import { dexieService } from '@app/services';
 import { schemaV1 } from '../../../../src/services/dexie/DexieSchemas/v1.schema';
 import { schemaV2 } from '../../../../src/services/dexie/DexieSchemas/v2.schema';
-import { schemaV5 } from '../../../../src/services/dexie/DexieSchemas/v5.schema';
+import { schemaV6 } from '../../../../src/services/dexie/DexieSchemas/v6.schema';
+import { schemaV7 } from '../../../../src/services/dexie/DexieSchemas/v7.schema';
 
 const cardsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <cockatrice_carddatabase version="4">
@@ -144,37 +145,73 @@ describe('card database sources (real Dexie)', () => {
   });
 });
 
-describe('Dexie v5 migration (real IndexedDB)', () => {
-  it('upgrades a v4 install, keeping its cards through the next rebuild', async () => {
-    const name = `migration-${Date.now()}`;
-    const v4 = new Dexie(name);
-    schemaV1(v4);
-    schemaV2(v4);
-    await v4.open();
-    await v4.table('sets').bulkPut([
-      { name: { value: 'LEA' }, longname: { value: 'Alpha' }, releasedate: { value: '1993-08-05' } },
-      { name: { value: 'NEO' }, longname: { value: 'Neon' }, releasedate: { value: '2022-02-18' } },
-    ]);
-    await v4.table('cards').put({ name: { value: 'Counterspell' }, set: { value: 'LEA' } });
+// Opens a private database at `version` with exactly the schema steps up to it, the way an
+// install that last ran that release would hold it.
+const STEPS: Array<[number, (db: Dexie) => void]> = [[4, schemaV2], [6, schemaV6], [7, schemaV7]];
+
+function openAt(name: string, version: number): Promise<Dexie> {
+  const db = new Dexie(name);
+  schemaV1(db);
+  STEPS.filter(([at]) => at <= version).forEach(([, step]) => step(db));
+  return db.open();
+}
+
+async function seedCardData(db: Dexie) {
+  await db.table('sets').bulkPut([
+    { name: { value: 'LEA' }, longname: { value: 'Alpha' }, releasedate: { value: '1993-08-05' } },
+    { name: { value: 'NEO' }, longname: { value: 'Neon' }, releasedate: { value: '2022-02-18' } },
+  ]);
+  await db.table('cards').put({ name: { value: 'Counterspell' }, set: { value: 'LEA' } });
+}
+
+async function expectMigratedCardData(db: Dexie) {
+  expect(db.verno).toBe(7);
+  expect(await db.table('setPreferences').toCollection().sortBy('sortKey')).toEqual([
+    { code: 'NEO', sortKey: 0, enabled: true, isKnown: true },
+    { code: 'LEA', sortKey: 1, enabled: true, isKnown: true },
+  ]);
+  const legacy = await db.table('cardSources').get('legacy');
+  expect(legacy).toMatchObject({ kind: 'legacy', origin: 'migration', counts: { cards: 1, sets: 2, tokens: 0, formats: 0 } });
+  expect(legacy.records.cards[0].name.value).toBe('Counterspell');
+  // Earlier tables are untouched by the upgrade.
+  expect(await db.table('cards').count()).toBe(1);
+}
+
+describe('Dexie v7 migration (real IndexedDB)', () => {
+  it('upgrades a v6 install, keeping its cards through the next rebuild and its settings row', async () => {
+    const name = `migration-v6-${Date.now()}`;
+    const v6 = await openAt(name, 6);
+    await seedCardData(v6);
+    await v6.table('settings').put({ user: '*app', autoConnect: true, shortcuts: { 'game.drawCard': ['Ctrl+KeyD'] } });
+    const settings = await v6.table('settings').toArray();
+    v6.close();
+
+    const v7 = await openAt(name, 7);
+    await expectMigratedCardData(v7);
+    expect(await v7.table('settings').toArray()).toEqual(settings);
+    v7.close();
+    await Dexie.delete(name);
+  });
+
+  it('upgrades a v4 install straight to v7 through the settings step', async () => {
+    const name = `migration-v4-${Date.now()}`;
+    const v4 = await openAt(name, 4);
+    await seedCardData(v4);
     v4.close();
 
-    const v5 = new Dexie(name);
-    schemaV1(v5);
-    schemaV2(v5);
-    schemaV5(v5);
-    await v5.open();
+    const v7 = await openAt(name, 7);
+    await expectMigratedCardData(v7);
+    v7.close();
+    await Dexie.delete(name);
+  });
 
-    expect(v5.verno).toBe(5);
-    expect(await v5.table('setPreferences').toCollection().sortBy('sortKey')).toEqual([
-      { code: 'NEO', sortKey: 0, enabled: true, isKnown: true },
-      { code: 'LEA', sortKey: 1, enabled: true, isKnown: true },
-    ]);
-    const legacy = await v5.table('cardSources').get('legacy');
-    expect(legacy).toMatchObject({ kind: 'legacy', origin: 'migration', counts: { cards: 1, sets: 2, tokens: 0, formats: 0 } });
-    expect(legacy.records.cards[0].name.value).toBe('Counterspell');
-    // Earlier tables are untouched by the upgrade.
-    expect(await v5.table('cards').count()).toBe(1);
-    v5.close();
+  it('opens an empty database straight at v7 with no legacy source', async () => {
+    const name = `migration-fresh-${Date.now()}`;
+    const v7 = await openAt(name, 7);
+    expect(v7.verno).toBe(7);
+    expect(await v7.table('cardSources').count()).toBe(0);
+    expect(await v7.table('setPreferences').count()).toBe(0);
+    v7.close();
     await Dexie.delete(name);
   });
 });

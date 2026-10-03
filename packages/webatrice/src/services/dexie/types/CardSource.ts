@@ -11,7 +11,7 @@ import type { Token } from './Token';
  * `tokens.xml`, `spoiler.xml`, then every file in the custom sets folder
  * alphabetically — which is also where `dlg_edit_tokens` saves `TK.xml`.
  *
- * `legacy` holds the records a pre-v5 install imported before sources were
+ * `legacy` holds the records a pre-v7 install imported before sources were
  * tracked, so a rebuild never drops them.
  */
 export type CardSourceKind = 'main' | 'tokens' | 'spoiler' | 'custom' | 'user-tokens' | 'legacy';

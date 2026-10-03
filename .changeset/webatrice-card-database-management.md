@@ -14,4 +14,4 @@ Card database management, matching desktop's Card Database menu. The card-import
 
 **Card sources.** An ordered list of picture URL templates (desktop's defaults and placeholders) is tried per printing after the card's own picture URL and before the Scryfall fallback; a failed image moves on to the next URL. `CardSourcesSettings` is exported for the Settings page.
 
-Existing imports are migrated (Dexie v5) without a re-import.
+Existing imports are migrated (Dexie v7) without a re-import.

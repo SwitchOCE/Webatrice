@@ -185,7 +185,7 @@ class CardDatabaseService {
     ]);
 
     const replaced = new globalThis.Set<string>([...removedIds, ...added.map((s) => s.id)]);
-    // A fresh cards.xml supersedes what a pre-v5 install imported.
+    // A fresh cards.xml supersedes what a pre-v7 install imported.
     if (added.some((s) => s.kind === 'main')) {
       replaced.add(sourceIdFor('legacy', '', 0));
     }
