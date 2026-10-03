@@ -164,6 +164,14 @@ describe('SessionResponseImpl forwards', () => {
     }));
   });
 
+  it('updateInfo without the capability reports it as unknown', () => {
+    const { impl, dispatch } = setup();
+    impl.updateInfo('Servatrice', '2.7.0');
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.updateInfo({
+      info: { name: 'Servatrice', version: '2.7.0', supportsPasswordHash: undefined },
+    }));
+  });
+
   it('updateUser', () => {
     const { impl, dispatch } = setup();
     const user = create(ServerInfo_UserSchema, { name: 'alice' });

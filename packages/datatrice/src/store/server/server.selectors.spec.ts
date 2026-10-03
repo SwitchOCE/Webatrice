@@ -23,22 +23,23 @@ describe('Selectors', () => {
   });
 
   it('getMessage → returns info.message', () => {
-    const state = makeServerState({ info: { message: 'Welcome!', name: null, version: null, supportsPasswordHash: false } });
+    const state = makeServerState({ info: { message: 'Welcome!', name: null, version: null } });
     expect(Selectors.getMessage(rootState(state))).toBe('Welcome!');
   });
 
   it('getName → returns info.name', () => {
-    const state = makeServerState({ info: { message: null, name: 'Servatrice', version: null, supportsPasswordHash: false } });
+    const state = makeServerState({ info: { message: null, name: 'Servatrice', version: null } });
     expect(Selectors.getName(rootState(state))).toBe('Servatrice');
   });
 
-  it('getSupportsPasswordHash → returns info.supportsPasswordHash', () => {
+  it('getSupportsPasswordHash → returns info.supportsPasswordHash, undefined until reported', () => {
+    expect(Selectors.getSupportsPasswordHash(rootState(makeServerState()))).toBeUndefined();
     const state = makeServerState({ info: { message: null, name: null, version: null, supportsPasswordHash: true } });
     expect(Selectors.getSupportsPasswordHash(rootState(state))).toBe(true);
   });
 
   it('getVersion → returns info.version', () => {
-    const state = makeServerState({ info: { message: null, name: null, version: '2.9.0', supportsPasswordHash: false } });
+    const state = makeServerState({ info: { message: null, name: null, version: '2.9.0' } });
     expect(Selectors.getVersion(rootState(state))).toBe('2.9.0');
   });
 

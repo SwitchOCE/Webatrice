@@ -5,7 +5,9 @@ import { server } from '@cockatrice/datatrice';
 import { connectedState, makeUser, renderWithProviders } from '../../../../__test-utils__';
 import EditUserDialog from './EditUserDialog';
 
-function stateWith({ supportsPasswordHash = false } = {}) {
+// Omitted → a server without password hashing; an explicit `undefined` → capability not yet known.
+function stateWith(options: { supportsPasswordHash?: boolean | undefined }) {
+  const supportsPasswordHash = 'supportsPasswordHash' in options ? options.supportsPasswordHash : false;
   return {
     ...connectedState,
     server: {
@@ -16,7 +18,7 @@ function stateWith({ supportsPasswordHash = false } = {}) {
   };
 }
 
-function setup(options: { supportsPasswordHash?: boolean } = {}) {
+function setup(options: { supportsPasswordHash?: boolean | undefined } = {}) {
   const handleClose = vi.fn();
   const view = renderWithProviders(<EditUserDialog isOpen handleClose={handleClose} />, {
     preloadedState: stateWith(options),
@@ -92,6 +94,16 @@ describe('EditUserDialog', () => {
       email: 'new@example.com',
       passwordCheck: 'secret',
     });
+  });
+
+  it('asks for the password check while the server capability is still unknown', async () => {
+    const { accountEdit } = setup({ supportsPasswordHash: undefined });
+
+    await submit();
+    expect(accountEdit.mock.calls[0][0]).toEqual({ realName: 'Alice', country: 'us' });
+
+    fireEvent.change(emailInput(), { target: { value: 'new@example.com' } });
+    expect(screen.getByLabelText('EditUserDialog.label.passwordCheck')).toBeInTheDocument();
   });
 
   it('keeps the dialog open with the desktop message when the server refuses', async () => {

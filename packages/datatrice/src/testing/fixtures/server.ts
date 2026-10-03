@@ -175,7 +175,6 @@ export function makeServerState(overrides: Partial<ServerState> = {}): ServerSta
       message: null,
       name: null,
       version: null,
-      supportsPasswordHash: false,
     },
     logs: {
       room: [],

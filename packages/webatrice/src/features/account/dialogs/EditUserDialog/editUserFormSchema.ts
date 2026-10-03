@@ -6,7 +6,8 @@ import { MAX_NAME_LENGTH } from '../accountLimits';
 export interface EditUserSchemaContext {
   /** The email the profile was loaded with; changing it may need a password check. */
   originalEmail: string;
-  supportsPasswordHash: boolean;
+  /** `undefined` = not yet known; treated like a hash-capable server, the stricter case. */
+  supportsPasswordHash: boolean | undefined;
 }
 
 /**
@@ -15,7 +16,7 @@ export interface EditUserSchemaContext {
  * `UserInfoBox::actEditInternal`).
  */
 export const needsPasswordCheck = (email: string, { originalEmail, supportsPasswordHash }: EditUserSchemaContext) =>
-  supportsPasswordHash && email.trim() !== originalEmail;
+  supportsPasswordHash !== false && email.trim() !== originalEmail;
 
 export const buildEditUserFormSchema = (t: TFunction, context: EditUserSchemaContext) => {
   const tooLong = t('AccountDialogs.validation.maxChars', { count: MAX_NAME_LENGTH });
