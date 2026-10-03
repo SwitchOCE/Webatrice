@@ -689,6 +689,27 @@ describe('ADJUST_MOD', () => {
     expect(result.users['Alice']).toEqual(alice);
   });
 
+  it('unset shouldBeMod leaves IsModerator alone (judge-only adjust, as desktop sends it)', () => {
+    const state = makeServerState({ users: { Dan: makeUser({ name: 'Dan', userLevel: 7 }) } });
+    const result = serverReducer(state, Actions.adjustMod({ userName: 'Dan', shouldBeJudge: true }));
+    // IsUser(1) | IsRegistered(2) | IsModerator(4) | IsJudge(16) = 23
+    expect(result.users['Dan'].userLevel).toBe(23);
+  });
+
+  it('unset shouldBeJudge leaves IsJudge alone (mod-only adjust)', () => {
+    const state = makeServerState({ users: { Dan: makeUser({ name: 'Dan', userLevel: baseUserLevel }) } });
+    const result = serverReducer(state, Actions.adjustMod({ userName: 'Dan', shouldBeMod: false }));
+    // IsUser(1) | IsRegistered(2) | IsJudge(16) = 19
+    expect(result.users['Dan'].userLevel).toBe(19);
+  });
+
+  it('also updates the userInfo snapshot so an open profile reflects the new role', () => {
+    const state = makeServerState({ userInfo: { Dan: makeUser({ name: 'Dan', userLevel: 3 }) } });
+    const result = serverReducer(state, Actions.adjustMod({ userName: 'Dan', shouldBeMod: true }));
+    expect(result.userInfo['Dan'].userLevel).toBe(7);
+    expect(result.userInfo['Dan']).not.toBe(state.userInfo['Dan']);
+  });
+
   it('unknown userName → state unchanged', () => {
     const state = makeServerState({ users: { Dan: makeUser({ name: 'Dan' }) } });
     const result = serverReducer(state, Actions.adjustMod({ userName: 'Ghost', shouldBeMod: true, shouldBeJudge: false }));
