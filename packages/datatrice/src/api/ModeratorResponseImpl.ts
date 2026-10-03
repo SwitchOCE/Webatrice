@@ -46,4 +46,8 @@ export class ModeratorResponseImpl implements WebsocketTypes.IModeratorResponse 
   updateAdminNotes(userName: string, notes: string): void {
     this.store.dispatch(ServerActions.updateAdminNotes({ userName, notes }));
   }
+
+  viewLogsFailed(responseCode: number, failure?: WebsocketTypes.CommandFailure): void {
+    this.store.dispatch(ServerActions.viewLogsFailed({ responseCode, failure }));
+  }
 }

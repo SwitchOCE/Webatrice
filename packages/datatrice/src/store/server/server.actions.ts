@@ -2,6 +2,7 @@ import { createAction } from '@reduxjs/toolkit';
 import type { WebsocketTypes } from '@cockatrice/sockatrice/types';
 
 import { serverSlice } from './server.reducer';
+import type { CommandFailedPayload } from './server.interfaces';
 
 const SignalActions = {
   accountAwaitingActivation: createAction<{ options: WebsocketTypes.PendingActivationContext }>('server/accountAwaitingActivation'),
@@ -27,6 +28,12 @@ const SignalActions = {
   removeFromList: createAction<{ list: string; userName: string }>('server/removeFromList'),
   grantReplayAccess: createAction<{ replayId: number; moderatorName: string }>('server/grantReplayAccess'),
   forceActivateUser: createAction<{ usernameToActivate: string; moderatorName: string }>('server/forceActivateUser'),
+  // Command failure outcomes: `failure` is set when the server never answered
+  // (timeout, disconnect, not sent) and undefined for a server rejection.
+  deckListFailed: createAction<CommandFailedPayload>('server/deckListFailed'),
+  deckDownloadFailed: createAction<CommandFailedPayload & { deckId: number }>('server/deckDownloadFailed'),
+  deckUploadFailed: createAction<CommandFailedPayload & { path: string }>('server/deckUploadFailed'),
+  viewLogsFailed: createAction<CommandFailedPayload>('server/viewLogsFailed'),
 };
 
 export const Actions = { ...serverSlice.actions, ...SignalActions };

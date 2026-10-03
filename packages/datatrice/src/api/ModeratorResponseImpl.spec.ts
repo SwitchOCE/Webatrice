@@ -9,6 +9,7 @@ import {
 } from '@cockatrice/sockatrice/generated';
 import { Actions as ServerActions } from '../store/server/server.actions';
 import { ModeratorResponseImpl } from './ModeratorResponseImpl';
+import { WebsocketTypes } from '@cockatrice/sockatrice/types';
 
 function setup() {
   const store = createStore();
@@ -81,5 +82,13 @@ describe('ModeratorResponseImpl', () => {
     const { impl, dispatch } = setup();
     impl.updateAdminNotes('alice', 'updated notes');
     expect(dispatch).toHaveBeenCalledWith(ServerActions.updateAdminNotes({ userName: 'alice', notes: 'updated notes' }));
+  });
+
+  it('viewLogsFailed dispatches the viewLogsFailed action', () => {
+    const { impl, dispatch } = setup();
+    impl.viewLogsFailed(-1, WebsocketTypes.CommandFailure.Timeout);
+    expect(dispatch).toHaveBeenCalledWith(
+      ServerActions.viewLogsFailed({ responseCode: -1, failure: WebsocketTypes.CommandFailure.Timeout }),
+    );
   });
 });
