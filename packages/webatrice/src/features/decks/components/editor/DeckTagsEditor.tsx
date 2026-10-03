@@ -41,7 +41,10 @@ export function DeckTagsEditor({ tags, onChange }: DeckTagsEditorProps) {
           {tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-bg-elevated border border-border-subtle pl-2 pr-1 py-0.5 text-xs text-text-primary"
+              className={[
+                'inline-flex items-center gap-1 rounded-full bg-bg-elevated border border-border-subtle',
+                'pl-2 pr-1 py-0.5 text-xs text-text-primary',
+              ].join(' ')}
             >
               {tag}
               <button
