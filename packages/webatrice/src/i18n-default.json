@@ -419,6 +419,51 @@
       "room.sendMessage": "Send message"
     }
   },
+  "Administration": {
+    "admin": {
+      "title": "Server administration functions",
+      "updateServerMessage": "Update server message",
+      "shutdownServer": "Shut down server",
+      "reloadConfig": "Reload configuration"
+    },
+    "moderator": {
+      "title": "Server moderator functions",
+      "replayId": "Replay ID",
+      "grantReplayAccess": "Grant Replay Access",
+      "userToActivate": "Username to Activate",
+      "forceActivateUser": "Force Activate User"
+    },
+    "shutdown": {
+      "title": "Shut down server",
+      "reason": "Reason for shutdown",
+      "minutes": "Time until shutdown (minutes)",
+      "confirm": "Shut down"
+    },
+    "button": {
+      "unlock": "Unlock functions",
+      "lock": "Lock functions",
+      "cancel": "Cancel",
+      "ok": "OK"
+    },
+    "result": {
+      "successTitle": "Success",
+      "errorTitle": "Error",
+      "replayAccessGranted": "Replay access granted",
+      "replayIdInvalid": "Unable to grant replay access. Replay ID invalid",
+      "replayAccessInternalError": "Unable to grant replay access. Internal error",
+      "userActivated": "User successfully activated",
+      "activateNameInvalid": "Unable to activate user. Username invalid",
+      "activateAlreadyActive": "Unable to activate user. User already active",
+      "activateInternalError": "Unable to activate user. Internal error",
+      "serverMessageUpdated": "Server message updated",
+      "shutdownScheduled": "Server shutdown scheduled",
+      "configReloaded": "Configuration reloaded"
+    },
+    "validation": {
+      "minutes": "Enter a whole number of minutes from 0 to {max}",
+      "replayId": "Enter a replay ID (digits only)"
+    }
+  },
   "AccountActivationDialog": {
     "title": "Account Activation",
     "subtitle1": "Your account has not been activated yet.",
@@ -526,6 +571,93 @@
     },
     "button": {
       "search": "Search Logs"
+    }
+  },
+  "Moderation": {
+    "search": {
+      "placeholder": "User name",
+      "investigate": "Investigate"
+    },
+    "action": {
+      "resetPassword": "Reset Password",
+      "removeAvatar": "Remove Avatar"
+    },
+    "info": {
+      "title": "User Info",
+      "name": "Name:",
+      "registered": "Registered:",
+      "lastLogin": "Last login:",
+      "status": "Status:",
+      "counts": "Counts:",
+      "adminNotes": "Admin notes:",
+      "active": "active",
+      "inactive": "inactive",
+      "admin": "admin",
+      "countsValue": "Reports: {reports}   Bans: {bans}   Warnings: {warnings}",
+      "noNotes": "(none)",
+      "loadError": "Error loading user info."
+    },
+    "alts": {
+      "title": "Alts",
+      "user": "User",
+      "email": "eMail",
+      "clientId": "Client ID",
+      "registered": "Registered",
+      "lastLogin": "Last login",
+      "warns": "Warns",
+      "bans": "Bans",
+      "active": "Active"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "ip": "IP",
+      "clientId": "Client ID",
+      "start": "Start",
+      "end": "End",
+      "type": "Type"
+    },
+    "staff": {
+      "title": "Staff Last Logins",
+      "user": "User",
+      "level": "Level",
+      "lastLogin": "Last login",
+      "refresh": "Refresh"
+    },
+    "level": {
+      "admin": "Admin",
+      "developer": "Developer",
+      "moderator": "Moderator",
+      "judge": "Judge"
+    },
+    "value": {
+      "unknown": "Unknown",
+      "loading": "Loading...",
+      "yes": "yes",
+      "no": "no",
+      "activeSession": "Active"
+    },
+    "confirm": {
+      "resetTitle": "Reset Password",
+      "reset": "Reset the password of {userName}? A temporary password will be generated and shown to you. The user must change it on their first login.",
+      "avatarTitle": "Remove Avatar",
+      "avatar": "Remove the avatar of {userName}? The user will have to upload a new one."
+    },
+    "password": {
+      "title": "Password reset",
+      "for": "Temporary password for {userName}:",
+      "label": "Temporary password",
+      "secureChannel": "Pass it to the user through a secure channel."
+    },
+    "notice": {
+      "errorTitle": "Error",
+      "resetFailed": "Password reset failed.",
+      "avatarRemovedTitle": "Avatar removed",
+      "avatarRemoved": "The avatar of {userName} has been removed.",
+      "avatarFailed": "Could not remove the avatar."
+    },
+    "button": {
+      "ok": "OK",
+      "cancel": "Cancel"
     }
   },
   "Player": {
