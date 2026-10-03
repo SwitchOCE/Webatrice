@@ -1,4 +1,5 @@
-import { Check, Loader2, Upload } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Check, CircleAlert, Loader2, Upload } from 'lucide-react';
 
 import type { SaveState } from '../../hooks/useDeckAutosave';
 import type { PriceLookup } from '../../pricing';
@@ -10,6 +11,8 @@ import { DeckCardPreview } from './DeckCardPreview';
 export interface DeckSidebarProps {
   deck: HydratedDeck;
   saveState: SaveState;
+  /** Re-send the deck after a failed save. */
+  onRetrySave: () => void;
   totalMainboardCount: number;
   totalSideboardCount: number;
   onNameChange: (name: string) => void;
@@ -27,6 +30,7 @@ export interface DeckSidebarProps {
 export function DeckSidebar({
   deck,
   saveState,
+  onRetrySave,
   totalMainboardCount,
   totalSideboardCount,
   onNameChange,
@@ -56,7 +60,7 @@ export function DeckSidebar({
           {totalSideboardCount > 0 && <> · {totalSideboardCount} sideboard</>}
         </div>
         <div className="text-xs mt-1">
-          <SaveIndicator state={saveState} />
+          <SaveIndicator state={saveState} onRetry={onRetrySave} />
         </div>
 
         <div className="mt-3">
@@ -100,7 +104,8 @@ export function DeckSidebar({
   );
 }
 
-function SaveIndicator({ state }: { state: SaveState }) {
+function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+  const { t } = useTranslation();
   switch (state) {
     case 'saving':
       return (
@@ -114,6 +119,15 @@ function SaveIndicator({ state }: { state: SaveState }) {
       return (
         <span className="inline-flex items-center gap-1 text-emerald-400">
           <Check size={10} /> Saved
+        </span>
+      );
+    case 'failed':
+      return (
+        <span className="inline-flex items-center gap-1.5 text-red-400" role="alert">
+          <CircleAlert size={10} /> {t('DeckSidebar.saveFailed')}
+          <button type="button" onClick={onRetry} className="underline hover:text-red-300">
+            {t('DeckSidebar.retrySave')}
+          </button>
         </span>
       );
     default:
