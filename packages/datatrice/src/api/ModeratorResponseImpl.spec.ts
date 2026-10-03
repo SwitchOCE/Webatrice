@@ -171,10 +171,21 @@ describe('ModeratorResponseImpl report queue', () => {
   it('reportStats and replayDownloadedByGameId dispatch their payloads', () => {
     const { impl, dispatch } = setup();
     const stats = create(Response_ReportStatsSchema, { totalReports: 2 });
-    const response = create(Response_ReplayDownloadByGameIdSchema, { replayId: 4 });
+    const replayData = new Uint8Array([7]);
+    const response = create(Response_ReplayDownloadByGameIdSchema, { replayId: 4, replayData });
     impl.reportStats(stats);
     impl.replayDownloadedByGameId(9, response);
     expect(dispatch).toHaveBeenCalledWith(ServerActions.reportStats({ stats }));
-    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportReplayDownloaded({ gameId: 9, response }));
+    expect(dispatch).toHaveBeenCalledWith(ServerActions.reportReplayDownloaded({ gameId: 9, replayId: 4, replayData }));
+  });
+});
+
+describe('ModeratorResponseImpl report replay through a real store', () => {
+  it('stores a downloaded replay without tripping the dev freeze guard', () => {
+    const store = createStore();
+    const impl = new ModeratorResponseImpl(store);
+    const replayData = new Uint8Array([1, 2, 3]);
+    impl.replayDownloadedByGameId(9, create(Response_ReplayDownloadByGameIdSchema, { replayId: 4, replayData }));
+    expect(store.getState().server.reports.replay).toEqual({ gameId: 9, replayId: 4, replayData });
   });
 });

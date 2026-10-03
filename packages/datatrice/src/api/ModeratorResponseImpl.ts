@@ -120,6 +120,10 @@ export class ModeratorResponseImpl implements WebsocketTypes.IModeratorResponse 
   }
 
   replayDownloadedByGameId(gameId: number, response: Response_ReplayDownloadByGameId): void {
-    this.store.dispatch(ServerActions.reportReplayDownloaded({ gameId, response }));
+    this.store.dispatch(ServerActions.reportReplayDownloaded({
+      gameId,
+      replayId: response.replayId,
+      replayData: response.replayData,
+    }));
   }
 }
