@@ -133,6 +133,7 @@ const admin = {
   reloadConfig: vi.fn(),
   shutdownServer: vi.fn(),
   updateServerMessage: vi.fn(),
+  commandFailed: vi.fn(),
 };
 
 const moderator = {
@@ -146,6 +147,7 @@ const moderator = {
   forceActivateUser: vi.fn(),
   getAdminNotes: vi.fn(),
   updateAdminNotes: vi.fn(),
+  commandFailed: vi.fn(),
 };
 
 export const WebClient = {

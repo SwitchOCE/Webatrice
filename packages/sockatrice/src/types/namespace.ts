@@ -5,6 +5,8 @@ export type {
   IAdminResponse,
   IModeratorResponse,
   IWebClientResponse,
+  AdminCommandName,
+  ModeratorCommandName,
 } from './WebClientResponse';
 
 export * from './ClientConfig';

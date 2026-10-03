@@ -163,8 +163,26 @@ export interface IGameResponse {
   zonePropertiesChanged(gameId: number, playerId: number, data: Event_ChangeZoneProperties): void;
 }
 
+/** Admin commands whose non-OK response the desktop client reports to the admin. */
+export type AdminCommandName = 'adjustMod';
+
+/**
+ * Moderator commands whose non-OK response the desktop client reports to the
+ * moderator (a message box in user_context_menu.cpp, tab_admin.cpp, tab_logs.cpp).
+ */
+export type ModeratorCommandName =
+  | 'banHistory'
+  | 'warnHistory'
+  | 'warnList'
+  | 'getAdminNotes'
+  | 'viewLogHistory'
+  | 'grantReplayAccess'
+  | 'forceActivateUser';
+
 export interface IAdminResponse {
   adjustMod(userName: string, shouldBeMod: boolean, shouldBeJudge: boolean): void;
+  /** A command failed; `target` names what it acted on (the user name). Optional for backward compatibility. */
+  commandFailed?(command: AdminCommandName, responseCode: number, target: string): void;
   reloadConfig(): void;
   shutdownServer(): void;
   updateServerMessage(): void;
@@ -181,6 +199,11 @@ export interface IModeratorResponse {
   forceActivateUser(usernameToActivate: string, moderatorName: string): void;
   getAdminNotes(userName: string, notes: string): void;
   updateAdminNotes(userName: string, notes: string): void;
+  /**
+   * A command failed; `target` names what it acted on (a user name, or the
+   * replay id as a string). Optional for backward compatibility.
+   */
+  commandFailed?(command: ModeratorCommandName, responseCode: number, target: string): void;
 }
 
 export interface IWebClientResponse<
