@@ -44,6 +44,7 @@ export const disconnectedState: Partial<RootState> = {
     downloadedReplay: null,
     gamesOfUser: {},
     registrationError: null,
+    staff: { investigations: {}, moderatorLastLogins: null, cardArtRules: null, serverStats: null },
   },
   rooms: {
     rooms: {},

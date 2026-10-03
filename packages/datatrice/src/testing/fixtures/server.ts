@@ -205,6 +205,7 @@ export function makeServerState(overrides: Partial<ServerState> = {}): ServerSta
     downloadedReplay: null,
     gamesOfUser: {},
     registrationError: null,
+    staff: { investigations: {}, moderatorLastLogins: null, cardArtRules: null, serverStats: null },
     ...overrides,
   };
 }
