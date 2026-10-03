@@ -1,4 +1,4 @@
-import type { Set } from '@app/services';
+import type { Set as CardSet } from '@app/services';
 
 import {
   buildSetRows,
@@ -21,7 +21,7 @@ const all = codes(rows);
 
 describe('manageSetsModel', () => {
   it('builds rows in sort-key order with defaults for unseen sets', () => {
-    const sets: Set[] = [{ name: { value: 'X' } }, { name: { value: 'Y' }, longname: { value: 'Why' } }];
+    const sets: CardSet[] = [{ name: { value: 'X' } }, { name: { value: 'Y' }, longname: { value: 'Why' } }];
     const built = buildSetRows(sets, new Map([['X', { code: 'X', sortKey: 5, enabled: true, isKnown: true }]]));
     expect(built).toEqual([
       { code: 'Y', longName: 'Why', setType: '', releaseDate: '', enabled: false, isKnown: false },
@@ -37,7 +37,7 @@ describe('manageSetsModel', () => {
   });
 
   it('restores the default order from the set metadata', () => {
-    const sets: Set[] = [
+    const sets: CardSet[] = [
       { name: { value: 'OLD' }, releasedate: { value: '1999-01-01' } },
       { name: { value: 'NEW' }, releasedate: { value: '2024-01-01' } },
     ];
