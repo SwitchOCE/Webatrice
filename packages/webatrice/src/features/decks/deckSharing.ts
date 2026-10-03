@@ -77,12 +77,20 @@ export function parseDeckShareLink(text: string): DeckShareLink | { problem: Dec
 }
 
 /**
+ * The machine a host entry names: Webatrice hosts may carry a scheme, a port
+ * or a WebSocket path (`server.cockatrice.us/servatrice`), desktop's never do.
+ */
+function bareHostname(host: string): string {
+  return host.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').split('/')[0].replace(/:\d+$/, '');
+}
+
+/**
  * Whether a link's server is the one this session is logged into. Only the
- * host is compared: a desktop link names Servatrice's TCP port, which a browser
- * can't use, while this session knows only the WebSocket port.
+ * machine is compared: a desktop link names Servatrice's TCP port, which a
+ * browser can't use, while this session knows only its WebSocket address.
  */
 export function isSameShareServer(link: DeckShareLink, hostname: string | undefined): boolean {
-  return !!hostname && link.hostname.toLowerCase() === hostname.toLowerCase();
+  return !!hostname && bareHostname(link.hostname) === bareHostname(hostname);
 }
 
 /** Desktop `DeckShareUtils::formatShareExpiry`: local date and time, short. */
@@ -100,7 +108,7 @@ const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 export function deckColorIdentity(cards: readonly DeckCard[]): string {
   const colors = new Set<string>();
   for (const card of cards) {
-    if (card.category === 'main' || card.category === 'side') {
+    if (card.category === 'main' || card.category === 'sideboard') {
       card.colors?.forEach((color) => colors.add(color));
     }
   }
