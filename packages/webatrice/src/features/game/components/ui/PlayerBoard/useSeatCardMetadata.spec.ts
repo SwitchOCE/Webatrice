@@ -20,7 +20,7 @@ const record = (name: string, extra: Partial<LookupResult> = {}): LookupResult =
 });
 
 const BEAR = record('Bear', { typeLine: 'Creature — Bear', power: '2', toughness: '2', cmc: 2, colors: ['G'] });
-const MAKER = record('Maker', { typeLine: 'Creature', related: [{ name: 'Goblin', component: 'token' }] });
+const MAKER = record('Maker', { typeLine: 'Creature', related: [{ name: 'Goblin', component: 'token', origin: 'scryfall' }] });
 const DFC = record('Delver', {
   layout: 'transform',
   faces: [{ name: 'Delver', imageUri: 'front.jpg' }, { name: 'Insectile Aberration', imageUri: 'back.jpg' }],
@@ -122,7 +122,7 @@ describe('useSeatCardMetadata', () => {
   });
 
   it('caches a token the catalog does not know as unknown, so it is not asked again', async () => {
-    const lonely = record('Lonely', { related: [{ name: 'Unknown token' }] });
+    const lonely = record('Lonely', { related: [{ name: 'Unknown token', origin: 'scryfall' }] });
     catalog.lookupCard.mockImplementation(async () => lonely);
     const { result } = renderMetadata({ battlefieldCards: [battlefieldCard(1, 'Lonely')] });
     await waitFor(() => expect(result.current.tokenMetaByName.get('Unknown token')).toEqual({
