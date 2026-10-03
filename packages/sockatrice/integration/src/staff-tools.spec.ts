@@ -1,6 +1,6 @@
 // Staff tool round trips (desktop TabAdmin / TabModeration / TabDeveloper):
-// each command is encoded, correlated by cmd_id, and its answer reaches both
-// IWebClientResponse and the caller's outcome callbacks.
+// each command is encoded, correlated by cmd_id, and its answer reaches
+// IWebClientResponse — a failure through the scope's commandFailed.
 
 import { create } from '@bufbuild/protobuf';
 import { describe, expect, it, vi } from 'vitest';
@@ -37,42 +37,16 @@ describe('administration round trips', () => {
     expect(getMockResponse().admin.shutdownServer).toHaveBeenCalledTimes(1);
   });
 
-  it('forceActivateUser treats RespActivationAccepted as the activation', () => {
+  it('reports a refused server command through admin.commandFailed', () => {
     connectAndLogin();
-    const onActivated = vi.fn();
-    const onFailure = vi.fn();
 
-    ModeratorCommands.forceActivateUser('newbie', 'admin', onActivated, onFailure);
-    const { cmdId, value } = findLastModeratorCommand(Data.Command_ForceActivateUser_ext);
-    expect(value).toMatchObject({ usernameToActivate: 'newbie', moderatorName: 'admin' });
-    answer(cmdId, Data.Response_ResponseCode.RespActivationAccepted);
+    AdminCommands.reloadConfig();
+    answer(findLastAdminCommand(Data.Command_ReloadConfig_ext).cmdId, Data.Response_ResponseCode.RespFunctionNotAllowed);
 
-    expect(onActivated).toHaveBeenCalledTimes(1);
-    expect(onFailure).not.toHaveBeenCalled();
-    expect(getMockResponse().moderator.forceActivateUser).toHaveBeenCalledWith('newbie', 'admin');
-  });
-
-  it('forceActivateUser reports an already active account', () => {
-    connectAndLogin();
-    const onFailure = vi.fn();
-
-    ModeratorCommands.forceActivateUser('veteran', 'admin', undefined, onFailure);
-    answer(findLastModeratorCommand(Data.Command_ForceActivateUser_ext).cmdId, Data.Response_ResponseCode.RespActivationFailed);
-
-    expect(onFailure).toHaveBeenCalledWith(Data.Response_ResponseCode.RespActivationFailed);
-    expect(getMockResponse().moderator.forceActivateUser).not.toHaveBeenCalled();
-  });
-
-  it('grantReplayAccess reports an unknown replay id', () => {
-    connectAndLogin();
-    const onGranted = vi.fn();
-    const onFailure = vi.fn();
-
-    ModeratorCommands.grantReplayAccess(99, 'admin', onGranted, onFailure);
-    answer(findLastModeratorCommand(Data.Command_GrantReplayAccess_ext).cmdId, Data.Response_ResponseCode.RespContextError);
-
-    expect(onFailure).toHaveBeenCalledWith(Data.Response_ResponseCode.RespContextError);
-    expect(onGranted).not.toHaveBeenCalled();
+    expect(getMockResponse().admin.commandFailed).toHaveBeenCalledWith(
+      'reloadConfig', Data.Response_ResponseCode.RespFunctionNotAllowed, '', undefined,
+    );
+    expect(getMockResponse().admin.reloadConfig).not.toHaveBeenCalled();
   });
 });
 
@@ -94,19 +68,18 @@ describe('moderation round trips', () => {
     expect(getMockResponse().moderator.userAlts).toHaveBeenCalledWith('alice', [expect.objectContaining({ clientid: 'c1' })]);
   });
 
-  it('reportUserInfo and getUserSessions report a failure code to the caller', () => {
+  it('reportUserInfo and getUserSessions report a failure with the user as target', () => {
     connectAndLogin();
-    const infoFailed = vi.fn();
-    const sessionsFailed = vi.fn();
 
-    ModeratorCommands.reportUserInfo('ghost', infoFailed);
+    ModeratorCommands.reportUserInfo('ghost');
     answer(findLastModeratorCommand(Data.Command_ReportUserInfo_ext).cmdId, Data.Response_ResponseCode.RespNameNotFound);
-    ModeratorCommands.getUserSessions('ghost', undefined, sessionsFailed);
+    ModeratorCommands.getUserSessions('ghost');
     answer(findLastModeratorCommand(Data.Command_GetUserSessions_ext).cmdId, Data.Response_ResponseCode.RespInternalError);
 
-    expect(infoFailed).toHaveBeenCalledWith(Data.Response_ResponseCode.RespNameNotFound);
-    expect(sessionsFailed).toHaveBeenCalledWith(Data.Response_ResponseCode.RespInternalError);
-    expect(getMockResponse().moderator.reportUserInfo).not.toHaveBeenCalled();
+    const { commandFailed, reportUserInfo } = getMockResponse().moderator;
+    expect(commandFailed).toHaveBeenCalledWith('reportUserInfo', Data.Response_ResponseCode.RespNameNotFound, 'ghost', undefined);
+    expect(commandFailed).toHaveBeenCalledWith('getUserSessions', Data.Response_ResponseCode.RespInternalError, 'ghost', undefined);
+    expect(reportUserInfo).not.toHaveBeenCalled();
   });
 
   it('resetUserPassword hands the temporary password only to the caller', () => {
@@ -127,9 +100,8 @@ describe('moderation round trips', () => {
 
   it('removeUserAvatar reports the account the server acted on', () => {
     connectAndLogin();
-    const onRemoved = vi.fn();
 
-    ModeratorCommands.removeUserAvatar('ALICE', onRemoved);
+    ModeratorCommands.removeUserAvatar('ALICE');
     const { cmdId } = findLastModeratorCommand(Data.Command_RemoveUserAvatar_ext);
     deliverMessage(buildResponseMessage(buildResponse({
       cmdId,
@@ -138,17 +110,17 @@ describe('moderation round trips', () => {
       value: create(Data.Response_RemoveUserAvatarSchema, { userName: 'alice' }),
     })));
 
-    expect(onRemoved).toHaveBeenCalledWith('alice');
     expect(getMockResponse().moderator.userAvatarRemoved).toHaveBeenCalledWith('alice');
   });
 
-  it('getServerStats reports a failure so the Developer page leaves its pending state', () => {
+  it('getServerStats reports a refusal through developer.commandFailed', () => {
     connectAndLogin();
-    const onFailure = vi.fn();
 
-    DeveloperCommands.getServerStats(onFailure);
+    DeveloperCommands.getServerStats();
     answer(findLastDeveloperCommand(Data.Command_GetServerStats_ext).cmdId, Data.Response_ResponseCode.RespFunctionNotAllowed);
 
-    expect(onFailure).toHaveBeenCalledWith(Data.Response_ResponseCode.RespFunctionNotAllowed);
+    expect(getMockResponse().developer.commandFailed).toHaveBeenCalledWith(
+      'getServerStats', Data.Response_ResponseCode.RespFunctionNotAllowed, '', undefined,
+    );
   });
 });

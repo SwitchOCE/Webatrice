@@ -21,6 +21,9 @@ import {
   ServerInfo_UserSchema,
   ServerInfo_User_UserLevelFlag,
 } from '@cockatrice/sockatrice/generated';
+import { Route, Routes } from 'react-router-dom';
+import { UserDisplay } from '@app/components';
+import { ModerationProvider } from '@app/feature-widgets/moderation';
 import { Administration } from '@app/features/administration';
 import { Moderation } from '@app/features/moderation';
 
@@ -97,7 +100,7 @@ describe('Moderation (integration)', () => {
       })));
     });
 
-    const alts = screen.getByRole('region', { name: /Moderation\.alts\.title/ });
+    const alts = screen.getByRole('region', { name: /ModerationPage\.alts\.title/ });
     expect(within(alts).getByText('alice_smurf')).toBeInTheDocument();
     expect(within(alts).getByText('2')).toBeInTheDocument();
   });
@@ -119,5 +122,25 @@ describe('Moderation (integration)', () => {
     });
 
     expect(screen.getByText('judge_judy')).toBeInTheDocument();
+  });
+});
+
+describe('Investigate user (integration)', () => {
+  it('opens the Moderation page on the user from the context menu and runs the lookups', () => {
+    loginAsStaff(IsRegistered | IsModerator);
+    renderFeatureScreen(
+      <ModerationProvider>
+        <Routes>
+          <Route path="/" element={<UserDisplay user={create(ServerInfo_UserSchema, { name: 'suspect', userLevel: IsRegistered })} />} />
+          <Route path="/moderation" element={<Moderation />} />
+        </Routes>
+      </ModerationProvider>,
+    );
+
+    fireEvent.contextMenu(screen.getByText('suspect'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Moderation.menu.investigateUser' }));
+
+    expect(findLastModeratorCommand(Command_GetUserAlts_ext).value.userName).toBe('suspect');
+    expect(screen.getByRole('searchbox', { name: /ModerationPage\.search\.placeholder/ })).toHaveValue('suspect');
   });
 });
