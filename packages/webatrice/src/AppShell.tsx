@@ -10,6 +10,7 @@ import { useSyncLocaleToStore } from '@app/hooks';
 import { ShortcutProvider } from '@app/feature-widgets/shortcuts';
 import { loadPersistedLastRoute, ShellLifecycleProvider } from '@app/feature-wrappers/layout';
 import { PrivateMessageNotifier } from '@app/features/player';
+import { ReportNotifier } from '@app/features/reports';
 import { FeatureDetection } from '@app/features/shell';
 import { appShellLifecycle } from './appShellLifecycle';
 
@@ -50,6 +51,8 @@ function AppShell() {
                *  useLocation work; inside ToastProvider so pushToast
                *  is available. */}
               <PrivateMessageNotifier />
+              {/* REPORT_RESOLVED / REPORT_COMMENT popups (desktop processNotifyUserEvent). */}
+              <ReportNotifier />
               {/* Hosts the report-user dialog for useReportUser().openReportUser. */}
               <ReportUserProvider>
                 <Routes />

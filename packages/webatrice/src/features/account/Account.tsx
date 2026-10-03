@@ -1,10 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 import Button from '@mui/material/Button';
 import ListItemButton from '@mui/material/ListItemButton';
 import Paper from '@mui/material/Paper';
 
+import { server, ServerCapability } from '@cockatrice/datatrice';
 import { UserDisplay, VirtualList, AuthGuard, LanguageDropdown } from '@app/components';
+import { useAppSelector } from '@app/store';
+import { RouteEnum } from '@app/types';
 import { Layout } from '@app/feature-wrappers/layout';
 
 import AddUserForm from './AddUserForm';
@@ -26,6 +30,8 @@ const Account = () => {
     handleDisconnect,
   } = useAccount();
   const { country, realName, name, userLevel, accountageSecs } = user || {};
+  const navigate = useNavigate();
+  const reportsSupported = useAppSelector((state) => server.Selectors.supports(state, ServerCapability.REPORTS));
 
   return (
     <Layout className="account">
@@ -77,6 +83,12 @@ const Account = () => {
             <Button size="small" color="primary" variant="contained">Change<br />Password</Button>
             <Button size="small" color="primary" variant="contained">Change<br />Avatar</Button>
           </div>
+          {/* Desktop TabAccount "My Reports" button (Cockatrice #7091). */}
+          {reportsSupported && (
+            <Button size="small" color="primary" variant="outlined" onClick={() => navigate(RouteEnum.MY_REPORTS)}>
+              {t('Reports.mine.title')}
+            </Button>
+          )}
 
         </Paper>
         <Paper className="account-details">

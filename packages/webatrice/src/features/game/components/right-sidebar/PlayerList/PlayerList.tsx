@@ -6,6 +6,7 @@ import { games, server } from '@cockatrice/datatrice';
 import { useWebClient } from '@cockatrice/datatrice/react';
 import { useAppSelector } from '@app/store';
 import { UserBadges } from '@app/components';
+import { useReportUser } from '@app/dialogs';
 import { RouteEnum } from '@app/types';
 import { ServerInfo_User_UserLevelFlag } from '@cockatrice/sockatrice/generated';
 
@@ -67,6 +68,7 @@ function PlayerList() {
   // Promote/Demote labels (need target's current mod/judge flags),
   // (2) the User details modal renders the full ServerInfo_User.
   const userInfoMap = useAppSelector((state) => state.server.userInfo);
+  const { reportingAvailable, openReportUser } = useReportUser();
 
   // Menu popup state: {anchor, target} or null. A single popup
   // handles every row; onContextMenu on each `<li>` calls
@@ -151,6 +153,8 @@ function PlayerList() {
     onAdjustJudge: (userName, shouldBeJudge) => {
       webClient.request.admin.adjustMod(userName, undefined, shouldBeJudge);
     },
+    // Desktop passes the game but no chat view from the player list.
+    onReportUser: (userName) => openReportUser({ userName, gameId: gameId ?? undefined }),
   };
 
   const submitWarn = useCallback(
@@ -327,6 +331,7 @@ function PlayerList() {
           isRegistered,
           isModerator,
           isAdmin,
+          canReport: reportingAvailable,
         }}
         buddyList={buddyList}
         ignoreList={ignoreList}

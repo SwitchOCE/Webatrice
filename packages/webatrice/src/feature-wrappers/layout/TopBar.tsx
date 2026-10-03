@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, generatePath, matchPath } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   User, LogOut, Home as HomeIcon, Swords, Library, LibraryBig,
   UserCircle2, Settings as SettingsIcon, FileText, X, Circle, Grid3x3,
   Keyboard, PanelLeftOpen,
+  Flag, ShieldAlert,
   type LucideIcon,
 } from 'lucide-react';
 
 import { server, rooms, games } from '@cockatrice/datatrice';
+import { ServerCapability } from '@cockatrice/datatrice';
 import type { ServerInfo_DeckStorage_TreeItem } from '@cockatrice/sockatrice/generated';
 import { useAppSelector } from '@app/store';
 import { useWebClient } from '@cockatrice/datatrice/react';
@@ -33,6 +36,8 @@ type TabType =
   | 'account'
   | 'logs'
   | 'player'
+  | 'my-reports'
+  | 'report-queue'
   | 'unknown';
 
 interface Tab {
@@ -56,6 +61,8 @@ const TYPE_ICON: Record<TabType, LucideIcon> = {
   account: UserCircle2,
   logs: FileText,
   player: User,
+  'my-reports': Flag,
+  'report-queue': ShieldAlert,
   unknown: FileText,
 };
 
@@ -84,6 +91,9 @@ export default function TopBar() {
   const [snapGridVisible, setSnapGridVisible] = useSnapGridSetting();
   const [phaseTrackPinned, setPhaseTrackPinned] = usePhaseTrackPinnedSetting();
   const { onIdentityChanged } = useShellLifecycle();
+  const reportsSupported = useAppSelector((state) => server.Selectors.supports(state, ServerCapability.REPORTS));
+  const reportQueueSupported = useAppSelector((state) => server.Selectors.supports(state, ServerCapability.MODERATION_TOOLS));
+  const isModerator = useAppSelector(server.Selectors.getIsUserModerator);
 
   // Sticky tabs = the deck-related routes the user has visited and not
   // explicitly closed. Keeps My Decks pinned alongside the currently-
@@ -378,6 +388,8 @@ export default function TopBar() {
             phaseTrackPinned={phaseTrackPinned}
             onTogglePhaseTrackPinned={() => setPhaseTrackPinned(!phaseTrackPinned)}
             onOpenShortcuts={() => navigate(generatePath(RouteEnum.SHORTCUTS))}
+            onOpenMyReports={reportsSupported ? () => navigate(RouteEnum.MY_REPORTS) : undefined}
+            onOpenReportQueue={reportQueueSupported && isModerator ? () => navigate(RouteEnum.REPORT_QUEUE) : undefined}
             onSignOut={() => webClient.request.authentication.disconnect()}
           />
         </div>
@@ -455,6 +467,10 @@ interface UserMenuProps {
   phaseTrackPinned: boolean;
   onTogglePhaseTrackPinned: () => void;
   onOpenShortcuts: () => void;
+  /** Desktop Account tab "My Reports"; omitted on servers without reports. */
+  onOpenMyReports?: () => void;
+  /** Desktop moderator tab "Report Queue"; omitted for non-moderators. */
+  onOpenReportQueue?: () => void;
   onSignOut: () => void;
 }
 
@@ -465,8 +481,11 @@ function UserMenu({
   phaseTrackPinned,
   onTogglePhaseTrackPinned,
   onOpenShortcuts,
+  onOpenMyReports,
+  onOpenReportQueue,
   onSignOut,
 }: UserMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -547,6 +566,30 @@ function UserMenu({
             <Keyboard size={14} />
             <span className="flex-1 text-left">Shortcuts</span>
           </button>
+          {onOpenMyReports && (
+            <button
+              onClick={() => {
+                setOpen(false);
+                onOpenMyReports();
+              }}
+              className={USER_MENU_ITEM_CLASS}
+            >
+              <Flag size={14} />
+              <span className="flex-1 text-left">{t('TopBarReports.myReports')}</span>
+            </button>
+          )}
+          {onOpenReportQueue && (
+            <button
+              onClick={() => {
+                setOpen(false);
+                onOpenReportQueue();
+              }}
+              className={USER_MENU_ITEM_CLASS}
+            >
+              <ShieldAlert size={14} />
+              <span className="flex-1 text-left">{t('TopBarReports.reportQueue')}</span>
+            </button>
+          )}
           <div className="my-1 border-t border-border-subtle" />
           <button
             onClick={() => {
@@ -603,6 +646,12 @@ function detectTransientTab(pathname: string): Tab | null {
   }
   if (matchPath({ path: RouteEnum.LOGS, end: true }, pathname)) {
     return { key: 'logs', type: 'logs', title: 'Logs', route: pathname, closeable: true };
+  }
+  if (matchPath({ path: RouteEnum.MY_REPORTS, end: true }, pathname)) {
+    return { key: 'my-reports', type: 'my-reports', title: 'My Reports', route: pathname, closeable: true };
+  }
+  if (matchPath({ path: RouteEnum.REPORT_QUEUE, end: true }, pathname)) {
+    return { key: 'report-queue', type: 'report-queue', title: 'Report Queue', route: pathname, closeable: true };
   }
   const playerMatch = matchPath({ path: RouteEnum.PLAYER, end: true }, pathname);
   if (playerMatch) {

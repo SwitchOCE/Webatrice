@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Send, Hash } from 'lucide-react';
 
 import { Message as MessageBubble } from '@app/components';
+import { ReportChatScope } from '@app/dialogs';
 import type { Message } from '@cockatrice/datatrice';
+
+import { roomChatContext } from './roomChatContext';
 
 interface RoomChatProps {
   roomName: string;
@@ -16,7 +19,21 @@ interface RoomChatProps {
  * delegating each row to the `Message` component. Only chrome + input
  * are new; parsing logic is unchanged.
  */
-export default function RoomChat({ roomName, messages, onSay }: RoomChatProps) {
+/**
+ * A report opened from a name in this chat attaches the room chat log, as
+ * desktop does for a report raised from a room's ChatView.
+ */
+export default function RoomChat(props: RoomChatProps) {
+  const { messages } = props;
+  const getChatContext = useCallback(() => roomChatContext(messages), [messages]);
+  return (
+    <ReportChatScope getChatContext={getChatContext}>
+      <RoomChatView {...props} />
+    </ReportChatScope>
+  );
+}
+
+function RoomChatView({ roomName, messages, onSay }: RoomChatProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
 
