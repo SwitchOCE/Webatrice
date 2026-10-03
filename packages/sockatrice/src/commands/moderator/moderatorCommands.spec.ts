@@ -38,7 +38,7 @@ import { warnUser } from './warnUser';
 import { create } from '@bufbuild/protobuf';
 import { Mock } from 'vitest';
 
-const { invokeOnSuccess, invokeOnError } = makeCallbackHelpers(
+const { invokeOnSuccess, invokeOnError, invokeResponseCode } = makeCallbackHelpers(
   WebClient.instance.protobuf.sendModeratorCommand as Mock,
   2
 );
@@ -74,6 +74,25 @@ describe('forceActivateUser', () => {
     forceActivateUser('alice', 'mod1');
     invokeOnSuccess();
     expect(WebClient.instance.response.moderator.forceActivateUser).toHaveBeenCalledWith('alice', 'mod1');
+  });
+
+  // Servatrice answers through cmdActivateAccount: success is RespActivationAccepted, not RespOk.
+  it('treats RespActivationAccepted as the activation', () => {
+    const onActivated = vi.fn();
+    forceActivateUser('alice', 'mod1', onActivated);
+    invokeResponseCode(Response_ResponseCode.RespActivationAccepted);
+    expect(WebClient.instance.response.moderator.forceActivateUser).toHaveBeenCalledWith('alice', 'mod1');
+    expect(onActivated).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports RespActivationFailed (already active) to the caller without recording an activation', () => {
+    const onActivated = vi.fn();
+    const onFailure = vi.fn();
+    forceActivateUser('alice', 'mod1', onActivated, onFailure);
+    invokeOnError(Response_ResponseCode.RespActivationFailed);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespActivationFailed);
+    expect(onActivated).not.toHaveBeenCalled();
+    expect(WebClient.instance.response.moderator.forceActivateUser).not.toHaveBeenCalled();
   });
 });
 
@@ -241,6 +260,19 @@ describe('grantReplayAccess', () => {
     grantReplayAccess(10, 'mod1');
     invokeOnSuccess();
     expect(WebClient.instance.response.moderator.grantReplayAccess).toHaveBeenCalledWith(10, 'mod1');
+  });
+
+  it('tells the caller about the grant, or the failure code (RespContextError = unknown replay)', () => {
+    const onGranted = vi.fn();
+    const onFailure = vi.fn();
+    grantReplayAccess(10, 'mod1', onGranted, onFailure);
+    invokeOnSuccess();
+    expect(onGranted).toHaveBeenCalledTimes(1);
+
+    grantReplayAccess(11, 'mod1', onGranted, onFailure);
+    invokeOnError(Response_ResponseCode.RespContextError);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespContextError);
+    expect(onGranted).toHaveBeenCalledTimes(1);
   });
 });
 

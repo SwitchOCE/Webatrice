@@ -3,7 +3,7 @@ import { WebClient } from '../../WebClient';
 
 import { Command_ReportUserInfo_ext, Command_ReportUserInfoSchema, Response_ReportUserInfo_ext } from '../../generated';
 
-export function reportUserInfo(userName: string): void {
+export function reportUserInfo(userName: string, onFailure?: (responseCode: number) => void): void {
   WebClient.instance.protobuf.sendModeratorCommand(
     Command_ReportUserInfo_ext,
     create(Command_ReportUserInfoSchema, { userName }),
@@ -12,6 +12,7 @@ export function reportUserInfo(userName: string): void {
       onSuccess: (response) => {
         WebClient.instance.response.moderator.reportUserInfo?.(response);
       },
+      onError: onFailure && ((responseCode) => onFailure(responseCode)),
     },
   );
 }

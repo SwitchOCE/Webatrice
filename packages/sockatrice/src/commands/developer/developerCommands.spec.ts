@@ -45,6 +45,13 @@ describe('getServerStats', () => {
     expect(WebClient.instance.response.developer!.serverStats).not.toHaveBeenCalled();
   });
 
+  it('reports a failure code to the caller so it can leave its pending state', () => {
+    const onFailure = vi.fn();
+    getServerStats(onFailure);
+    invokeOnError(Response_ResponseCode.RespLoginNeeded);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespLoginNeeded);
+  });
+
   it('tolerates a consumer without a developer response scope', () => {
     const { developer } = WebClient.instance.response;
     WebClient.instance.response.developer = undefined;

@@ -7,7 +7,7 @@ import {
   Response_ModeratorLastLogins_ext,
 } from '../../generated';
 
-export function getModeratorLastLogins(): void {
+export function getModeratorLastLogins(onFailure?: (responseCode: number) => void): void {
   WebClient.instance.protobuf.sendModeratorCommand(
     Command_GetModeratorLastLogins_ext,
     create(Command_GetModeratorLastLoginsSchema),
@@ -16,6 +16,7 @@ export function getModeratorLastLogins(): void {
       onSuccess: (response) => {
         WebClient.instance.response.moderator.moderatorLastLogins?.(response.logins);
       },
+      onError: onFailure && ((responseCode) => onFailure(responseCode)),
     },
   );
 }

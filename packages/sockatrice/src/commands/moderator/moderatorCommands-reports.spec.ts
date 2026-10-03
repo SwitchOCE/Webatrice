@@ -123,6 +123,14 @@ describe('reportUserInfo', () => {
     invokeOnSuccess(resp);
     expect(WebClient.instance.response.moderator.reportUserInfo).toHaveBeenCalledWith(resp);
   });
+
+  it('reports a failure code to the caller (RespNameNotFound for an unknown account)', () => {
+    const onFailure = vi.fn();
+    reportUserInfo('ghost', onFailure);
+    invokeOnError(Response_ResponseCode.RespNameNotFound);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespNameNotFound);
+    expect(WebClient.instance.response.moderator.reportUserInfo).not.toHaveBeenCalled();
+  });
 });
 
 describe('reportStats', () => {

@@ -91,6 +91,14 @@ describe('listCardArtRules', () => {
     invokeOnSuccess({ entries });
     expect(WebClient.instance.response.moderator.cardArtRules).toHaveBeenCalledWith(entries);
   });
+
+  it('reports a failure code to the caller and forwards nothing', () => {
+    const onFailure = vi.fn();
+    listCardArtRules(onFailure);
+    invokeOnError(Response_ResponseCode.RespFunctionNotAllowed);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespFunctionNotAllowed);
+    expect(WebClient.instance.response.moderator.cardArtRules).not.toHaveBeenCalled();
+  });
 });
 
 describe('getUserSessions', () => {
@@ -116,6 +124,14 @@ describe('getUserSessions', () => {
     invokeOnSuccess({ sessions });
     expect(WebClient.instance.response.moderator.userSessions).toHaveBeenCalledWith('alice', sessions);
   });
+
+  it('reports a failure code to the caller', () => {
+    const onFailure = vi.fn();
+    getUserSessions('alice', undefined, onFailure);
+    invokeOnError(Response_ResponseCode.RespInternalError);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespInternalError);
+    expect(WebClient.instance.response.moderator.userSessions).not.toHaveBeenCalled();
+  });
 });
 
 describe('getUserAlts', () => {
@@ -131,6 +147,14 @@ describe('getUserAlts', () => {
     invokeOnSuccess({ alts });
     expect(WebClient.instance.response.moderator.userAlts).toHaveBeenCalledWith('alice', alts);
   });
+
+  it('reports a failure code to the caller', () => {
+    const onFailure = vi.fn();
+    getUserAlts('alice', onFailure);
+    invokeOnError(Response_ResponseCode.RespContextError);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespContextError);
+    expect(WebClient.instance.response.moderator.userAlts).not.toHaveBeenCalled();
+  });
 });
 
 describe('getModeratorLastLogins', () => {
@@ -145,6 +169,13 @@ describe('getModeratorLastLogins', () => {
     const logins = [create(ServerInfo_ModeratorLoginSchema, { userName: 'mod1', lastLogin: 1700000000n })];
     invokeOnSuccess({ logins });
     expect(WebClient.instance.response.moderator.moderatorLastLogins).toHaveBeenCalledWith(logins);
+  });
+
+  it('reports a failure code to the caller', () => {
+    const onFailure = vi.fn();
+    getModeratorLastLogins(onFailure);
+    invokeOnError(Response_ResponseCode.RespInternalError);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespInternalError);
   });
 });
 
@@ -175,5 +206,18 @@ describe('removeUserAvatar', () => {
     removeUserAvatar('ghost');
     invokeOnError(Response_ResponseCode.RespNameNotFound);
     expect(WebClient.instance.response.moderator.userAvatarRemoved).not.toHaveBeenCalled();
+  });
+
+  it('tells the caller which account lost its avatar, or why it failed', () => {
+    const onRemoved = vi.fn();
+    const onFailure = vi.fn();
+    removeUserAvatar('alice', onRemoved, onFailure);
+    invokeOnSuccess({ userName: 'Alice' });
+    expect(onRemoved).toHaveBeenCalledWith('Alice');
+
+    removeUserAvatar('ghost', onRemoved, onFailure);
+    invokeOnError(Response_ResponseCode.RespNameNotFound);
+    expect(onFailure).toHaveBeenCalledWith(Response_ResponseCode.RespNameNotFound);
+    expect(onRemoved).toHaveBeenCalledTimes(1);
   });
 });
