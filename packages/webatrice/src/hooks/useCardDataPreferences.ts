@@ -15,7 +15,8 @@ import { createSharedStore, LoadingState, useSharedStore, type Loadable } from '
  * The card-database dialogs call `refreshCardDataPreferences` after a save so
  * every image and lookup re-resolves against the new choices.
  */
-export const cardDataPreferencesStore = createSharedStore<CardDataPreferences>(loadCardDataPreferences);
+// Arrow keeps the services binding lazy, so specs that mock `@app/services` can still import `@app/hooks`.
+export const cardDataPreferencesStore = createSharedStore<CardDataPreferences>(() => loadCardDataPreferences());
 
 export async function refreshCardDataPreferences(): Promise<CardDataPreferences> {
   const next = await loadCardDataPreferences();
