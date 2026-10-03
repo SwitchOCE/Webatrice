@@ -8,6 +8,7 @@ import type { DeckSetVisibilityParams, DeckShareCreateParams, Response_DeckShare
 import { useKnownHosts } from '@app/feature-widgets/known-hosts';
 import { useCommandFailureMessage, useReduxEffect } from '@app/hooks';
 import { useAppSelector } from '@app/store';
+import { getHostPort } from '@app/utils';
 
 import { buildDeckShareLink } from '../deckSharing';
 import type { DeckVisibility } from '../deckTree';
@@ -17,11 +18,17 @@ export function useDeckSharingSupported(): boolean {
   return useAppSelector((state) => server.Selectors.supports(state, ServerCapability.DECK_SHARING));
 }
 
-/** The host and WebSocket port this session logged into, which a share link names. */
+/**
+ * The host and WebSocket port this session logged into (the selected known
+ * host, which login connects to), named by the share links it creates.
+ */
 export function useShareServer(): { hostname: string; port: string } | null {
-  const hosts = useKnownHosts();
-  const host = hosts.value?.selectedHost;
-  return host ? { hostname: host.host, port: String(host.port) } : null;
+  const selectedHost = useKnownHosts().value?.selectedHost;
+  if (!selectedHost) {
+    return null;
+  }
+  const { host, port } = getHostPort(selectedHost);
+  return { hostname: host, port };
 }
 
 export type DeckShareCreateState =
