@@ -32,7 +32,7 @@ describe('RoomChat', () => {
     renderChat([makeMessage({ message: 'hello room' })]);
 
     expect(screen.getByRole('log', { name: 'RoomChat.log' })).toHaveTextContent('hello room');
-    expect(screen.getByRole('textbox', { name: 'RoomChat.input' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'RoomChat.input' })).toBeInTheDocument();
   });
 
   it('prefixes chat history lines with their server time', () => {
