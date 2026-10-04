@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures/test';
+import { tabTo } from '../fixtures/keyboard';
 import { E2E_HOST_LABEL, registerAndJoinFirstRoom, registerAndReachRooms } from '../fixtures/flows';
 import { tabTo } from '../fixtures/keyboard';
 import { randomSuffix } from '../fixtures/users';
