@@ -6,3 +6,4 @@ export { useResolvedBinding } from './useResolvedBinding';
 export { matchesEvent } from './shortcutSequence';
 export { toMenuShortcut, useMenuShortcut, type MenuShortcut } from './menuShortcut';
 export { default as ShortcutsTab } from './SettingsTab/ShortcutsTab';
+export { matchesEvent } from './shortcutSequence';
