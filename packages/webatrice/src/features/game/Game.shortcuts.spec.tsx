@@ -276,7 +276,7 @@ describe('Game seat shortcuts', () => {
       const { game, store } = renderGame();
       bindKey(store, 'game.viewExile', 'Alt+KeyX');
       press('KeyX', { altKey: true });
-      expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/exile/i)]));
+      expect(screen.getByRole('dialog', { name: 'ZoneLabel.title.rfg — P1' })).toBeInTheDocument();
       expect(game.moveCard).not.toHaveBeenCalled();
     });
 
