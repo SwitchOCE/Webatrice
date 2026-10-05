@@ -92,6 +92,9 @@ test('play a turn of the board controls with the keyboard only', async ({ newCon
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem').nth(1)).toBeFocused();
+  // Type-ahead jumps to an entry by its first letters.
+  await page.keyboard.type('pri');
   await expect(menu.getByRole('menuitem', { name: 'Private chat' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
