@@ -14,12 +14,6 @@ import { WebsocketTypes } from '@cockatrice/sockatrice/types';
 import { renderWithProviders, connected31State, connectedState, disconnectedState } from '../../__test-utils__';
 import Decks from './Decks';
 
-// Share links name the server this session logged into: the selected known host.
-vi.mock('@app/feature-widgets/known-hosts', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@app/feature-widgets/known-hosts')>(),
-  useKnownHosts: () => ({ status: 'loaded', value: { hosts: [], selectedHost: { host: 'server.example', port: '4748' } } }),
-}));
-
 // Piece 2 coverage: smoke-test the new MyDecks list. Full RTL
 // coverage (create/delete flows, useReduxEffect navigation) lives in
 // integration tests to be added alongside Piece 3.
@@ -101,7 +95,7 @@ describe('Decks sharing (Servatrice 3.1)', () => {
     await waitFor(() => expect(webClient.request.session.deckShareCreate).toHaveBeenCalledWith({
       name: 'DeckSharing.defaultDecksName',
       items: [{ deckId: 3 }],
-    }));
+    }, expect.any(String)));
   });
 
   it('drops a share answered after the dialog was cancelled: nothing is copied', async () => {
@@ -114,7 +108,10 @@ describe('Decks sharing (Servatrice 3.1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'DeckSharing.cancel' }));
 
     await act(async () => {
-      store.dispatch(server.Actions.deckShareCreated({ share: create(Response_DeckShareCreateSchema, { token: 'late' }) }));
+      store.dispatch(server.Actions.deckShareCreated({
+        requestId: vi.mocked(webClient.request.session.deckShareCreate).mock.calls.at(-1)![1],
+        share: create(Response_DeckShareCreateSchema, { token: 'late' }),
+      }));
     });
     expect(writeText).not.toHaveBeenCalled();
   });
@@ -126,7 +123,7 @@ describe('Decks sharing (Servatrice 3.1)', () => {
     await waitFor(() => expect(webClient.request.session.deckShareCreate).toHaveBeenCalledWith({
       name: 'DeckSharing.defaultDecksName',
       folderPath: 'Cube',
-    }));
+    }, expect.any(String)));
   });
 
   it('publishes and unpublishes, and reports a rejected change', () => {
@@ -161,4 +158,3 @@ describe('Decks sharing (Servatrice 3.1)', () => {
     expect(screen.queryByRole('button', { name: /OpenShareLink.open/ })).toBeNull();
   });
 });
-
