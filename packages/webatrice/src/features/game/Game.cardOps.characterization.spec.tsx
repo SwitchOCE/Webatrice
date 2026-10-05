@@ -249,9 +249,9 @@ describe('seat shortcut actions, with Ogre and the face-down Morph selected', ()
     'game.moveSelectedToHand': { wire: [['moveCard', moveFromTable([10, 11], ZoneName.HAND, 0, false)]] },
     'game.moveSelectedToLibraryTop': { wire: [TO_LIBRARY_TOP] },
     'game.moveSelectedToBattlefield': { wire: [['moveCard', moveFromTable([10, 11], ZoneName.TABLE, 0, false)]] },
-    // The zone views are not modal; 'opens the hand and exile views' below.
-    'game.viewHand': {},
-    'game.viewExile': {},
+    // The zone views open as non-modal dialogs titled by zone and owner.
+    'game.viewHand': { dialogs: ['ZoneLabel.title.hand — P1'] },
+    'game.viewExile': { dialogs: ['ZoneLabel.title.rfg — P1'] },
     'game.sortHandByName': {},
     'game.sortHandByManaValue': {},
     'game.revealHandToAll': { wire: [['revealCards', { zoneName: ZoneName.HAND }]] },
@@ -327,15 +327,6 @@ describe('seat shortcut actions, with Ogre and the face-down Morph selected', ()
       dialogs: expected.dialogs ?? [],
       selected: expected.selected ?? ['battlefield:10', 'battlefield:11'],
     });
-  });
-
-  it('opens the hand and exile views', () => {
-    renderGame();
-    const headings = () => screen.queryAllByRole('heading').map((h) => h.textContent);
-    expect(headings().filter((h) => /hand|exile/i.test(h ?? ''))).toEqual([]);
-    runShortcut('game.viewHand');
-    runShortcut('game.viewExile');
-    expect(headings()).toEqual(expect.arrayContaining([expect.stringMatching(/hand/i), expect.stringMatching(/exile/i)]));
   });
 
   it('covers every seat action', () => {
