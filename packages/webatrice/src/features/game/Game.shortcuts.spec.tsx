@@ -185,10 +185,9 @@ describe('Game seat shortcuts', () => {
     const remove = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderGame();
 
-    // Only the ShortcutProvider and the game-level Escape handler
-    // (useGameBoxSelection) listen; neither seat adds one.
+    // Only the ShortcutProvider listens; neither seat adds one.
     const keydownAdds = add.mock.calls.filter(([type]) => type === 'keydown');
-    expect(keydownAdds).toHaveLength(2);
+    expect(keydownAdds).toHaveLength(1);
 
     unmount();
     for (const [, listener] of keydownAdds) {
