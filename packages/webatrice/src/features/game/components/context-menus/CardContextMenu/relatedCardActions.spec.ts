@@ -268,14 +268,15 @@ describe('create all related tokens', () => {
     const spirit = lookup('Spirit', {
       power: '1', toughness: '1', colors: ['W', 'B'], text: 'Flying', printings: [{ scryfallId: 'spirit-id' }],
     });
-    const plan = createAllRelated(source({ related: [ref('Spirit', { persistent: 'persistent' })], tokenMeta: new Map([['Spirit', spirit]]) }));
+    const tokenMeta = new Map([['Spirit', spirit]]);
+    const plan = createAllRelated(source({ related: [ref('Spirit', { persistent: 'persistent' })], tokenMeta }));
     expect(plan.requests).toEqual([expect.objectContaining({ color: 'm', destroyOnZoneChange: false })]);
     expect(plan.lastToken).toEqual({
       name: 'Spirit', color: 'w', pt: '1/1', annotation: '', destroyOnZoneChange: true, faceDown: false, providerId: 'spirit-id',
     });
     const each = createAllRelated(source({
       related: [ref('Spirit', { persistent: '' }), ref('Clue')],
-      tokenMeta: new Map([['Spirit', spirit]]),
+      tokenMeta,
       annotate: true,
     }));
     expect(each.lastToken).toEqual({
