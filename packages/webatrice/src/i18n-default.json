@@ -1140,120 +1140,6 @@
       "tooLong": "At most {max} characters"
     }
   },
-  "DeckEditor": {
-    "downloadFailed": "Failed to download this deck from the server.",
-    "loadFailedTitle": "Deck could not be loaded"
-  },
-  "DeckSharing": {
-    "shareDeck": "Share deck...",
-    "shareDeckNamed": "Share {name}",
-    "shareDecks": "Share decks",
-    "shareFolderNamed": "Share the decks in {name}",
-    "publish": "Publish/unpublish deck",
-    "publishNamed": "Publish or unpublish {name}",
-    "title": "Share deck",
-    "nameLabel": "Share name:",
-    "defaultDeckName": "Shared deck",
-    "defaultDecksName": "Shared decks",
-    "create": "Create share link",
-    "cancel": "Cancel",
-    "close": "Close",
-    "creating": "Creating share link…",
-    "createdCopied": "Share link created and copied to the clipboard:",
-    "created": "Share link created:",
-    "expires": "The share expires on {date}.",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "createFailed": "Failed to create the share link (server response code {code}).",
-    "notConnected": "You must be connected to the server to share a deck.",
-    "linkLabel": "Share link",
-    "notSupported": "This server does not support deck share links or public decks.",
-    "noServer": "This session's server is not known, so a share link for it can't be made.",
-    "emptyDeck": "The deck is empty. Add cards before sharing it.",
-    "visibilityFailed": "Failed to change deck visibility on server (response code {code}).",
-    "error": "Error",
-    "public": "Public",
-    "inherited": "Public (inherited)",
-    "deckPublic": "This deck is visible to other users",
-    "deckInherited": "This deck is private, but a parent folder is public (inherited).",
-    "folderPublic": "This folder is visible to other users",
-    "folderInherited": "This folder is private, but a parent folder is public (inherited)."
-  },
-  "DeckShareLinks": {
-    "open": "Share links",
-    "title": "My share links",
-    "loading": "Loading share links…",
-    "none": "You have no active share links.",
-    "summary": "{count, plural, one {# deck} other {# decks}} · created {created} · expires {expires}",
-    "revoke": "Revoke",
-    "revokeNamed": "Revoke {name}",
-    "confirmRevoke": "Revoke the share link \"{name}\"? Anyone who has the link will no longer be able to open it.",
-    "listFailed": "Failed to load your share links (server response code {code}).",
-    "revokeFailed": "Failed to revoke the share link (server response code {code}).",
-    "close": "Close"
-  },
-  "OpenShareLink": {
-    "open": "Open shared deck",
-    "title": "Open shared deck",
-    "label": "Share link:",
-    "submit": "Open",
-    "cancel": "Cancel",
-    "problem": {
-      "invalid": "This is not a share link.",
-      "hostname": "Missing or empty hostname in the share link",
-      "port": "Invalid or missing port in the share link",
-      "share": "Missing or empty share value in the share link"
-    }
-  },
-  "SharedDeck": {
-    "title": "Open shared decks",
-    "share": "Share: {name}",
-    "untitled": "Untitled",
-    "from": "From {server}",
-    "expires": "This share link expires on {date}",
-    "loading": "Loading the shared deck…",
-    "otherServer": "This share link is for {server}. Log in to that server to open it.",
-    "notFound": "The shared deck could not be found or has expired",
-    "empty": "The shared deck is empty",
-    "downloadFailed": "Failed to download the shared deck",
-    "unreadable": "The shared deck could not be loaded",
-    "openDeck": "Open",
-    "openDeckNamed": "Open {name}",
-    "back": "My Decks"
-  },
-  "PublicDecks": {
-    "title": "Public decks of {name}",
-    "loading": "Loading public decks…",
-    "empty": "This user has not published any decks.",
-    "listFailed": "Failed to load the user's public decks (server response code {code}).",
-    "openFailed": "Failed to open the public deck (server response code {code}).",
-    "unreadable": "The public deck could not be parsed.",
-    "refresh": "Refresh",
-    "openDeckNamed": "Open {name}"
-  },
-  "ReadOnlyDeck": {
-    "import": "Import to my decks",
-    "readOnly": "Read-only",
-    "main": "Main deck",
-    "sideboard": "Sideboard",
-    "close": "Close",
-    "cardCount": "{count, plural, one {# card} other {# cards}}"
-  },
-  "Decks": {
-    "listError": "Failed to load your decks from the server.",
-    "retry": "Retry",
-    "moveFailed": "Couldn’t move {name}. The original deck is unchanged.",
-    "uploadFailed": "Couldn’t save {name} to the server.",
-    "dismiss": "Dismiss"
-  },
-  "DeckLink": {
-    "label": "Load deck from online service",
-    "placeholder": "Paste a link to a deck on Archidekt, Deckstats, Moxfield or TappedOut",
-    "unsupported": "Not a supported deck link. (Archidekt, Deckstats, Moxfield, and TappedOut are supported.)",
-    "copyText": "Browsers can't read decks from {provider} directly. Open its text export, copy the list and paste it below.",
-    "copyFromPage": "Browsers can't read decks from {provider} directly. Open the deck, use its Export option to copy the list, and paste it below.",
-    "open": "Open on {provider}"
-  },
   "DeckBracket": {
     "assessing": "Assessing bracket…",
     "failed": "Couldn’t assess bracket: {message}",
@@ -1299,6 +1185,14 @@
       "lateCombos": "Late combos"
     },
     "chainable": "— chain-able:"
+  },
+  "DeckLink": {
+    "label": "Load deck from online service",
+    "placeholder": "Paste a link to a deck on Archidekt, Deckstats, Moxfield or TappedOut",
+    "unsupported": "Not a supported deck link. (Archidekt, Deckstats, Moxfield, and TappedOut are supported.)",
+    "copyText": "Browsers can't read decks from {provider} directly. Open its text export, copy the list and paste it below.",
+    "copyFromPage": "Browsers can't read decks from {provider} directly. Open the deck, use its Export option to copy the list, and paste it below.",
+    "open": "Open on {provider}"
   },
   "DeckBanner": {
     "label": "Banner Card"
@@ -1400,6 +1294,112 @@
     "downloadDeck": "Download .cod file",
     "downloadDeckNamed": "Download {name}",
     "empty": "This folder is empty."
+  },
+  "DeckEditor": {
+    "downloadFailed": "Failed to download this deck from the server.",
+    "loadFailedTitle": "Deck could not be loaded"
+  },
+  "Decks": {
+    "listError": "Failed to load your decks from the server.",
+    "retry": "Retry",
+    "moveFailed": "Couldn’t move {name}. The original deck is unchanged.",
+    "uploadFailed": "Couldn’t save {name} to the server.",
+    "dismiss": "Dismiss"
+  },
+  "DeckSharing": {
+    "shareDeck": "Share deck...",
+    "shareDeckNamed": "Share {name}",
+    "shareDecks": "Share decks",
+    "shareFolderNamed": "Share the decks in {name}",
+    "publish": "Publish/unpublish deck",
+    "publishNamed": "Publish or unpublish {name}",
+    "title": "Share deck",
+    "nameLabel": "Share name:",
+    "defaultDeckName": "Shared deck",
+    "defaultDecksName": "Shared decks",
+    "create": "Create share link",
+    "cancel": "Cancel",
+    "close": "Close",
+    "creating": "Creating share link…",
+    "createdCopied": "Share link created and copied to the clipboard:",
+    "created": "Share link created:",
+    "expires": "The share expires on {date}.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "createFailed": "Failed to create the share link (server response code {code}).",
+    "notConnected": "You must be connected to the server to share a deck.",
+    "linkLabel": "Share link",
+    "notSupported": "This server does not support deck share links or public decks.",
+    "noServer": "This session's server is not known, so a share link for it can't be made.",
+    "emptyDeck": "The deck is empty. Add cards before sharing it.",
+    "visibilityFailed": "Failed to change deck visibility on server (response code {code}).",
+    "error": "Error",
+    "public": "Public",
+    "inherited": "Public (inherited)",
+    "deckPublic": "This deck is visible to other users",
+    "deckInherited": "This deck is private, but a parent folder is public (inherited).",
+    "folderPublic": "This folder is visible to other users",
+    "folderInherited": "This folder is private, but a parent folder is public (inherited)."
+  },
+  "DeckShareLinks": {
+    "open": "Share links",
+    "title": "My share links",
+    "loading": "Loading share links…",
+    "none": "You have no active share links.",
+    "summary": "{count, plural, one {# deck} other {# decks}} · created {created} · expires {expires}",
+    "revoke": "Revoke",
+    "revokeNamed": "Revoke {name}",
+    "confirmRevoke": "Revoke the share link \"{name}\"? Anyone who has the link will no longer be able to open it.",
+    "listFailed": "Failed to load your share links (server response code {code}).",
+    "revokeFailed": "Failed to revoke the share link (server response code {code}).",
+    "close": "Close"
+  },
+  "OpenShareLink": {
+    "open": "Open shared deck",
+    "title": "Open shared deck",
+    "label": "Share link:",
+    "submit": "Open",
+    "cancel": "Cancel",
+    "problem": {
+      "invalid": "This is not a share link.",
+      "hostname": "Missing or empty hostname in the share link",
+      "port": "Invalid or missing port in the share link",
+      "share": "Missing or empty share value in the share link"
+    }
+  },
+  "SharedDeck": {
+    "title": "Open shared decks",
+    "share": "Share: {name}",
+    "untitled": "Untitled",
+    "from": "From {server}",
+    "expires": "This share link expires on {date}",
+    "loading": "Loading the shared deck…",
+    "otherServer": "This share link is for {server}. Log in to that server to open it.",
+    "notFound": "The shared deck could not be found or has expired",
+    "empty": "The shared deck is empty",
+    "downloadFailed": "Failed to download the shared deck",
+    "unreadable": "The shared deck could not be loaded",
+    "openDeck": "Open",
+    "openDeckNamed": "Open {name}",
+    "back": "My Decks"
+  },
+  "PublicDecks": {
+    "title": "Public decks of {name}",
+    "loading": "Loading public decks…",
+    "empty": "This user has not published any decks.",
+    "listFailed": "Failed to load the user's public decks (server response code {code}).",
+    "openFailed": "Failed to open the public deck (server response code {code}).",
+    "unreadable": "The public deck could not be parsed.",
+    "refresh": "Refresh",
+    "openDeckNamed": "Open {name}"
+  },
+  "ReadOnlyDeck": {
+    "import": "Import to my decks",
+    "readOnly": "Read-only",
+    "main": "Main deck",
+    "sideboard": "Sideboard",
+    "close": "Close",
+    "cardCount": "{count, plural, one {# card} other {# cards}}"
   },
   "CreateFolder": {
     "title": "New folder",
@@ -1507,41 +1507,277 @@
     "sideboardTitle": "Open sideboard",
     "sideboard": "Sideboard"
   },
-  "GameErrorBoundary": {
-    "title": "The game board hit an unexpected error",
-    "message": "You are still in the game. Reload the board to pick up where you left off.",
-    "retry": "Reload board"
-  },
-  "GameLobby": {
-    "action": {
-      "unloadDeck": "Unload deck",
-      "readyStart": "Ready to start",
-      "sideboardLocked": "Sideboard locked",
-      "sideboardUnlocked": "Sideboard unlocked",
-      "forceStart": "Force start"
-    },
-    "deck": {
-      "heading": "Your deck",
-      "maindeck": "Maindeck: {count}",
-      "sideboard": "Sideboard: {count}",
-      "moveToSideboard": "Move {name} to the sideboard",
-      "moveToMaindeck": "Move {name} to the maindeck",
-      "lockedHint": "Unlock the sideboard to change which cards you play this game."
-    },
-    "forceStart": {
-      "title": "Are you sure you want to force start?",
-      "message": "This will kick all non-ready players from the game.",
-      "confirm": "Yes",
-      "cancel": "No"
-    },
-    "deckSelectFailed": "The server did not accept this deck."
-  },
   "ChatLog": {
     "heading": "Chat & log",
     "empty": "no messages",
     "inputLabel": "Game chat message",
     "placeholder": "Say something…",
     "unavailable": "Chat unavailable"
+  },
+  "GameLog": {
+    "cardMoved": {
+      "control": "{actor} gives {target} control over {card}.",
+      "play": "{actor} puts {card} into play{from}{faceDown}.",
+      "grave": "{actor} puts {card}{from} into their graveyard{faceDown}.",
+      "exile": "{actor} exiles {card}{from}{faceDown}.",
+      "hand": "{actor} moves {card}{from} to their hand.",
+      "sideboard": "{actor} moves {card}{from} to sideboard.",
+      "stack": "{actor} plays {card}{from}{faceDown}.",
+      "library": "{actor} puts {card}{from} into their library.",
+      "bottom": "{actor} puts {card}{from} onto the bottom of their library.",
+      "top": "{actor} puts {card}{from} on top of their library.",
+      "position": "{actor} puts {card}{from} into their library {position} cards from the top.",
+      "customFaceDown": "{actor} moves {card}{from} to custom zone ''{targetZone}'' face down.",
+      "custom": "{actor} moves {card}{from} to custom zone ''{targetZone}''."
+    },
+    "cardFlipped": {
+      "down": "{actor} turns {card} face-down.",
+      "up": "{actor} turns {card} face-up."
+    },
+    "cardDestroyed": {
+      "message": "{actor} destroys {card}."
+    },
+    "cardAttached": {
+      "detach": "{actor} unattaches {card}.",
+      "attach": "{actor} attaches {card} to {target}''s {targetCard}."
+    },
+    "tokenCreated": {
+      "faceDown": "{actor} creates a face down token.",
+      "pt": "{actor} creates token: {card} ({pt}).",
+      "name": "{actor} creates token: {card}."
+    },
+    "cardAttrChanged": {
+      "tap": "{actor} taps {card}.",
+      "untap": "{actor} untaps {card}.",
+      "attack": "{actor} declares {card} as an attacker.",
+      "removePT": "{actor} removes the PT of {card}.",
+      "setPT": "{actor} changes the PT of {card} from nothing to {value}.",
+      "changePT": "{actor} changes the PT of {card} from {previous} to {value}.",
+      "annotation": "{actor} sets annotation of {card} to \"{value}\".",
+      "clearAnnotation": "{actor} sets annotation of {card} to \"\".",
+      "doesntUntap": "{actor} sets {card} to not untap normally.",
+      "untaps": "{actor} sets {card} to untap normally."
+    },
+    "cardAttrChangedBulk": {
+      "tap": "{actor} taps their permanents.",
+      "untap": "{actor} untaps their permanents."
+    },
+    "cardCounterChanged": {
+      "add": "{actor} places {delta} counter(s) on {card} (now {value}).",
+      "remove": "{actor} removes {delta} counter(s) from {card} (now {value}).",
+      "set": "{actor} sets counters on {card} to {value}."
+    },
+    "counterSet": {
+      "message": "{actor} sets counter {displayName} to {value} ({delta})."
+    },
+    "cardsDrawn": {
+      "one": "{actor} draws {count} card.",
+      "many": "{actor} draws {count} cards."
+    },
+    "cardUndoneDraw": {
+      "named": "{actor} undoes their last draw ({card}).",
+      "unknown": "{actor} undoes their last draw."
+    },
+    "undoDrawFailed": {
+      "message": "{actor} failed to undo their last draw."
+    },
+    "zoneShuffled": {
+      "message": "{actor} shuffles their library."
+    },
+    "cardPeeked": {
+      "named": "{actor} peeks at face down card #{cardId}: {card}.",
+      "unknown": "{actor} peeks at face down card #{cardId}."
+    },
+    "cardsRevealed": {
+      "lendAll": "{actor} reveals {zone}.",
+      "lendTarget": "{actor} lends {zone} to {target}.",
+      "zoneTarget": "{actor} reveals {zone} to {target}.",
+      "zone": "{actor} reveals {zone}.",
+      "oneTarget": "{actor} reveals {count} card from {zone} to {target}.",
+      "manyTarget": "{actor} reveals {count} cards from {zone} to {target}.",
+      "one": "{actor} reveals {count} card from {zone}.",
+      "many": "{actor} reveals {count} cards from {zone}.",
+      "cardsTarget": "{actor} reveals {count} card(s) from {fromLabel} to {target}.",
+      "cards": "{actor} reveals {count} card(s) from {fromLabel}."
+    },
+    "zoneDumped": {
+      "own": "{actor} is looking at {zoneLabel}.",
+      "other": "{actor} is looking at {owner}''s {zone}.",
+      "topOwn": "{actor} is looking at the top {count} {noun} of {zoneLabel}.",
+      "topOther": "{actor} is looking at the top {count} {noun} of {owner}''s {zone}."
+    },
+    "zonePropertiesChanged": {
+      "reveal": "{actor} is now keeping the top card of {zone} revealed.",
+      "look": "{actor} can now look at top card of {zone} at any time.",
+      "hide": "{actor} is not revealing the top card of {zone} any longer."
+    },
+    "activePhaseSet": {
+      "message": "It is now the {phase}."
+    },
+    "activePlayerSet": {
+      "message": "{actor}''s turn."
+    },
+    "turnReversed": {
+      "reversed": "{actor} reversed turn order, now it''s reversed.",
+      "normal": "{actor} reversed turn order, now it''s normal."
+    },
+    "dieRolled": {
+      "none": "{actor} rolls a {sides}-sided die.",
+      "coin": "{actor} flipped a coin. It landed as {face}.",
+      "single": "{actor} rolls a {roll} with a {sides}-sided die.",
+      "coins": "{actor} flips {count} coins. There are {heads} heads and {tails} tails.",
+      "multiple": "{actor} rolls a {sides}-sided dice {count} times: {rolls}."
+    },
+    "playerJoined": {
+      "message": "{actor} has joined the game."
+    },
+    "leaveMessage": {
+      "message": "{actor} has left the game ({reasonText})."
+    },
+    "arrowCreated": {
+      "selfPlayer": "{actor} points from their {sourceCard} to themselves.",
+      "ownPlayer": "{actor} points from their {sourceCard} to {target}.",
+      "otherSelf": "{actor} points from {source}''s {sourceCard} to themselves.",
+      "otherPlayer": "{actor} points from {source}''s {sourceCard} to {target}.",
+      "selfCard": "{actor} points from their {sourceCard} to their {targetCard}.",
+      "ownCard": "{actor} points from their {sourceCard} to {target}''s {targetCard}.",
+      "otherOwnCard": "{actor} points from {source}''s {sourceCard} to their own {targetCard}.",
+      "otherCard": "{actor} points from {source}''s {sourceCard} to {target}''s {targetCard}."
+    },
+    "gameStarted": {
+      "message": "The game has started."
+    },
+    "gameClosed": {
+      "message": "The game has been closed."
+    },
+    "replayStarted": {
+      "message": "You are watching a replay of game #{gameId}."
+    },
+    "playerConceded": {
+      "message": "{actor} has conceded the game."
+    },
+    "playerUnconceded": {
+      "message": "{actor} has unconceded the game."
+    },
+    "playerReady": {
+      "message": "{actor} is ready to start the game."
+    },
+    "playerUnready": {
+      "message": "{actor} is not ready to start the game any more."
+    },
+    "sideboardLocked": {
+      "message": "{actor} has locked their sideboard."
+    },
+    "sideboardUnlocked": {
+      "message": "{actor} has unlocked their sideboard."
+    },
+    "deckLoaded": {
+      "message": "{actor} has loaded a deck ({hash})."
+    },
+    "player": {
+      "unknown": "Unknown player",
+      "server": "The server",
+      "number": "Player {id}"
+    },
+    "card": {
+      "unknown": "a card",
+      "one": "card",
+      "many": "cards"
+    },
+    "faceDown": " face down",
+    "zone": {
+      "play": "play",
+      "custom": "custom zone ''{zone}''",
+      "battlefield": {
+        "own": "their battlefield",
+        "other": "the battlefield",
+        "bare": "battlefield"
+      },
+      "hand": {
+        "own": "their hand",
+        "other": "the hand",
+        "bare": "hand"
+      },
+      "graveyard": {
+        "own": "their graveyard",
+        "other": "the graveyard",
+        "bare": "graveyard"
+      },
+      "exile": {
+        "own": "their exile",
+        "other": "the exile",
+        "bare": "exile"
+      },
+      "library": {
+        "own": "their library",
+        "other": "the library",
+        "bare": "library"
+      },
+      "sideboard": {
+        "own": "their sideboard",
+        "other": "the sideboard",
+        "bare": "sideboard"
+      },
+      "stack": {
+        "own": "their stack",
+        "other": "the stack",
+        "bare": "stack"
+      }
+    },
+    "coin": {
+      "heads": "Heads (1)",
+      "tails": "Tails (2)"
+    },
+    "leaveReason": {
+      "1": "reason unknown",
+      "2": "kicked by game host or moderator",
+      "3": "player left the game",
+      "4": "player disconnected from server"
+    },
+    "source": {
+      "custom": " from custom zone ''{zone}''",
+      "battlefield": " from play",
+      "graveyard": " from their graveyard",
+      "exile": " from exile",
+      "hand": " from their hand",
+      "sideboard": " from sideboard",
+      "stack": " from the stack",
+      "library": {
+        "top": {
+          "own": " from the top of their library",
+          "other": " from the top of {owner}''s library"
+        },
+        "bottom": {
+          "own": " from the bottom of their library",
+          "other": " from the bottom of {owner}''s library"
+        },
+        "any": {
+          "own": " from their library",
+          "other": " from {owner}''s library"
+        }
+      }
+    },
+    "sourceCard": {
+      "top": {
+        "own": "the top card of their library",
+        "other": "the top card of {owner}''s library"
+      },
+      "bottom": {
+        "own": "the bottom card of their library",
+        "other": "the bottom card of {owner}''s library"
+      }
+    },
+    "counter": {
+      "life": "Life",
+      "white": "White",
+      "blue": "Blue",
+      "black": "Black",
+      "red": "Red",
+      "green": "Green",
+      "colorless": "Colorless",
+      "other": "Other",
+      "unknown": "counter"
+    }
   },
   "GameInvite": {
     "copyLink": "Copy game link",
@@ -1580,37 +1816,69 @@
       "rotateViewCCW": "Rotate view counterclockwise"
     }
   },
+  "GamePhase": {
+    "unknown": "phase {phase}",
+    "untap": {
+      "short": "Untap",
+      "log": "untap step",
+      "title": "Untap step (double-click: untap all)"
+    },
+    "upkeep": {
+      "short": "Upkeep",
+      "log": "upkeep step",
+      "title": "Upkeep step"
+    },
+    "draw": {
+      "short": "Draw",
+      "log": "draw step",
+      "title": "Draw step (double-click: draw a card)"
+    },
+    "firstMain": {
+      "short": "Main 1",
+      "log": "first main phase",
+      "title": "First main phase"
+    },
+    "beginCombat": {
+      "short": "Start Combat",
+      "log": "beginning of combat",
+      "title": "Beginning of combat"
+    },
+    "declareAttackers": {
+      "short": "Attack",
+      "log": "declare attackers step",
+      "title": "Declare attackers"
+    },
+    "declareBlockers": {
+      "short": "Block",
+      "log": "declare blockers step",
+      "title": "Declare blockers"
+    },
+    "combatDamage": {
+      "short": "Damage",
+      "log": "combat damage step",
+      "title": "Combat damage"
+    },
+    "endCombat": {
+      "short": "End Combat",
+      "log": "end of combat",
+      "title": "End of combat"
+    },
+    "secondMain": {
+      "short": "Main 2",
+      "log": "second main phase",
+      "title": "Second main phase"
+    },
+    "endCleanup": {
+      "short": "End",
+      "log": "end step",
+      "title": "End step / cleanup"
+    }
+  },
   "PhaseTrack": {
     "label": "Turn phases",
     "activePlayerOnly": "Only the active player can change phases",
     "pass": "Pass",
-    "passTitle": "Pass to the next turn",
-    "phase": {
-      "untap": "Untap",
-      "upkeep": "Upkeep",
-      "draw": "Draw",
-      "firstMain": "Main 1",
-      "beginCombat": "Start Combat",
-      "declareAttackers": "Attack",
-      "declareBlockers": "Block",
-      "combatDamage": "Damage",
-      "endCombat": "End Combat",
-      "secondMain": "Main 2",
-      "endCleanup": "End"
-    },
-    "title": {
-      "untap": "Untap step (double-click: untap all)",
-      "upkeep": "Upkeep step",
-      "draw": "Draw step (double-click: draw a card)",
-      "firstMain": "First main phase",
-      "beginCombat": "Beginning of combat",
-      "declareAttackers": "Declare attackers",
-      "declareBlockers": "Declare blockers",
-      "combatDamage": "Combat damage",
-      "endCombat": "End of combat",
-      "secondMain": "Second main phase",
-      "endCleanup": "End step / cleanup"
-    }
+    "passTitle": "Pass to the next turn"
   },
   "PlayerInfoPanel": {
     "life": "{name}'s life",
@@ -1747,20 +2015,6 @@
     "cancel": "Cancel",
     "start": "Start"
   },
-  "ZoneViewPanel": {
-    "expand": "Expand the card view",
-    "close": "Close the card view",
-    "search": "Search the cards",
-    "searchPlaceholder": "Search — try t:creature, c:blue, cmc:3",
-    "shuffleOnClose": "shuffle when closing",
-    "noMatch": "No cards match the current filter."
-  },
-  "ZoneViewTitle": {
-    "zone": "{zone} — {player}",
-    "library": "{player}'s library",
-    "top": "Top {count} cards — {player}",
-    "bottom": "Bottom {count} cards — {player}"
-  },
   "ZoneLabel": {
     "title": {
       "table": "Battlefield",
@@ -1780,6 +2034,49 @@
       "sb": "sideboard",
       "stack": "stack"
     }
+  },
+  "ZoneViewTitle": {
+    "zone": "{zone} — {player}",
+    "library": "{player}'s library",
+    "top": "Top {count} cards — {player}",
+    "bottom": "Bottom {count} cards — {player}"
+  },
+  "ZoneViewPanel": {
+    "expand": "Expand the card view",
+    "close": "Close the card view",
+    "search": "Search the cards",
+    "searchPlaceholder": "Search — try t:creature, c:blue, cmc:3",
+    "shuffleOnClose": "shuffle when closing",
+    "noMatch": "No cards match the current filter."
+  },
+  "GameErrorBoundary": {
+    "title": "The game board hit an unexpected error",
+    "message": "You are still in the game. Reload the board to pick up where you left off.",
+    "retry": "Reload board"
+  },
+  "GameLobby": {
+    "action": {
+      "unloadDeck": "Unload deck",
+      "readyStart": "Ready to start",
+      "sideboardLocked": "Sideboard locked",
+      "sideboardUnlocked": "Sideboard unlocked",
+      "forceStart": "Force start"
+    },
+    "deck": {
+      "heading": "Your deck",
+      "maindeck": "Maindeck: {count}",
+      "sideboard": "Sideboard: {count}",
+      "moveToSideboard": "Move {name} to the sideboard",
+      "moveToMaindeck": "Move {name} to the maindeck",
+      "lockedHint": "Unlock the sideboard to change which cards you play this game."
+    },
+    "forceStart": {
+      "title": "Are you sure you want to force start?",
+      "message": "This will kick all non-ready players from the game.",
+      "confirm": "Yes",
+      "cancel": "No"
+    },
+    "deckSelectFailed": "The server did not accept this deck."
   },
   "GameReplay": {
     "missing": "This replay is no longer open. Replays are kept only until the page is reloaded.",
@@ -1805,33 +2102,6 @@
     "settings": {
       "fastForwardSpeed": "Fast forward speed",
       "skipEmptySections": "Skip empty sections"
-    }
-  },
-  "Login": {
-    "header": {
-      "title": "Login",
-      "subtitle": "A cross-platform virtual tabletop for multiplayer card games."
-    },
-    "footer": {
-      "registerPrompt": "Not registered yet?",
-      "registerAction": "Create an account",
-      "credit": "Cockatrice is an open source project",
-      "version": "Version",
-      "debugLog": "View debug log"
-    },
-    "content": {
-      "subtitle1": "Play multiplayer card games online.",
-      "subtitle2": "Cross-platform virtual tabletop for multiplayer card games. Forever free."
-    },
-    "toasts": {
-      "accountActivationSuccess": "Account Activated Successfully",
-      "passwordResetSuccessToast": "Password Reset Successfully"
-    },
-    "status": {
-      "serverUnreachable": "Trouble reaching the server. Wait a minute and try again.",
-      "passwordChangeRequired": "An administrator has reset your password. The server will not log you in until you choose a new one: use Forgot Password to set it, then log in with the new password.",
-      "passwordChangeRequiredAction": "Reset password",
-      "serverFull": "The server has reached its maximum number of users. Please check back later."
     }
   },
   "AccountActivationDialog": {
@@ -1885,6 +2155,55 @@
       "reset": "Reset Password"
     }
   },
+  "Login": {
+    "header": {
+      "title": "Login",
+      "subtitle": "A cross-platform virtual tabletop for multiplayer card games."
+    },
+    "footer": {
+      "registerPrompt": "Not registered yet?",
+      "registerAction": "Create an account",
+      "credit": "Cockatrice is an open source project",
+      "version": "Version",
+      "debugLog": "View debug log"
+    },
+    "content": {
+      "subtitle1": "Play multiplayer card games online.",
+      "subtitle2": "Cross-platform virtual tabletop for multiplayer card games. Forever free."
+    },
+    "toasts": {
+      "accountActivationSuccess": "Account Activated Successfully",
+      "passwordResetSuccessToast": "Password Reset Successfully"
+    },
+    "status": {
+      "serverUnreachable": "Trouble reaching the server. Wait a minute and try again.",
+      "passwordChangeRequired": "An administrator has reset your password. The server will not log you in until you choose a new one: use Forgot Password to set it, then log in with the new password.",
+      "passwordChangeRequiredAction": "Reset password",
+      "serverFull": "The server has reached its maximum number of users. Please check back later."
+    }
+  },
+  "Logs": {
+    "tab": {
+      "rooms": "Room Logs",
+      "games": "Game Logs",
+      "chats": "Chat Logs"
+    },
+    "column": {
+      "time": "Time",
+      "senderName": "Sender Name",
+      "senderIp": "Sender IP",
+      "message": "Message",
+      "targetId": "Target ID",
+      "targetName": "Target Name"
+    },
+    "notice": {
+      "title": "Message History",
+      "empty": "There are no messages for the selected filters.",
+      "failed": "Failed to collect message history information."
+    },
+    "title": "Log Results",
+    "tabWithCount": "{tab} [{count}]"
+  },
   "LogSearchForm": {
     "group": {
       "filters": "Filters",
@@ -1916,28 +2235,6 @@
       "search": "Get User Logs",
       "clear": "Clear Filters"
     }
-  },
-  "Logs": {
-    "tab": {
-      "rooms": "Room Logs",
-      "games": "Game Logs",
-      "chats": "Chat Logs"
-    },
-    "column": {
-      "time": "Time",
-      "senderName": "Sender Name",
-      "senderIp": "Sender IP",
-      "message": "Message",
-      "targetId": "Target ID",
-      "targetName": "Target Name"
-    },
-    "notice": {
-      "title": "Message History",
-      "empty": "There are no messages for the selected filters.",
-      "failed": "Failed to collect message history information."
-    },
-    "title": "Log Results",
-    "tabWithCount": "{tab} [{count}]"
   },
   "ModerationPage": {
     "search": {
@@ -2426,30 +2723,6 @@
     "count": "{count, plural, other {# connected}}",
     "empty": "No one connected."
   },
-  "Settings": {
-    "title": "Settings",
-    "searchLabel": "Search settings",
-    "searchPlaceholder": "Search settings...",
-    "searchResults": "Search results",
-    "noResults": "No settings match \"{query}\".",
-    "openSection": "Open {section}",
-    "restoreDefaults": "Restore defaults",
-    "restoreDefaultsConfirm": {
-      "title": "Restore {section} defaults?",
-      "message": "Every setting on this page goes back to its default. This cannot be undone.",
-      "cancel": "Cancel"
-    },
-    "section": {
-      "appearance": "Appearance",
-      "userInterface": "User Interface",
-      "chat": "Chat",
-      "sound": "Sound",
-      "shortcuts": "Shortcuts",
-      "general": "General",
-      "cardSources": "Card Sources",
-      "storage": "Storage"
-    }
-  },
   "PlaymatSettings": {
     "title": "Playmat settings",
     "label": "Playmats",
@@ -2886,6 +3159,34 @@
       "label": "Battlefield flash on damage"
     }
   },
+  "Settings": {
+    "title": "Settings",
+    "searchLabel": "Search settings",
+    "searchPlaceholder": "Search settings...",
+    "searchResults": "Search results",
+    "noResults": "No settings match \"{query}\".",
+    "openSection": "Open {section}",
+    "restoreDefaults": "Restore defaults",
+    "restoreDefaultsConfirm": {
+      "title": "Restore {section} defaults?",
+      "message": "Every setting on this page goes back to its default. This cannot be undone.",
+      "cancel": "Cancel"
+    },
+    "section": {
+      "appearance": "Appearance",
+      "userInterface": "User Interface",
+      "chat": "Chat",
+      "sound": "Sound",
+      "shortcuts": "Shortcuts",
+      "general": "General",
+      "cardSources": "Card Sources",
+      "storage": "Storage"
+    }
+  },
+  "AppAlerts": {
+    "mention": "{sender} mentioned you.",
+    "buddySignedOn": "Your buddy {name} has signed on!"
+  },
   "BrowserFeature": {
     "syntax": "Modern JavaScript, used by the whole client",
     "esModules": "JavaScript modules, used to load the client",
@@ -2953,10 +3254,6 @@
     "subtitle1": "Please update your browser and/or check your permissions.",
     "subtitle2": "Note: Private browsing causes some browsers to disable certain permissions or features.",
     "missing": "This browser does not provide:"
-  },
-  "AppAlerts": {
-    "mention": "{sender} mentioned you.",
-    "buddySignedOn": "Your buddy {name} has signed on!"
   },
   "CommandFailure": {
     "notSent": "You are not connected to the server.",
