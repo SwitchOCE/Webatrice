@@ -61,7 +61,7 @@ describe('ShortcutsTab', () => {
     expect(screen.queryByText('ShortcutsTab.action.game.sortHandByName')).not.toBeInTheDocument();
     // One focusable edit button per visible row.
     const rows = screen.getAllByText(/^ShortcutsTab\.action\./);
-    const edits = screen.getAllByRole('button', { name: 'ShortcutsTab.edit' });
+    const edits = screen.getAllByRole('button', { name: 'ShortcutsTab.editAction' });
     expect(edits).toHaveLength(rows.length);
     expect(edits.filter((b) => b.tagName !== 'BUTTON' || b.tabIndex < 0)).toEqual([]);
   });
