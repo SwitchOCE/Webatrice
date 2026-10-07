@@ -37,7 +37,9 @@ describe('useLibraryOps', () => {
     }));
     submit(2);
     ops.promptMoveBottomCards(ZoneName.HAND);
-    expect(openCountPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Draw bottom cards', submitLabel: 'Draw' }));
+    expect(openCountPrompt).toHaveBeenLastCalledWith(expect.objectContaining({
+      title: 'ZoneMenu.promptDrawBottom', submitLabel: 'ZoneMenu.actionDraw',
+    }));
     submit(9);
     expect(vi.mocked(zoneCommands.moveCards).mock.calls).toEqual([
       [ZoneName.DECK, [{ id: 1, faceDown: true }, { id: 0, faceDown: true }], { zone: ZoneName.EXILE }],
