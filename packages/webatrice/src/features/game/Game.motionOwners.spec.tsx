@@ -2,7 +2,6 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { ZoneName } from '@cockatrice/sockatrice';
 import { makeCard } from '@cockatrice/datatrice/testing';
 import { PREFERENCE_DEFAULTS } from '@app/types';
-import { lookupCardsCached } from '@app/services';
 import AppThemeProvider from '../../components/AppThemeProvider/AppThemeProvider';
 import { renderWithProviders } from '../../__test-utils__';
 import { mountBoardStyles } from '../../__test-utils__/boardStyles';
@@ -13,10 +12,18 @@ import ZoneRevealPanel from './dialogs/ZoneViewDialog/ZoneRevealPanel';
 import IncomingRevealDialog from './dialogs/IncomingRevealDialog/IncomingRevealDialog';
 import PhaseTrack from './components/PhaseTrack/PhaseTrack';
 
-vi.mock('../../services/cards/cardCatalog', () => ({
-  lookupCardsCached: vi.fn(async (names: string[]) => new Map(names.map((name) => [name, {
-    found: false, source: 'unknown', name, printings: [],
-  }]))),
+const catalog = vi.hoisted(() => ({ pending: false }));
+
+vi.mock('@app/services', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@app/services')>(),
+  lookupCardsCached: vi.fn(async (names: string[]) => {
+    if (catalog.pending) {
+      return new Promise(() => {});
+    }
+    return new Map(names.map((name) => [name, {
+      found: false, source: 'unknown', name, printings: [],
+    }]));
+  }),
 }));
 
 let styles: HTMLStyleElement;
@@ -24,6 +31,7 @@ beforeEach(async () => {
   styles = await mountBoardStyles();
 });
 afterEach(() => {
+  catalog.pending = false;
   cleanup();
   styles?.remove();
   settingsStore.reset();
@@ -62,12 +70,14 @@ async function renderOwners() {
 
 describe('rendered board motion owners', () => {
   it('stops the real reveal loading indicator while leaving its status visible', async () => {
-    vi.mocked(lookupCardsCached).mockImplementationOnce(() => new Promise(() => {}));
-    vi.mocked(lookupCardsCached).mockImplementationOnce(() => new Promise(() => {}));
+    catalog.pending = true;
     await setPolicy(true);
     await renderOwners();
-    const label = screen.getByText(/loading card details/);
-    const spinner = label.querySelector('svg')!;
+    catalog.pending = false;
+    const label = screen.getAllByText('Loading card details…')
+      .find((element) => element.querySelector('svg'));
+    expect(label).toBeDefined();
+    const spinner = label!.querySelector('svg')!;
     expect(spinner).toBeInTheDocument();
     expect(getComputedStyle(spinner).animation).toBe('none');
   });
@@ -75,7 +85,7 @@ describe('rendered board motion owners', () => {
   it('stops the phase track, phase and pass buttons, hover wrappers and reveal fade', async () => {
     await setPolicy(true);
     await renderOwners();
-    const track = screen.getByRole('navigation', { name: 'Turn phases' });
+    const track = screen.getByRole('navigation', { name: 'PhaseTrack.label' });
     fireEvent.mouseEnter(track);
     const owners = [track, ...track.querySelectorAll('button'),
       screen.getByTitle('Island').parentElement!, screen.getByTitle('Forest').parentElement!,
