@@ -6,7 +6,7 @@ import { useWebClient } from '@cockatrice/datatrice/react';
 import type { ServerInfo_Report } from '@cockatrice/sockatrice/generated';
 import type { WebsocketTypes } from '@cockatrice/sockatrice/types';
 import { useReduxEffect, useWatchReplay, type ReduxEffectAction } from '@app/hooks';
-import { useAppSelector } from '@app/store';
+import { useAppDispatch, useAppSelector } from '@app/store';
 
 import { useJoinReportGame } from './useJoinReportGame';
 import { useReportListLoad, type ReportListLoadState } from './useReportListLoad';
@@ -83,6 +83,7 @@ const NO_ACTIONS: ReportQueueActions = { canAssign: false, canResolve: false, ca
  */
 export function useReportQueue(): ReportQueue {
   const webClient = useWebClient();
+  const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const watchReplay = useWatchReplay();
   const [search, setSearch] = useState('');
@@ -197,8 +198,9 @@ export function useReportQueue(): ReportQueue {
       return;
     }
     setUserInfoFailedFor(null);
+    dispatch(server.Actions.userInvestigationStarted({ userName: reportedUser }));
     webClient.request.moderator.reportUserInfo(reportedUser);
-  }, [reportedUser, webClient]);
+  }, [dispatch, reportedUser, webClient]);
 
 
   // Desktop TabReport::viewReplayResponse: once the replay answering this
