@@ -3,7 +3,7 @@ import { useLocation, useNavigate, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Library, Circle, Film } from 'lucide-react';
 
-import { server, rooms, games, ServerCapability } from '@cockatrice/datatrice';
+import { server, rooms, games } from '@cockatrice/datatrice';
 import { useAppSelector } from '@app/store';
 import { useWebClient } from '@cockatrice/datatrice/react';
 import {
