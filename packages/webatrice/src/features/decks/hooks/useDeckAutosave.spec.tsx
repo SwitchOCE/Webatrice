@@ -7,7 +7,9 @@ import type { WebClient } from '@cockatrice/sockatrice';
 import type { CommandFailedPayload } from '@cockatrice/datatrice';
 
 import { connectedState, createMockWebClient, renderWithProviders } from '../../../__test-utils__';
-import { clearDeckEditorCache, getCachedDeck, getCachedDraft, getDraftDocument, setCachedDeck, setCachedDraft, setDraftDocument } from '../deckEditorCache';
+import {
+  clearDeckEditorCache, getCachedDeck, getCachedDraft, getDraftDocument, setCachedDeck, setCachedDraft, setDraftDocument,
+} from '../deckEditorCache';
 import { deckSaveSignature } from '../deckPersistence';
 import type { HydratedDeck } from '../types';
 import { AUTOSAVE_DEBOUNCE_MS, useDeckAutosave, type DeckAutosave, type DraftAutosave } from './useDeckAutosave';
@@ -524,7 +526,11 @@ describe('useDeckAutosave save prompt support (desktop confirmOpen)', () => {
     clients.set(view.store, webClient);
     let saved!: Promise<boolean>;
     const settled = vi.fn();
-    act(() => { saved = latest.saveNow().then((value) => { settled(value); return value; }); });
+    act(() => {
+      saved = latest.saveNow().then((value) => {
+        settled(value); return value;
+      });
+    });
     current = { ...EDITED, name: 'Held through handoff' };
     act(() => {
       latest.scheduleSave();
@@ -544,7 +550,9 @@ describe('useDeckAutosave save prompt support (desktop confirmOpen)', () => {
     expect(latest.isModified).toBe(true);
     expect(webClient.request.session.deckUpdate).not.toHaveBeenCalled();
     act(() => {
-      if (choice === 'discard') latest.discardChanges();
+      if (choice === 'discard') {
+        latest.discardChanges();
+      }
       latest.resumeAutosave();
       vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS * 2);
     });
@@ -587,7 +595,9 @@ describe('useDeckAutosave save prompt support (desktop confirmOpen)', () => {
   it.each(['switch', 'unmount'] as const)('settles stored saveNow after an editor %s', async (change) => {
     const view = setup();
     let saved!: Promise<boolean>;
-    act(() => { saved = latest.saveNow(); });
+    act(() => {
+      saved = latest.saveNow();
+    });
     if (change === 'switch') {
       view.rerender(<Probe initial={SAVED} deckId={8} />);
     } else {
@@ -609,7 +619,11 @@ describe('useDeckAutosave save prompt support (desktop confirmOpen)', () => {
     clients.set(view.store, webClient);
     let saved!: Promise<boolean>;
     const settled = vi.fn();
-    act(() => { saved = latest.saveNow().then((value) => { settled(value); return value; }); });
+    act(() => {
+      saved = latest.saveNow().then((value) => {
+        settled(value); return value;
+      });
+    });
     current = { ...EDITED, name: 'Edited during Save' };
     act(() => latest.scheduleSave());
     expect(latest.isModified).toBe(true);
@@ -625,14 +639,17 @@ describe('useDeckAutosave save prompt support (desktop confirmOpen)', () => {
     await expect(saved).resolves.toBe(true);
   });
 
-  it.each(['failure', 'discard', 'switch', 'unmount'] as const)('ends a draft saveNow on %s without accepting a late upload', async (change) => {
+  const draftEnds = ['failure', 'discard', 'switch', 'unmount'] as const;
+  it.each(draftEnds)('ends a draft saveNow on %s without accepting a late upload', async (change) => {
     const webClient = createMockWebClient();
     const onStored = vi.fn();
     const view = renderWithProviders(<Probe initial={null} deckId={null} draft={{ key: 'waiting-A', onStored }} />, {
       preloadedState: connectedState, webClient,
     });
     let saved!: Promise<boolean>;
-    act(() => { saved = latest.saveNow(); });
+    act(() => {
+      saved = latest.saveNow();
+    });
     const requestId = vi.mocked(webClient.request.session.deckUpload).mock.calls[0][5];
     if (change === 'failure') {
       act(() => view.store.dispatch(server.Actions.deckUploadFailed({ path: '', requestId, responseCode: 1 })));
