@@ -76,25 +76,6 @@ export function stackCountsForRow(cards: ServerInfo_Card[]): Map<number, number>
 }
 
 /**
- * First empty stack column on `wireY` — i.e. one past the rightmost existing column.
- * Returns 0 when the row is empty. Caller is responsible for passing only cards from
- * the relevant zone (attachments etc. should be filtered upstream as appropriate).
- */
-export function nextAvailableColumn(cards: ServerInfo_Card[], wireY: number): number {
-  let nextCol = 0;
-  for (const card of cards) {
-    if (clampRow(card.y ?? 0) !== wireY) {
-      continue;
-    }
-    const col = getStackColumn(card.x ?? 0);
-    if (col + 1 > nextCol) {
-      nextCol = col + 1;
-    }
-  }
-  return nextCol;
-}
-
-/**
  * Translates a pointer X (relative to a row's content edge) into a gridX by walking stack
  * columns left-to-right, adding `PADDING_X / 2` to snap to the nearer column (matches
  * desktop table_zone.cpp line 340).

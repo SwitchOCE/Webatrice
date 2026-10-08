@@ -13,7 +13,6 @@ import {
   getSubPosition,
   gridXFromColumn,
   mapToGridX,
-  nextAvailableColumn,
   stackColumnWidth,
   stackCountsForRow,
 } from './gridMath';
@@ -161,28 +160,6 @@ describe('gridMath', () => {
 
     it('defaults gridXFromColumn subPos to 0', () => {
       expect(gridXFromColumn(2)).toBe(2 * MAX_SUBPOS);
-    });
-  });
-
-  describe('nextAvailableColumn', () => {
-    it('returns 0 for an empty row', () => {
-      expect(nextAvailableColumn([], 1)).toBe(0);
-    });
-
-    it('returns one past the rightmost column on the target row', () => {
-      const cards = [
-        makeCard({ id: 1, x: gridXFromColumn(0), y: 1 }),
-        makeCard({ id: 2, x: gridXFromColumn(2), y: 1 }),
-      ];
-      expect(nextAvailableColumn(cards, 1)).toBe(3);
-    });
-
-    it('ignores cards on other rows', () => {
-      const cards = [
-        makeCard({ id: 1, x: gridXFromColumn(5), y: 0 }),
-        makeCard({ id: 2, x: gridXFromColumn(1), y: 1 }),
-      ];
-      expect(nextAvailableColumn(cards, 1)).toBe(2);
     });
   });
 
