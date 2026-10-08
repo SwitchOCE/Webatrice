@@ -74,7 +74,7 @@ describe('rendered board motion owners', () => {
     await setPolicy(true);
     await renderOwners();
     catalog.pending = false;
-    const label = screen.getAllByText('Loading card details…')
+    const label = screen.getAllByText(/^loading card details…$/i)
       .find((element) => element.querySelector('svg'));
     expect(label).toBeDefined();
     const spinner = label!.querySelector('svg')!;
