@@ -61,15 +61,23 @@ describe('QuickAddSearch', () => {
   });
 
   it('moves the highlight with the arrow keys, wrapping around', () => {
-    const state = suggestions();
+    const state = suggestions({ highlight: 1 });
     vi.mocked(useQuickAddSuggestions).mockReturnValue(state);
     render(<Harness onAdd={vi.fn()} initial="sol" />);
+    fireEvent.focus(screen.getByRole('combobox'));
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' });
 
-    const [down, up] = vi.mocked(state.setHighlight).mock.calls.map(([update]) => update as (h: number) => number);
-    expect(down(1)).toBe(0);
-    expect(up(0)).toBe(1);
+    expect(vi.mocked(state.setHighlight).mock.calls).toEqual([[0], [0]]);
+  });
+
+  it('opens a closed list with the down arrow', () => {
+    vi.mocked(useQuickAddSuggestions).mockReturnValue(suggestions());
+    render(<Harness onAdd={vi.fn()} initial="sol" />);
+    const input = screen.getByRole('combobox');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('shows searching and empty states, and clears on Escape', () => {
