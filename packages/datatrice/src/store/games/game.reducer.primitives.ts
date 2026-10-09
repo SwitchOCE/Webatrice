@@ -31,8 +31,6 @@ const isPingOnlyUpdate = (properties: ServerInfo_PlayerProperties): boolean =>
   );
 
 export const primitiveReducers = {
-  // Client-only layout, as in HandZone::sortHand. A metadata lookup may finish
-  // after a draw or move, so never replace the current order with stale membership.
   zoneOrderReplacedLocally: ((state, action) => {
     const { gameId, playerId, zoneName, order } = action.payload;
     const zone = state.games[gameId]?.players[playerId]?.zones[zoneName];
