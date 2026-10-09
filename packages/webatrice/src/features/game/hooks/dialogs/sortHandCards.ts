@@ -1,0 +1,52 @@
+import type { ServerInfo_Card } from '@cockatrice/sockatrice/generated';
+import type { Card } from '../../../../services/dexie/types/Card';
+import type { HandSortKey } from './gameDialogs.types';
+
+export interface HandSortCard {
+  card: Pick<ServerInfo_Card, 'id' | 'name' | 'providerId'>;
+  metadata?: Pick<Card, 'prop'>;
+}
+
+// CardList::getColorSortString(info, true): land, colorless, WUBRG,
+// custom monocolors, then multicolor by length and the stored color string.
+function colorSortString(properties: Record<string, { value: string }>): string {
+  const colors = properties.colors?.value ?? '';
+  if (colors.length === 0) {
+    return properties.type?.value.includes('Land') ? 'a_land' : 'b_colorless';
+  }
+  if (colors.length === 1) {
+    const prefix = ({ W: 'c', U: 'd', B: 'e', R: 'f', G: 'g' } as Record<string, string>)[colors] ?? 'h';
+    return `${prefix}_${colors}`;
+  }
+  return `i${colors.length}_${colors}`;
+}
+
+function sortKeys({ card, metadata }: HandSortCard, key: HandSortKey): string[] {
+  const properties = metadata?.prop?.value ?? {};
+  const nameAndPrinting = [card.name, card.providerId];
+  // Desktop compares the database CMC string padded to four characters,
+  // including fractional/custom values; it does not calculate from mana symbols.
+  const manaValue = metadata ? (properties.cmc?.value ?? '').padStart(4, '0') : '';
+  if (key === 'maintype') {
+    return [properties.maintype?.value ?? '', manaValue, ...nameAndPrinting];
+  }
+  if (key === 'manacost') {
+    return [manaValue, metadata ? colorSortString(properties) : '', ...nameAndPrinting];
+  }
+  return nameAndPrinting;
+}
+
+/** PlayerActions::actSortHand/expandSortOption and CardList::sortBy. */
+export function sortHandCards(cards: readonly HandSortCard[], key: HandSortKey): number[] {
+  return cards.map((entry) => ({ id: entry.card.id, keys: sortKeys(entry, key) }))
+    .sort((a, b) => {
+      for (let i = 0; i < a.keys.length; i++) {
+        // QString uses case-sensitive UTF-16 ordering, not locale collation.
+        if (a.keys[i] !== b.keys[i]) {
+          return a.keys[i] < b.keys[i] ? -1 : 1;
+        }
+      }
+      return 0;
+    })
+    .map(({ id }) => id);
+}
