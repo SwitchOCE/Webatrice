@@ -28,6 +28,26 @@ function withReplay(state: GamesState = makeState()): GamesState {
 }
 
 describe('replay game lifecycle', () => {
+  it.each([Actions.clearStore(), ServerActions.disconnected()])(
+    'retains replay pings and initializes missing replay pings on $type', (action) => {
+      const replay = makeGameEntry({ replay: true });
+      const state = makeState({
+        games: { 1: makeGameEntry(), [-1000]: replay, [-1001]: replay },
+        pings: { 1: { 2: 9 }, [-1000]: { 3: 17 } },
+        incomingReveal: { gameId: 1, sourceOwnerId: 2, zoneName: 'hand', cards: [], grantWriteAccess: true },
+      });
+      expect(state.pings).toEqual({ 1: { 2: 9 }, [-1000]: { 3: 17 } });
+      expect(state.incomingReveal).toEqual({
+        gameId: 1, sourceOwnerId: 2, zoneName: 'hand', cards: [], grantWriteAccess: true,
+      });
+      expect(gamesReducer(state, action)).toEqual({
+        games: { [-1000]: replay, [-1001]: replay },
+        pings: { [-1000]: { 3: 17 }, [-1001]: {} },
+        ...(action.type === ServerActions.disconnected.type ? { incomingReveal: null } : {}),
+      });
+    },
+  );
+
   it('replayGameLoaded creates an omniscient, player-less spectator game flagged as a replay', () => {
     const game = withReplay().games[REPLAY_ID];
 

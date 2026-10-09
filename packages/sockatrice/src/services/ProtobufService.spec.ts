@@ -539,6 +539,16 @@ describe('ProtobufService', () => {
   });
 
   describe('processGameEvent', () => {
+    it.each([undefined, []])('ignores a replay container with eventList %s', (eventList) => {
+      const handler = vi.fn();
+      const mockExt = {} as GenExtension<GameEvent, unknown>;
+      (gameEvents as Array<[GenExtension<GameEvent, unknown>, typeof handler]>).push([mockExt, handler]);
+      const service = makeService();
+      service.replayGameEventContainer({ eventList } as GameEventContainer, -1000);
+      expect(handler.mock.calls).toEqual([]);
+      expect(vi.mocked(hasExtension).mock.calls).toEqual([]);
+    });
+
     it('returns early when container has no eventList', () => {
       const service = makeService();
       vi.mocked(hasExtension).mockReturnValue(false);
