@@ -776,3 +776,41 @@ describe('replayDownload', () => {
     expect(WebClient.instance.response.session.replayDownloaded).toHaveBeenCalledWith(99, resp);
   });
 });
+
+describe('room join settlement boundaries', () => {
+  it('keeps a pending user join user-initiated when an autojoin arrives', () => {
+    joinRoom(5);
+    joinRoom(5, false);
+    expect(WebClient.instance.protobuf.sendSessionCommand).toHaveBeenCalledTimes(1);
+    invokeOnError(Response_ResponseCode.RespNameNotFound);
+    expect(WebClient.instance.response.room.joinRoomFailed).toHaveBeenCalledExactlyOnceWith(
+      5, Response_ResponseCode.RespNameNotFound, undefined, true,
+    );
+  });
+
+  it('settles a successful response without room info so a later join can send', () => {
+    joinRoom(5);
+    invokeOnSuccess({});
+    expect(WebClient.instance.response.room.joinRoom).not.toHaveBeenCalled();
+    joinRoom(5);
+    expect(WebClient.instance.protobuf.sendSessionCommand).toHaveBeenCalledTimes(2);
+    invokeOnError(Response_ResponseCode.RespNameNotFound);
+    expect(WebClient.instance.response.room.joinRoomFailed).toHaveBeenCalledExactlyOnceWith(
+      5, Response_ResponseCode.RespNameNotFound, undefined, true,
+    );
+  });
+
+  it('ignores a healing leave rejection and still accepts the rejoin', () => {
+    joinRoom(5);
+    invokeResponseCode(Response_ResponseCode.RespContextError);
+    const [roomId, extension, value, options] = (WebClient.instance.protobuf.sendRoomCommand as Mock).mock.calls[0];
+    expect(roomId).toBe(5);
+    expect(extension).toBe(Command_LeaveRoom_ext);
+    expect({ ...value }).toEqual({ $typeName: value.$typeName });
+    options.onError(Response_ResponseCode.RespContextError);
+    expect(WebClient.instance.response.room.joinRoomFailed).not.toHaveBeenCalled();
+    const roomInfo = { roomId: 5 };
+    invokeOnSuccess({ roomInfo });
+    expect(WebClient.instance.response.room.joinRoom).toHaveBeenCalledExactlyOnceWith(roomInfo);
+  });
+});
