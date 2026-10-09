@@ -65,7 +65,6 @@ export function useHandDialogActions({
     });
   }, [gameId, readLocalPlayer, webClient, setPrompt, t]);
 
-  // HandZone::sortHand reorders only the client list; metadata lookups are async.
   const handleRequestSortHandBy = useCallback(
     (key: HandSortKey) => {
       const game = readGame();

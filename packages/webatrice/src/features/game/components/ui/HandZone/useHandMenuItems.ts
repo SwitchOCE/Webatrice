@@ -87,7 +87,6 @@ export function useHandMenuItems({
       ...menuShortcut('game.viewHand'),
     },
     {
-      // Sort locally, as HandZone::sortHand does; metadata lookup lives in the action hook.
       label: t('HandMenu.sort'),
       submenu: [
         {
