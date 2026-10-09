@@ -60,6 +60,26 @@ function answer(scope: Scope, responseCode: Response_ResponseCode): void {
 }
 
 describe('3.1 query failure reporting', () => {
+  it.each([
+    ['deckShareCreate', () => SessionCommands.deckShareCreate({ items: [{ deckId: 7 }] })],
+    ['deckSetVisibility', () => SessionCommands.deckSetVisibility({ isPublic: false })],
+  ] as const)('%s reports an empty target when no folder or deck target is supplied', (command, run) => {
+    run();
+    answer('session', Response_ResponseCode.RespInvalidData);
+    expect(responseScope('session').commandFailed).toHaveBeenCalledExactlyOnceWith(command, Response_ResponseCode.RespInvalidData, '');
+    expect(responseScope('session').deckShareCreated).not.toHaveBeenCalled();
+    expect(responseScope('session').deckVisibilityChanged).not.toHaveBeenCalled();
+  });
+
+  it('viewLogHistory reports an empty target for an unfiltered lookup', () => {
+    DeveloperCommands.viewLogHistory({ dateRange: 1 });
+    answer('developer', Response_ResponseCode.RespAccessDenied);
+    expect(responseScope('moderator').commandFailed).toHaveBeenCalledExactlyOnceWith(
+      'viewLogHistory', Response_ResponseCode.RespAccessDenied, '',
+    );
+    expect(responseScope('moderator').viewLogs).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
