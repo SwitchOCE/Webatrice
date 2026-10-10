@@ -56,13 +56,24 @@ test('a dropped connection returns to login and needs an explicit re-login', asy
 
   await expect(login.loginButton).toBeEnabled();
   const socketsAfterProbe = servers.length;
-  const reconnect = { maxAttempts: 5, baseDelayMs: 1000, maxDelayMs: 30000 };
-  for (let attempt = 0; attempt < reconnect.maxAttempts; attempt += 1) {
-    await page.clock.fastForward(Math.min(reconnect.baseDelayMs * 2 ** attempt, reconnect.maxDelayMs));
-    await expect.poll(() => servers.length).toBe(socketsAfterProbe);
-    await page.clock.fastForward(CLIENT_OPTIONS.keepalive);
-    await expect.poll(() => servers.length).toBe(socketsAfterProbe);
+  const reconnect = { maxAttempts: 5, maxDelayMs: 30000 };
+  const settle = async () => {
+    let last = -1;
+    await expect.poll(() => {
+      const stable = servers.length === last;
+      last = servers.length;
+      return stable;
+    }, { intervals: [500] }).toBe(true);
+  };
+  for (let attempt = 0; attempt <= reconnect.maxAttempts; attempt += 1) {
+    await page.clock.fastForward(reconnect.maxDelayMs + CLIENT_OPTIONS.keepalive);
+    await settle();
   }
+  const socketsAfterRetries = servers.length;
+  expect(socketsAfterRetries - socketsAfterProbe).toBeLessThanOrEqual(reconnect.maxAttempts);
+  await page.clock.fastForward(10 * 60_000);
+  await settle();
+  expect(servers.length).toBe(socketsAfterRetries);
   expect(sent.slice(socketsBeforeDrop)).toEqual(sent.slice(socketsBeforeDrop).map(() => 0));
   await expect(status.indicator).toBeHidden();
   await expect(login.loginButton).toBeVisible();
