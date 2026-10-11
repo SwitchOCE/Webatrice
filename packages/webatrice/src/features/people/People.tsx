@@ -10,6 +10,11 @@ import { cx } from '@app/utils';
 import type { PersonRow } from './peopleGroups';
 import { BuddyRow, ConversationRow, IgnoredRow } from './PeopleRows';
 import { usePeople, type People as PeopleModel } from './usePeople';
+import OptionA from './proto/OptionA';
+import OptionB from './proto/OptionB';
+import OptionC from './proto/OptionC';
+
+const PROTO = new URLSearchParams(window.location.search).get('opt');
 
 function EmptyNote({ children }: { children: string }) {
   return <p className="px-pad py-6 text-center text-[12.5px] text-text-muted">{children}</p>;
@@ -114,6 +119,19 @@ function PeopleList({ people }: { people: PeopleModel }) {
 }
 
 export default function People() {
+  if (PROTO === 'a') {
+    return <OptionA />;
+  }
+  if (PROTO === 'b') {
+    return <OptionB />;
+  }
+  if (PROTO === 'c') {
+    return <OptionC />;
+  }
+  return <PeopleCurrent />;
+}
+
+function PeopleCurrent() {
   const { t, i18n } = useTranslation();
   const people = usePeople();
   const unread = useUnreadCounts().chats;
