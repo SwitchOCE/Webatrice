@@ -61,6 +61,19 @@ describe('buildRoomPeople', () => {
     expect(people.offlineBuddies).toEqual([]);
     expect(people.memberCount).toBe(3);
   });
+
+  it('sorts names like a base-sensitivity locale compare, without a per-comparison localeCompare', () => {
+    const names = ['Émile', 'emile', 'zoe', 'Zoë', 'ångström', 'Anna', 'anna', 'bob', 'Øyvind', 'oscar'];
+    const members = names.map((name) => makeUser({ name }));
+    const localeCompare = vi.spyOn(String.prototype, 'localeCompare');
+
+    const people = buildRoomPeople(input({ roomUsers: byName(...members), buddyList: {}, locale: 'sv' }));
+
+    expect(localeCompare).not.toHaveBeenCalled();
+    localeCompare.mockRestore();
+    const expected = [...names].sort((a, b) => a.localeCompare(b, 'sv', { sensitivity: 'base' }));
+    expect(people.everyone.map((u) => u.name)).toEqual(expected);
+  });
 });
 
 describe('hostedGames', () => {
