@@ -1,4 +1,5 @@
 export { fetchAllPrintings, lookupCard, lookupCards, lookupCardsCached } from './lookup';
+export { preferredPrinting } from './preferredPrinting';
 export { imageCandidatesOf, primaryImageUri, type ImageCandidateSource } from './imageCandidates';
 export type {
   LookupCardFace,

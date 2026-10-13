@@ -6,6 +6,7 @@ import {
   lookupCards,
   parseCod,
   primaryImageUri,
+  preferredPrinting,
   type LookupResult,
   type PrintingSummary,
 } from '@app/services';
@@ -67,7 +68,7 @@ export function assembleDeckCard(
     };
   }
 
-  const chosen = pickPrinting(row, lookup.printings);
+  const chosen = pickPrinting(row, lookup);
 
   const fallbackImageUri = row.scryfallId
     ? getScryfallUrlById(row.scryfallId, ScryfallImageSize.Normal)
@@ -96,8 +97,9 @@ export function assembleDeckCard(
 
 function pickPrinting(
   hint: ParsedCard,
-  printings: PrintingSummary[],
+  lookup: LookupResult,
 ): PrintingSummary | undefined {
+  const { printings } = lookup;
   if (!printings.length) {
     return undefined;
   }
@@ -128,5 +130,5 @@ function pickPrinting(
     return undefined;
   }
 
-  return printings[0];
+  return preferredPrinting(lookup);
 }

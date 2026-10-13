@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { fetchAllPrintings, lookupCard, type PrintingSummary } from '@app/services';
+import { refreshCardDataPreferences, useCardOverride } from '@app/hooks';
+import { CardDataSettingsDTO, fetchAllPrintings, lookupCard, type PrintingSummary } from '@app/services';
 
 import { emptyPriceLookup, fetchPricesForCards, type PriceLookup } from '../pricing';
 
@@ -10,10 +11,19 @@ export interface CardPrintings {
   loading: boolean;
   error: string | null;
   prices: PriceLookup;
+  pinnedPrintingId?: string;
+  savingPin: boolean;
+  setPinnedPrinting: (providerId: string | undefined) => Promise<void>;
 }
 
 export function useCardPrintings(cardName: string | undefined): CardPrintings {
   const { t } = useTranslation();
+  const [resolvedName, setResolvedName] = useState<{ requested: string; canonical: string }>();
+  const canonicalName = resolvedName && resolvedName.requested === cardName ? resolvedName.canonical : cardName;
+  const pinnedPrintingId = useCardOverride(canonicalName ?? '');
+  const [savingPin, setSavingPin] = useState(false);
+  const activeName = useRef(cardName);
+  activeName.current = cardName;
   const [printings, setPrintings] = useState<PrintingSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,18 +40,18 @@ export function useCardPrintings(cardName: string | undefined): CardPrintings {
     const controller = new AbortController();
     (async () => {
       try {
-        const scryfall = await fetchAllPrintings(cardName, controller.signal);
+        const [scryfall, local] = await Promise.all([
+          fetchAllPrintings(cardName, controller.signal),
+          lookupCard(cardName, controller.signal),
+        ]);
         if (controller.signal.aborted) {
           return;
         }
+        setResolvedName({ requested: cardName, canonical: local.name });
         let resolved: PrintingSummary[];
         if (scryfall.length > 0) {
           resolved = scryfall;
         } else {
-          const local = await lookupCard(cardName, controller.signal);
-          if (controller.signal.aborted) {
-            return;
-          }
           resolved = local.printings;
         }
         setPrintings(resolved);
@@ -75,5 +85,23 @@ export function useCardPrintings(cardName: string | undefined): CardPrintings {
     };
   }, [cardName, t]);
 
-  return { printings, loading, error, prices };
+  const setPinnedPrinting = async (providerId: string | undefined) => {
+    if (cardName === undefined || canonicalName === undefined || loading || savingPin) {
+      return;
+    }
+    setSavingPin(true);
+    setError(null);
+    try {
+      await CardDataSettingsDTO.setCardOverride(canonicalName, providerId);
+      await refreshCardDataPreferences();
+    } catch {
+      if (activeName.current === cardName) {
+        setError(t('PrintingPicker.pinFailed'));
+      }
+    } finally {
+      setSavingPin(false);
+    }
+  };
+
+  return { printings, loading, error, prices, pinnedPrintingId, savingPin, setPinnedPrinting };
 }

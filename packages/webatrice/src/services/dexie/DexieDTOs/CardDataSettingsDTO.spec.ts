@@ -17,6 +17,7 @@ describe('CardDataSettingsDTO', () => {
   it('falls back to desktop defaults when nothing is stored', async () => {
     const settings = await CardDataSettingsDTO.get();
     expect(settings.id).toBe('singleton');
+    expect(settings.cardOverrides).toEqual({});
     expect(settings.pictureUrlTemplates).toEqual(DEFAULT_PICTURE_URL_TEMPLATES);
     expect(settings.alwaysEnableNewSets).toBe(false);
   });

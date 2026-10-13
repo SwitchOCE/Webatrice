@@ -28,7 +28,9 @@ export function PrintingPickerDialog({
   onPick: (printing: PrintingSummary) => void;
 }) {
   const { t } = useTranslation();
-  const { printings: allPrintings, loading, error, prices } = useCardPrintings(request?.card.name);
+  const {
+    printings: allPrintings, loading, error, prices, pinnedPrintingId, savingPin, setPinnedPrinting,
+  } = useCardPrintings(request?.card.name);
   const bumpSetsInDeck = usePreference('bumpSetsWithCardsInDeckToTop');
   const printings = bumpSetsInDeck && request
     ? bumpPrintingsInDeck(allPrintings, request.card.name, deckCards)
@@ -39,6 +41,7 @@ export function PrintingPickerDialog({
     return null;
   }
   const currentId = request.card.scryfallId;
+  const unpin = !!pinnedPrintingId && (pinnedPrintingId === currentId || !currentId);
 
   return (
     <DeckDialogFrame onClose={onClose} titleId={titleId}>
@@ -70,6 +73,16 @@ export function PrintingPickerDialog({
             )}
           </p>
         </div>
+
+        <button
+          type="button"
+          disabled={loading || savingPin || (!pinnedPrintingId && !currentId)}
+          onClick={() => {
+            void setPinnedPrinting(unpin ? undefined : currentId);
+          }}
+        >
+          {unpin ? t('PrintingPicker.unpin') : t('PrintingPicker.pin')}
+        </button>
 
         {loading && (
           <div className="flex-1 flex items-center justify-center py-16 text-text-muted text-sm">

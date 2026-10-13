@@ -6,6 +6,7 @@ import {
   Event_GameJoinedSchema,
   Response_ResponseCode,
   ServerInfo_GameSchema,
+  ServerInfo_User_UserLevelFlag,
   ServerInfo_RoomSchema,
   type ServerInfo_Game,
 } from '@cockatrice/sockatrice/generated';
@@ -15,6 +16,7 @@ import {
   connectedWithRoomsState,
   createMockWebClient,
   makeStoreState,
+  makeUser,
   renderWithProviders,
 } from '../../__test-utils__';
 import { makeGameJoinLink } from '@app/utils';
@@ -38,10 +40,14 @@ function listedGame(overrides: MessageInitShape<typeof ServerInfo_GameSchema> = 
   });
 }
 
-function stateWith(game: ServerInfo_Game | null) {
+function stateWith(game: ServerInfo_Game | null, canOverride = false) {
   const room = connectedWithRoomsState.rooms!.rooms[1];
   return makeStoreState({
     ...connectedWithRoomsState,
+    server: canOverride ? {
+      ...connectedWithRoomsState.server!,
+      user: makeUser({ userLevel: ServerInfo_User_UserLevelFlag.IsModerator }),
+    } : connectedWithRoomsState.server,
     rooms: {
       ...connectedWithRoomsState.rooms,
       rooms: { 1: { ...room, games: game ? { [game.gameId]: { info: game, gameType: '' } } : {} } },
@@ -133,8 +139,27 @@ describe('GameLinkJoinHost (GAME-033 incoming links)', () => {
     const { webClient } = renderHost(link(), listedGame({ playerCount: 2, maxPlayers: 2 }));
     fireEvent.click(dialogButton('GameLink.yes'));
     expect(within(screen.getByRole('dialog')).getByText('GameLink.full')).toBeInTheDocument();
+    expect(dialogButton('GameLink.no')).toHaveFocus();
     fireEvent.click(dialogButton('GameLink.yes'));
     expect(webClient.request.rooms.joinGame).toHaveBeenCalledWith(1, expect.objectContaining({ spectator: true }), expect.any(String));
+  });
+
+  it('joins a full game without prompting when restrictions can be overridden', () => {
+    const webClient = createMockWebClient() as unknown as WebClient;
+    renderWithProviders(
+      <>
+        <GameLinkButton url={link()} />
+        <GameLinkJoinHost endpoint={LIVE_SERVER} />
+      </>,
+      { preloadedState: stateWith(listedGame({ playerCount: 2, maxPlayers: 2 }), true), webClient },
+    );
+    fireEvent.click(screen.getByRole('button', { name: /GameLink\.anchor/ }));
+    fireEvent.click(dialogButton('GameLink.yes'));
+    expect(screen.queryByText('GameLink.full')).not.toBeInTheDocument();
+    expect(webClient.request.rooms.joinGame).toHaveBeenCalledWith(1, expect.objectContaining({
+      spectator: true,
+      overrideRestrictions: true,
+    }), expect.any(String));
   });
 
   it('asks for the password of a protected game', () => {

@@ -18,7 +18,6 @@ type Flow =
   | { step: 'notice'; title: string; message: string }
   | { step: 'confirm'; link: GameJoinLink }
   | { step: 'awaitGame'; link: GameJoinLink }
-  | { step: 'confirmSpectate'; link: GameJoinLink; game: ServerInfo_Game }
   | { step: 'joining'; link: GameJoinLink; game: ServerInfo_Game };
 
 const IDLE: Flow = { step: 'idle' };
@@ -33,7 +32,17 @@ export default function GameLinkJoinHost({ endpoint }: { endpoint: LiveGameServe
   const webClient = useWebClient();
   const request = useGameLinkRequest();
   const [flow, setFlow] = useState<Flow>(IDLE);
-  const { beginJoin, passwordRequired, submitPassword, cancelPassword, joinError, clearJoinError } = useJoinGame();
+  const {
+    beginJoin,
+    passwordRequired,
+    submitPassword,
+    cancelPassword,
+    spectatorConfirmationRequired,
+    confirmSpectatorJoin,
+    cancelSpectatorJoin,
+    joinError,
+    clearJoinError,
+  } = useJoinGame();
 
   const joinErrorMessage = useJoinGameErrorMessage(joinError);
 
@@ -70,13 +79,9 @@ export default function GameLinkJoinHost({ endpoint }: { endpoint: LiveGameServe
 
   const joinListedGame = useCallback(
     (link: GameJoinLink, game: ServerInfo_Game) => {
-      if (!activeGameIds.includes(game.gameId) && game.playerCount >= game.maxPlayers) {
-        setFlow({ step: 'confirmSpectate', link, game });
-        return;
-      }
       startJoin(link, game, false);
     },
-    [activeGameIds, startJoin],
+    [startJoin],
   );
 
   const confirmJoin = useCallback(
@@ -139,6 +144,11 @@ export default function GameLinkJoinHost({ endpoint }: { endpoint: LiveGameServe
     setFlow(IDLE);
   };
 
+  const cancelSpectatorConfirmation = () => {
+    cancelSpectatorJoin();
+    setFlow(IDLE);
+  };
+
   const confirmMessage = (link: GameJoinLink) => {
     const roomName = joinedRoomIds[link.roomId] ? room?.info.name : undefined;
     const args = { description: link.description, gameId: link.gameId, room: roomName, server: serverLabel(link) };
@@ -160,13 +170,14 @@ export default function GameLinkJoinHost({ endpoint }: { endpoint: LiveGameServe
         onCancel={close}
       />
       <ConfirmDialog
-        isOpen={flow.step === 'confirmSpectate'}
+        cancelDefault
+        isOpen={spectatorConfirmationRequired}
         title={t('GameLink.confirm.title')}
         message={t('GameLink.full')}
         confirmLabel={t('GameLink.yes')}
         cancelLabel={t('GameLink.no')}
-        onConfirm={() => flow.step === 'confirmSpectate' && startJoin(flow.link, flow.game, true)}
-        onCancel={close}
+        onConfirm={confirmSpectatorJoin}
+        onCancel={cancelSpectatorConfirmation}
       />
       <PromptDialog
         isOpen={joining !== null && passwordRequired}

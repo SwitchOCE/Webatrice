@@ -1897,7 +1897,10 @@
     "priceUsd": "TCGplayer USD",
     "noPrice": "No TCGplayer price",
     "current": "Current",
-    "loadFailed": "Failed to load printings"
+    "loadFailed": "Failed to load printings",
+    "pin": "Pin current printing as default",
+    "unpin": "Unpin default printing",
+    "pinFailed": "Failed to save the default printing"
   },
   "Developer": {
     "table": {

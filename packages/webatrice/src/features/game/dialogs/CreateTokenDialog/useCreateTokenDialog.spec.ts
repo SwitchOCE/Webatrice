@@ -5,10 +5,12 @@ import { CREATE_TOKEN_DEFAULT_COLOR, useCreateTokenDialog } from './useCreateTok
 const hoisted = vi.hoisted(() => ({
   toArray: vi.fn(() => Promise.resolve([])),
   annotateTokens: false,
+  overrides: {} as Record<string, string>,
 }));
 
 vi.mock('@app/hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/hooks')>()),
+  useCardOverride: (name: string) => hoisted.overrides[name],
   usePreference: (key: string) => (key === 'annotateTokens' ? hoisted.annotateTokens : undefined),
 }));
 
@@ -21,6 +23,33 @@ describe('useCreateTokenDialog', () => {
     hoisted.toArray.mockReset();
     hoisted.toArray.mockResolvedValue([]);
     hoisted.annotateTokens = false;
+    hoisted.overrides = {};
+  });
+
+  it.each(['valid-pin', 'stale-pin'])('uses %s for manually named and predefined tokens', (id) => {
+    hoisted.overrides = { Soldier: id };
+    const onSubmit = vi.fn();
+    const { result } = renderHook(() => useCreateTokenDialog({ isOpen: true, onSubmit }));
+    act(() => result.current.handleNameChange('Soldier'));
+    act(() => result.current.handleSubmit());
+    expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Soldier', providerId: id }));
+    act(() => result.current.selectPredefinedToken({ name: { value: 'Soldier' }, set: [{ value: 'SET', uuid: 'other' }] } as never));
+    act(() => result.current.handleSubmit());
+    expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Soldier', providerId: id }));
+    act(() => result.current.handleNameChange('soldier'));
+    act(() => result.current.handleSubmit());
+    expect(onSubmit.mock.lastCall?.[0]).not.toHaveProperty('providerId');
+  });
+
+  it('uses the current pin when reopening the last token with an older provider', () => {
+    hoisted.overrides = { Soldier: 'current-pin' };
+    const initial = {
+      name: 'Soldier', color: 'w', pt: '1/1', annotation: '', destroyOnZoneChange: true, faceDown: false, providerId: 'old',
+    };
+    const onSubmit = vi.fn();
+    const { result } = renderHook(() => useCreateTokenDialog({ isOpen: true, initial, onSubmit }));
+    act(() => result.current.handleSubmit());
+    expect(onSubmit).toHaveBeenCalledWith({ ...initial, providerId: 'current-pin' });
   });
 
   it('seeds default fields and color when the dialog opens', () => {

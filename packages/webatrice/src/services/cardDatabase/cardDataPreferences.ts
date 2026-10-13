@@ -4,6 +4,7 @@ import type { Set } from '../dexie/types';
 import type { SetPreferenceMap } from './setPriority';
 
 export interface CardDataPreferences {
+  cardOverrides?: Readonly<Record<string, string>>;
   setPreferences: SetPreferenceMap;
   setLongNames: ReadonlyMap<string, string>;
   pictureUrlTemplates: readonly string[];
@@ -16,6 +17,7 @@ export async function loadCardDataPreferences(): Promise<CardDataPreferences> {
     CardDataSettingsDTO.get(),
   ]);
   return {
+    cardOverrides: settings.cardOverrides,
     setPreferences: new Map(preferences.map((p) => [p.code, p])),
     setLongNames: new Map(
       sets

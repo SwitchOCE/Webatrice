@@ -15,7 +15,7 @@ const a25 = { set: 'a25', collectorNumber: '141', scryfallId: 'a25-id' };
 
 function printings(overrides: Partial<ReturnType<typeof useCardPrintings>>) {
   vi.mocked(useCardPrintings).mockReturnValue({
-    printings: [], loading: false, error: null, prices: emptyPriceLookup(), ...overrides,
+    savingPin: false, setPinnedPrinting: vi.fn(), printings: [], loading: false, error: null, prices: emptyPriceLookup(), ...overrides,
   });
 }
 
@@ -91,4 +91,27 @@ describe('PrintingPickerDialog', () => {
     fireEvent.error(image);
     expect(image).toHaveAttribute('src', 'https://cards.scryfall.io/normal/front/second.jpg');
   });
+});
+
+
+it('pins the current printing and lets a stale pin be removed with no available printings', () => {
+  const setPinnedPrinting = vi.fn();
+  printings({ printings: [m11], setPinnedPrinting });
+  const { rerender } = render(<PrintingPickerDialog request={{ index: 0, card: bolt }} onClose={vi.fn()} onPick={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'PrintingPicker.pin' }));
+  expect(setPinnedPrinting).toHaveBeenLastCalledWith('m11-id');
+  printings({ pinnedPrintingId: 'stale', setPinnedPrinting });
+  rerender(<PrintingPickerDialog request={{ index: 0, card: { ...bolt, scryfallId: undefined } }} onClose={vi.fn()} onPick={vi.fn()} />);
+  expect(screen.getByText('Lightning Bolt')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'PrintingPicker.unpin' }));
+  expect(setPinnedPrinting).toHaveBeenLastCalledWith(undefined);
+});
+
+
+it('replaces a different pinned printing with the current one in one action', () => {
+  const setPinnedPrinting = vi.fn();
+  printings({ printings: [m11, a25], pinnedPrintingId: 'a25-id', setPinnedPrinting });
+  render(<PrintingPickerDialog request={{ index: 0, card: bolt }} onClose={vi.fn()} onPick={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'PrintingPicker.pin' }));
+  expect(setPinnedPrinting).toHaveBeenCalledWith('m11-id');
 });

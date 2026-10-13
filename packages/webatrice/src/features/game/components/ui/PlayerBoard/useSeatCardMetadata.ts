@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   lookupCard,
   lookupCards,
+  preferredPrinting,
   type LookupCardFace,
   type LookupResult,
   type RelatedCardRef,
@@ -64,7 +65,7 @@ export function seatCardMetaFromLookup(r: LookupResult): SeatCardMeta {
     related: r.related,
     layout: r.layout,
     faces: r.faces,
-    scryfallId: r.printings[0]?.scryfallId,
+    scryfallId: preferredPrinting(r)?.scryfallId,
   };
 }
 

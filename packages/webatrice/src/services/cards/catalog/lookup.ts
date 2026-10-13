@@ -1,5 +1,5 @@
-import { currentCardDataPreferences, type CardDataPreferences } from '../../cardDatabase';
-import { fetchCollection, fetchNamedCard, fetchPrintings, SCRYFALL_NAMED_RETRY_CAP } from '../../scryfall/client';
+import { cardOverride, currentCardDataPreferences, type CardDataPreferences } from '../../cardDatabase';
+import { fetchCardById, fetchCollection, fetchNamedCard, fetchPrintings, SCRYFALL_NAMED_RETRY_CAP } from '../../scryfall/client';
 import { throwIfAborted } from '../../scryfall/scheduler';
 import { bulkGetFromDexie, dexieToLookup, getFromDexie } from './dexieCardMapper';
 import {
@@ -52,7 +52,7 @@ export async function lookupCard(name: string, signal?: AbortSignal): Promise<Lo
     }
   }
 
-  return mergeLookup(name, xmlLookup, scryfallLookup);
+  return withCardOverride(mergeLookup(name, xmlLookup, scryfallLookup), preferences, signal);
 }
 
 /**
@@ -231,10 +231,28 @@ export async function lookupCards(
     const key = uniqueNames[i];
     const xmlLookup = xmlHits[i] ? dexieToLookup(xmlHits[i]!, preferences) : undefined;
     const scryfallLookup = scryfallLookups.get(key);
-    out.set(key, mergeLookup(key, xmlLookup, scryfallLookup));
+    out.set(key, await withCardOverride(mergeLookup(key, xmlLookup, scryfallLookup), preferences, signal));
   }
 
   return out;
+}
+
+async function withCardOverride(
+  card: LookupResult, preferences: CardDataPreferences | undefined, signal?: AbortSignal,
+): Promise<LookupResult> {
+  const pinnedPrintingId = cardOverride(preferences?.cardOverrides, card.name);
+  if (!pinnedPrintingId) {
+    return card;
+  }
+  if (!card.printings.some((printing) => printing.scryfallId === pinnedPrintingId)) {
+    const fetched = await fetchForLookup(fetchCardById(pinnedPrintingId, signal));
+    throwIfAborted(signal);
+    if (fetched?.id === pinnedPrintingId && fetched.name === card.name) {
+      const pinned = scryfallToLookup(fetched);
+      return { ...(card.found ? card : pinned), pinnedPrintingId, printings: [...card.printings, ...pinned.printings] };
+    }
+  }
+  return { ...card, pinnedPrintingId };
 }
 
 /**

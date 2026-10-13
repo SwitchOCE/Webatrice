@@ -13,6 +13,24 @@ const lookup = (overrides: Partial<LookupResult> = {}): LookupResult => ({
 });
 
 describe('assembleDeckCard image', () => {
+  it.each(['other-id', 'missing-id'])('honours the pinned printing %s without substituting another printing', (pinnedPrintingId) => {
+    const card = assembleDeckCard(
+      { name: 'Sol Ring', quantity: 1, category: 'main' },
+      lookup({ pinnedPrintingId }),
+    );
+    expect(card.name).toBe('Sol Ring');
+    expect(card.scryfallId).toBe(pinnedPrintingId === 'other-id' ? 'other-id' : undefined);
+    expect(card.set).toBe(pinnedPrintingId === 'other-id' ? 'C21' : undefined);
+  });
+
+  it('keeps an explicit deck printing when a different global pin is stale', () => {
+    const card = assembleDeckCard(
+      { name: 'Sol Ring', quantity: 1, category: 'main', scryfallId: 'other-id' },
+      lookup({ pinnedPrintingId: 'missing-id' }),
+    );
+    expect(card.scryfallId).toBe('other-id');
+  });
+
   it('uses the chosen printing\'s image when the catalog knows it', () => {
     const card = assembleDeckCard({ name: 'Sol Ring', quantity: 1, category: 'main', scryfallId: 'other-id' }, lookup());
     expect(card.imageUri).toBe('https://mirror/c21.jpg');

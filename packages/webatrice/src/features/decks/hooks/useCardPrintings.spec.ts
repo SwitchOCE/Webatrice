@@ -1,6 +1,8 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
-import { fetchAllPrintings, lookupCard } from '@app/services';
+import { CardDataSettingsDTO, fetchAllPrintings, lookupCard } from '@app/services';
+
+import { cardDataPreferencesStore } from '@app/hooks';
 
 import { emptyPriceLookup, fetchPricesForCards } from '../pricing';
 import { useCardPrintings } from './useCardPrintings';
@@ -18,6 +20,7 @@ vi.mock('../pricing', async (importOriginal) => ({
 describe('useCardPrintings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(lookupCard).mockImplementation(async (name) => ({ name, found: false, source: 'unknown', printings: [] }));
   });
 
   it('loads nothing without a card', () => {
@@ -76,4 +79,48 @@ describe('useCardPrintings', () => {
     expect(firstSignal?.aborted).toBe(true);
     expect(fetchAllPrintings).toHaveBeenLastCalledWith('Opt', expect.any(AbortSignal));
   });
+});
+
+
+it('persists pin and unpin actions and refreshes shared preferences', async () => {
+  vi.mocked(fetchAllPrintings).mockResolvedValue([]);
+  vi.mocked(lookupCard).mockResolvedValue({ found: true, source: 'dexie', name: 'Bolt', printings: [] });
+  const write = vi.spyOn(CardDataSettingsDTO, 'setCardOverride').mockResolvedValue();
+  const get = vi.spyOn(CardDataSettingsDTO, 'get').mockResolvedValue(new CardDataSettingsDTO({ cardOverrides: { Bolt: 'pin' } }));
+  const { result } = renderHook(() => useCardPrintings('Bolt'));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  await act(() => result.current.setPinnedPrinting('pin'));
+  expect(write).toHaveBeenLastCalledWith('Bolt', 'pin');
+  expect(result.current.pinnedPrintingId).toBe('pin');
+  get.mockResolvedValue(new CardDataSettingsDTO());
+  await act(() => result.current.setPinnedPrinting(undefined));
+  expect(write).toHaveBeenLastCalledWith('Bolt', undefined);
+  expect(result.current.pinnedPrintingId).toBeUndefined();
+});
+
+it('reports a failed pin save without publishing unsaved preferences', async () => {
+  vi.mocked(fetchAllPrintings).mockResolvedValue([]);
+  vi.mocked(lookupCard).mockResolvedValue({ found: true, source: 'dexie', name: 'Bolt', printings: [] });
+  cardDataPreferencesStore.setValue({
+    setPreferences: new Map(), setLongNames: new Map(), pictureUrlTemplates: [], cardOverrides: { Bolt: 'old' },
+  });
+  vi.spyOn(CardDataSettingsDTO, 'setCardOverride').mockRejectedValue(new Error('disk'));
+  const { result } = renderHook(() => useCardPrintings('Bolt'));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  await act(() => result.current.setPinnedPrinting('new'));
+  expect(result.current.pinnedPrintingId).toBe('old');
+  expect(result.current.error).toBe('PrintingPicker.pinFailed');
+  expect(result.current.savingPin).toBe(false);
+});
+
+
+it('pins under the exact canonical card name returned by the catalogue', async () => {
+  vi.mocked(fetchAllPrintings).mockResolvedValue([{ scryfallId: 'pin' }]);
+  vi.mocked(fetchPricesForCards).mockResolvedValue(emptyPriceLookup());
+  vi.mocked(lookupCard).mockResolvedValue({ found: true, source: 'scryfall', name: 'Lightning Bolt', printings: [{ scryfallId: 'pin' }] });
+  const write = vi.spyOn(CardDataSettingsDTO, 'setCardOverride').mockResolvedValue();
+  const { result } = renderHook(() => useCardPrintings('lightning bolt'));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  await act(() => result.current.setPinnedPrinting('pin'));
+  expect(write).toHaveBeenCalledWith('Lightning Bolt', 'pin');
 });

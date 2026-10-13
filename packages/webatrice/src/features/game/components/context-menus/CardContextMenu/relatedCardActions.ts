@@ -1,6 +1,6 @@
 
 import type { MenuShortcut } from '@app/feature-widgets/shortcuts';
-import type { LookupCardFace, LookupResult, RelatedCardRef } from '@app/services';
+import { preferredPrinting, type LookupCardFace, type LookupResult, type RelatedCardRef } from '@app/services';
 import type { TFunction } from 'i18next';
 
 import type { CreateTokenRequest } from '../../ui/PlayerBoard/playerBoard.types';
@@ -40,7 +40,7 @@ function relatedTokenAction(ref: RelatedCardRef, tok: LookupResult | undefined, 
       ? 'm'
       : tok.colors[0].toLowerCase()
     : '';
-  const tokProviderId = tok?.printings?.[0]?.scryfallId;
+  const tokProviderId = tok && (tok.pinnedPrintingId ?? preferredPrinting(tok)?.scryfallId);
   const countPrefix = ref.count === 'x'
     ? 'X '
     : ref.count && /^\d+$/.test(ref.count) && Number(ref.count) > 1
@@ -191,7 +191,7 @@ function repeatTokenRequest(ref: RelatedCardRef, tok: LookupResult | undefined, 
     annotation: annotate ? tok?.text ?? '' : '',
     destroyOnZoneChange: true,
     faceDown: false,
-    providerId: tok?.printings?.[0]?.scryfallId,
+    providerId: tok && (tok.pinnedPrintingId ?? preferredPrinting(tok)?.scryfallId),
   };
 }
 

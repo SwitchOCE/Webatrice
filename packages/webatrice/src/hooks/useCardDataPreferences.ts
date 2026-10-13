@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 
 import {
   currentCardDataPreferences,
+  cardOverride,
   DEFAULT_PICTURE_URL_TEMPLATES,
   refreshCardDataPreferences as reloadCardDataPreferences,
   resolveCardImageUrls,
@@ -48,6 +49,7 @@ export function useCardImageUrls(
       setPreferences: value?.setPreferences ?? new Map(),
       setLongNames: value?.setLongNames,
       preferredSet,
+      pinnedPrintingId: cardOverride(value?.cardOverrides, card.name?.value ?? ''),
       fallbackSize,
     });
   }, [card, preferences, preferredSet, fallbackSize]);
