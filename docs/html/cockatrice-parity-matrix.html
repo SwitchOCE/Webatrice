@@ -1,0 +1,2004 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A searchable, filterable comparison of Webatrice with the Cockatrice desktop reference client.">
+  <title>Cockatrice functional-parity matrix · Webatrice audit</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #162033;
+  --muted: #5c687b;
+  --faint: #8893a5;
+  --paper: #ffffff;
+  --canvas: #f2f5fa;
+  --line: #dce3ed;
+  --line-strong: #c8d2e0;
+  --navy: #101c35;
+  --navy-2: #182947;
+  --blue: #2563eb;
+  --blue-soft: #e8f0ff;
+  --green: #147a51;
+  --green-soft: #ddf5e9;
+  --amber: #9a5a08;
+  --amber-soft: #fff0ce;
+  --red: #b4232d;
+  --red-soft: #ffe1e3;
+  --pink: #a02f68;
+  --pink-soft: #fbe2ef;
+  --slate: #526176;
+  --slate-soft: #e9edf3;
+  --shadow: 0 20px 55px rgba(28, 43, 71, .10);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body { margin: 0; color: var(--ink); background: var(--canvas); line-height: 1.62; }
+a { color: #1758c7; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: #0b3e98; }
+
+.report-bar {
+  position: sticky; top: 0; z-index: 50; height: 64px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 max(24px, calc((100vw - 1540px) / 2));
+  color: #eaf1ff; background: rgba(16, 28, 53, .97); border-bottom: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 220px; color: white; text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(145deg,#69a6ff,#2563eb); font-weight: 900; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.brand-copy { line-height: 1.15; }
+.brand-copy strong { display: block; font-size: .9rem; letter-spacing: .02em; }
+.brand-copy span { color: #aebbd2; font-size: .72rem; }
+.report-nav { display: flex; align-items: center; gap: 5px; }
+.report-nav a { padding: 8px 10px; border-radius: 7px; color: #cbd6e9; text-decoration: none; font-size: .82rem; white-space: nowrap; }
+.report-nav a:hover, .report-nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.1); }
+.source-link { color: #dce8ff; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; padding: 7px 10px; text-decoration: none; font-size: .78rem; white-space: nowrap; }
+
+.shell { width: min(1540px, calc(100% - 48px)); margin: 34px auto 64px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; align-items: start; }
+.toc { position: sticky; top: 94px; max-height: calc(100vh - 120px); overflow: auto; padding: 18px 14px; color: var(--muted); }
+.toc-title { margin: 0 8px 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .11em; font-size: .68rem; font-weight: 800; }
+.toc a { display: block; padding: 6px 9px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: .78rem; line-height: 1.25; }
+.toc a.depth-3 { padding-left: 20px; color: #748094; font-size: .73rem; }
+.toc a:hover, .toc a.active { color: #194fae; border-left-color: var(--blue); background: var(--blue-soft); border-radius: 0 5px 5px 0; }
+
+.paper { min-width: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.hero { padding: 42px 48px 34px; color: white; background:
+  radial-gradient(circle at 88% 14%, rgba(91,148,255,.24), transparent 27%),
+  linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 72%, #1f3e70 100%); }
+.eyebrow { margin: 0 0 10px; color: #8fb9ff; font-size: .73rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.hero h1 { max-width: 990px; margin: 0; color: #fff; font-size: clamp(2rem, 3.2vw, 3.45rem); line-height: 1.06; letter-spacing: -.035em; }
+.hero-description { max-width: 820px; margin: 18px 0 0; color: #c7d3e7; font-size: 1.03rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 23px; color: #9fb0cb; font-size: .75rem; }
+.hero-meta strong { color: #e4ebf7; font-weight: 650; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; padding: 18px 48px; background: #f8faff; border-bottom: 1px solid var(--line); }
+.metric { min-height: 78px; padding: 13px 15px; border: 1px solid var(--line); border-left: 4px solid #5f82ba; border-radius: 9px; background: white; }
+.metric-value { display: block; color: var(--navy); font-size: 1.35rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+.metric-label { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.25; }
+.metric.good, .metric.complete { border-left-color: var(--green); }
+.metric.bad, .metric.missing { border-left-color: var(--red); }
+.metric.partial { border-left-color: #d18a13; }
+.metric.divergent { border-left-color: var(--pink); }
+.metric.unverified { border-left-color: var(--slate); }
+.metric.info { border-left-color: var(--blue); }
+
+.article { padding: 30px 48px 58px; }
+.article > h1:first-child { display: none; }
+.article > p:first-of-type, .article > p:nth-of-type(2) { color: var(--muted); font-size: .88rem; }
+h2 { margin: 48px 0 16px; padding-top: 3px; color: var(--navy); font-size: 1.48rem; line-height: 1.22; letter-spacing: -.015em; }
+h2::after { content: ""; display: block; width: 42px; height: 3px; margin-top: 10px; border-radius: 4px; background: var(--blue); }
+h3 { margin: 32px 0 10px; color: #233858; font-size: 1.08rem; line-height: 1.3; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.35rem; }
+li { margin: 6px 0; }
+strong { color: #101a2e; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+code { padding: .13em .38em; border: 1px solid #dbe3ee; border-radius: 5px; color: #274164; background: #f4f7fb; font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-size: .83em; overflow-wrap: anywhere; }
+pre { position: relative; overflow: auto; padding: 18px 20px; border: 1px solid #293b5d; border-radius: 10px; color: #dce7fb; background: #13213a; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); line-height: 1.55; }
+pre code { padding: 0; border: 0; color: inherit; background: transparent; overflow-wrap: normal; }
+blockquote { margin: 20px 0; padding: 14px 18px; border-left: 4px solid var(--blue); color: #3e526f; background: var(--blue-soft); }
+
+.table-shell { width: 100%; margin: 18px 0 26px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 10px; background: white; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; line-height: 1.42; }
+th { position: sticky; top: 0; z-index: 2; padding: 11px 12px; color: #eef4ff; background: #203554; border-right: 1px solid rgba(255,255,255,.13); text-align: left; vertical-align: bottom; font-size: .7rem; letter-spacing: .025em; }
+td { padding: 10px 12px; border-top: 1px solid var(--line); border-right: 1px solid #edf1f6; vertical-align: top; }
+tbody tr:nth-child(even) > td { background: #fafbfd; }
+tbody tr:hover > td { background: #eff5ff; }
+th:last-child, td:last-child { border-right: 0; }
+.table-shell.wide table { min-width: 1120px; }
+
+.badge { display: inline-flex; align-items: center; width: max-content; padding: 3px 8px; border: 1px solid currentColor; border-radius: 99px; font-weight: 800; font-size: .67rem; letter-spacing: .02em; white-space: nowrap; }
+.status-complete { color: var(--green); background: var(--green-soft); }
+.status-partial { color: var(--amber); background: var(--amber-soft); }
+.status-missing, .result-fail { color: var(--red); background: var(--red-soft); }
+.status-divergent { color: var(--pink); background: var(--pink-soft); }
+.status-unverified { color: var(--slate); background: var(--slate-soft); }
+.priority-p0, .priority-p1 { color: #a31824; background: #ffe0e3; }
+.priority-p2 { color: #8c5709; background: #fff0cf; }
+.priority-p3 { color: #42516a; background: #e9eef5; }
+.result-pass { color: var(--green); background: var(--green-soft); }
+.result-warn { color: var(--amber); background: var(--amber-soft); }
+
+.matrix-tools { position: sticky; top: 76px; z-index: 15; display: grid; grid-template-columns: minmax(220px,1.4fr) repeat(2,minmax(120px,.5fr)) auto; gap: 9px; align-items: center; margin: 18px 0 14px; padding: 12px; border: 1px solid #cbd8ea; border-radius: 10px; background: rgba(247,250,255,.97); box-shadow: 0 8px 22px rgba(27,45,74,.08); backdrop-filter: blur(10px); }
+.matrix-tools input, .matrix-tools select, .view-toggle button { min-height: 38px; border: 1px solid #bdcadd; border-radius: 7px; color: var(--ink); background: white; font: inherit; font-size: .78rem; }
+.matrix-tools input { width: 100%; padding: 8px 11px; }
+.matrix-tools select { padding: 7px 28px 7px 9px; }
+.view-toggle { display: flex; }
+.view-toggle button { padding: 7px 10px; border-radius: 0; cursor: pointer; }
+.view-toggle button:first-child { border-radius: 7px 0 0 7px; }
+.view-toggle button:last-child { margin-left: -1px; border-radius: 0 7px 7px 0; }
+.view-toggle button.active { position: relative; color: white; border-color: var(--blue); background: var(--blue); }
+.matrix-count { grid-column: 1/-1; color: var(--muted); font-size: .72rem; }
+.matrix-table { min-width: 1180px; }
+.matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: sticky; left: 0; z-index: 1; width: 92px; min-width: 92px; font-weight: 800; }
+.matrix-table th:nth-child(1) { z-index: 4; background: #203554; }
+.matrix-table td:nth-child(1) { background: white; box-shadow: 1px 0 0 var(--line); }
+.matrix-table tr:nth-child(even) td:nth-child(1) { background: #fafbfd; }
+.matrix-table tr:hover td:nth-child(1) { background: #eff5ff; }
+.matrix-table td:nth-child(3) { font-weight: 700; color: #213859; }
+.matrix-table tbody tr { cursor: pointer; }
+.matrix-table tbody tr:focus { outline: 3px solid #78a7ff; outline-offset: -3px; }
+.matrix-table tbody tr.row-complete td:first-child { border-left: 4px solid var(--green); }
+.matrix-table tbody tr.row-partial td:first-child { border-left: 4px solid #d18a13; }
+.matrix-table tbody tr.row-missing td:first-child { border-left: 4px solid var(--red); }
+.matrix-table tbody tr.row-divergent td:first-child { border-left: 4px solid var(--pink); }
+.matrix-table tbody tr.row-unverified td:first-child { border-left: 4px solid var(--slate); }
+.matrix-overview th:nth-child(4), .matrix-overview td:nth-child(4),
+.matrix-overview th:nth-child(5), .matrix-overview td:nth-child(5),
+.matrix-overview th:nth-child(7), .matrix-overview td:nth-child(7),
+.matrix-overview th:nth-child(8), .matrix-overview td:nth-child(8),
+.matrix-overview th:nth-child(9), .matrix-overview td:nth-child(9),
+.matrix-overview th:nth-child(11), .matrix-overview td:nth-child(11),
+.matrix-overview th:nth-child(13), .matrix-overview td:nth-child(13),
+.matrix-overview th:nth-child(14), .matrix-overview td:nth-child(14) { display: none; }
+.matrix-overview { min-width: 980px; }
+.detail-row { cursor: default !important; }
+.detail-row > td { position: static !important; padding: 20px !important; background: #f3f7fd !important; border-left: 4px solid var(--blue); box-shadow: inset 0 1px 0 #cfdaea, inset 0 -1px 0 #cfdaea; }
+.detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 24px; margin: 0; }
+.detail-grid > div { min-width: 0; }
+.detail-grid dt { margin-bottom: 3px; color: #66758b; font-size: .65rem; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+.detail-grid dd { margin: 0; color: #243651; font-size: .78rem; }
+.detail-close { float: right; margin: 0 0 10px 18px; padding: 5px 9px; border: 1px solid #b8c7dc; border-radius: 6px; color: #294466; background: white; cursor: pointer; }
+.is-filtered-out { display: none !important; }
+
+.architecture-figure { margin: 22px 0 28px; padding: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #f7faff; }
+.architecture-figure figcaption { margin: 0 0 12px; color: var(--muted); font-size: .75rem; }
+.architecture-figure svg { display: block; min-width: 920px; width: 100%; height: auto; }
+
+.footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 48px; color: #748197; border-top: 1px solid var(--line); background: #f9fbfe; font-size: .72rem; }
+.skip-link { position: fixed; z-index: 100; left: 12px; top: -60px; padding: 8px 12px; color: white; background: var(--blue); border-radius: 5px; }
+.skip-link:focus { top: 10px; }
+
+@media (max-width: 1050px) {
+  .report-nav { display: none; }
+  .shell { grid-template-columns: 1fr; width: min(100% - 28px, 1040px); }
+  .toc { display: none; }
+  .hero, .article { padding-left: 28px; padding-right: 28px; }
+  .metrics { grid-template-columns: repeat(2,1fr); padding-left: 28px; padding-right: 28px; }
+  .matrix-tools { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body { background: white; font-size: 9pt; }
+  .report-bar, .toc, .matrix-tools, .source-link { display: none !important; }
+  .shell { display: block; width: 100%; margin: 0; }
+  .paper { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .hero { padding: 18px 20px; background: var(--navy) !important; print-color-adjust: exact; }
+  .hero h1 { font-size: 24pt; }
+  .metrics { padding: 10px 20px; }
+  .article { padding: 12px 20px; }
+  .table-shell { overflow: visible; break-inside: auto; }
+  table { font-size: 6.5pt; }
+  th { position: static; }
+  tr { break-inside: avoid; }
+  .matrix-overview th, .matrix-overview td { display: table-cell !important; }
+  .matrix-table { min-width: 0; }
+  .matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: static; min-width: 0; width: auto; }
+  .detail-row { display: none; }
+  .footer { padding: 12px 20px; }
+}</style>
+</head>
+<body data-report="cockatrice-parity-matrix">
+  <a class="skip-link" href="#report-content">Skip to report</a>
+  <header class="report-bar">
+    <a class="brand" href="current-state.html"><span class="brand-mark">W</span><span class="brand-copy"><strong>Webatrice audit</strong><span>Point-in-time engineering report</span></span></a>
+    <nav class="report-nav" aria-label="Audit reports"><a href="current-state.html">Engineering audit</a>
+<a href="cockatrice-parity-matrix.html" aria-current="page">Functional parity</a>
+<a href="agent-onboarding.html">Contributor guide</a>
+<a href="audit-limitations.html">Evidence boundaries</a>
+<a href="architecture-implementation-review.html">Architecture review</a></nav>
+    <a class="source-link" href="../cockatrice-parity-matrix.md">Markdown source</a>
+  </header>
+  <div class="shell">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><nav class="toc-links"></nav></aside>
+    <main class="paper" id="report-content">
+      <header class="hero">
+        <p class="eyebrow">Functional parity</p>
+        <h1>Cockatrice functional-parity matrix</h1>
+        <p class="hero-description">A searchable, filterable comparison of Webatrice with the Cockatrice desktop reference client.</p>
+        <div class="hero-meta"><span>Audit date <strong>24 August 2026</strong></span><span>Webatrice <strong>cfdf276</strong></span><span>Cockatrice / Servatrice <strong>a571a9a</strong></span></div>
+      </header>
+      <section class="metrics" aria-label="Report highlights"><div class="metric complete"><span class="metric-value">29</span><span class="metric-label">Complete</span></div>
+<div class="metric partial"><span class="metric-value">35</span><span class="metric-label">Partial</span></div>
+<div class="metric missing"><span class="metric-value">22</span><span class="metric-label">Missing</span></div>
+<div class="metric divergent"><span class="metric-value">6 + 2</span><span class="metric-label">Divergent + unverified</span></div></section>
+      <article class="article"><h1 id="cockatrice-functional-parity-matrix">Cockatrice functional-parity matrix</h1>
+<p>Point-in-time comparison: <strong>Webatrice <code>cfdf276368f6663db71a952665fafb0adee307ec</code></strong> versus <strong>Cockatrice/Servatrice <code>a571a9aa04796915db172e2e60280ecbd5ec8926</code></strong>, audited 2026-08-24.</p>
+<p>Related: <a href="current-state.html">Current state</a> · <a href="agent-onboarding.html">Agent onboarding</a> · <a href="audit-limitations.html">Audit limitations</a></p>
+<h2 id="how-to-use-this-matrix">How to use this matrix</h2>
+<p>Each stable ID is a planning unit, not necessarily one pull request. <code>Complete</code> means the material capability is available; it does not imply pixel or interaction identity. <code>Partial</code> means a usable or lower-layer implementation exists but important behavior is absent. <code>Missing</code> requires negative searches across plausible UI, state, protocol and test paths. <code>Divergent</code> is a material behavioral difference; browser-native differences that preserve the complete outcome are documented without being scored as gaps. <code>Unverified</code> is intentionally used where evidence cannot support a stronger classification.</p>
+<p>Priorities are impact-first: <code>P0</code> blocks core connection/deck/gameplay use; <code>P1</code> is a major normal workflow; <code>P2</code> is secondary or a substantial UI/UX deficiency; <code>P3</code> is specialized, administrative, desktop-specific or low-impact. A priority is not an effort estimate.</p>
+<p>Evidence is repository-relative to the matching baseline. “Static” means source inspection; “test-defined” means an existing automated test establishes intended behavior. The audit's own executed validation is summarized in <a href="current-state.html#verified-build-and-test-status">current state</a>: all unit, integration, and Docker/Servatrice e2e suites passed. Runtime confidence applies only to the eight scenarios listed below; row notes such as “not runtime observed” remain valid for capability outside those scenarios. See <a href="audit-limitations.html">limitations</a> before generalizing a passing smoke path.</p>
+<h2 id="snapshot">Snapshot</h2>
+<p>The audit contains <strong>94</strong> stable planning items: <strong>29 Complete</strong>, <strong>35 Partial</strong>, <strong>22 Missing</strong>, <strong>6 Divergent</strong>, and <strong>2 Unverified</strong>. Priorities are <strong>23 P1</strong>, <strong>25 P2</strong>, and <strong>46 P3</strong>; no P0 blocker was established at these commits. Absence of a P0 classification does not mean the client has full parity—it means the audited gaps did not block the already working core connection, deck submission, game creation, or gameplay paths.</p>
+<h2 id="executed-real-server-and-browser-evidence">Executed real-server and browser evidence</h2>
+<p>The retried root <code>npm run test:e2e</code> passed <strong>2/2 Sockatrice</strong> real-Servatrice tests and <strong>6/6 Webatrice</strong> desktop-Chromium tests. It directly strengthens the exercised portions of <code>PLAT-001</code>, <code>PLAT-005</code>, <code>PLAT-009</code>, <code>PLAT-011</code>, <code>PLAT-019</code>, <code>GAME-010</code> through <code>GAME-012</code>, <code>GAME-015</code> through <code>GAME-017</code>, <code>GAME-019</code>, <code>GAME-020</code>, and <code>GAME-022</code>: registration/login, known-host persistence and re-login, room entry, two-client game create/join, <code>.cod</code> deck submission, ready/start, draw/play/end-turn, spectator gating, bulk tap/move, graveyard state, and 60-second Node/browser foreground keepalive. It does <strong>not</strong> exercise a forced network drop, reauthentication/rejoin, force-start, auto-login, password recovery, background-tab throttling, Firefox/Safari, replay, account maintenance, administration, or the remainder of each broad row.</p>
+<h2 id="platform-connection-account-server-room-chat-and-users">Platform, connection, account, server, room, chat and users</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Functional area</th>
+<th>Capability</th>
+<th>Cockatrice behavior</th>
+<th>Webatrice behavior</th>
+<th>Parity status</th>
+<th>Webatrice evidence</th>
+<th>Cockatrice evidence</th>
+<th>User impact</th>
+<th>Priority</th>
+<th>Dependencies or blockers</th>
+<th>Recommended next increment</th>
+<th>Testable acceptance criteria</th>
+<th>Notes or uncertainties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLAT-001</td>
+<td>Protocol</td>
+<td>protocol framing/version/features</td>
+<td>Version 14, protobuf command/event containers, negotiated feature list.</td>
+<td>Same version, framing model, and core advertised feature names; browser adds expected min-version flags.</td>
+<td>Complete</td>
+<td><code>packages/sockatrice/src/WebClient.ts</code>; <code>events/*/index.ts</code>; <code>packages/webatrice/src/clientConfig.ts</code></td>
+<td><code>libcockatrice_protocol/...</code>; <code>libcockatrice_protocol/libcockatrice/protocol/featureset.cpp::FeatureSet::initalizeFeatureList</code>; <code>abstract_client.cpp::processProtocolItem</code></td>
+<td>Core interoperability baseline.</td>
+<td>P3</td>
+<td>Keep the pinned protocol/server pair represented in CI.</td>
+<td>Keep a generated feature/protocol compatibility assertion.</td>
+<td>Current Servatrice accepts identification/login and representative session/room commands in E2E.</td>
+<td>High; static equivalence plus observed real-Servatrice registration/login and room/game commands.</td>
+</tr>
+<tr>
+<td>PLAT-002</td>
+<td>Protocol</td>
+<td>current protocol source synchronization</td>
+<td>Baseline contains newer response/event/message fields, including <code>RespPasswordChangeRequired</code>.</td>
+<td>Vendor pin is <code>63143f9</code>, behind Cockatrice baseline <code>a571a9a</code>; generated types cannot name newer additions.</td>
+<td>Partial</td>
+<td><code>vendor/cockatrice</code>; generated <code>packages/sockatrice/src/generated/proto/*</code>; no-index protocol-tree diff</td>
+<td><code>libcockatrice_protocol/libcockatrice/protocol/response.proto</code>; <code>event_notify_user.proto</code>; <code>serverinfo_user.proto</code>; <code>session_commands.proto</code></td>
+<td>Silent generic handling and increasing compatibility/development drift.</td>
+<td>P1</td>
+<td>Coordinate W2/W3 consumers of new game/account/report fields.</td>
+<td>Update pin, regenerate, inventory registry/handler changes, and pass protocol integration/E2E against baseline Servatrice with no unknown W1 response.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High on drift; medium on immediate wire impact because existing numeric values were not renumbered.</td>
+</tr>
+<tr>
+<td>PLAT-003</td>
+<td>Protocol</td>
+<td>client version identity</td>
+<td>Login sends the actual <code>VERSION_STRING</code>.</td>
+<td>Login advertises hardcoded <code>webclient-1.0 (2019-10-31)</code> despite package 5.2.0.</td>
+<td>Divergent</td>
+<td><code>packages/webatrice/src/clientConfig.ts</code>; Sockatrice login command</td>
+<td><code>libcockatrice_network/.../remote_client.cpp::generateCommandLogin</code></td>
+<td>Misleading server logs/support and version-policy diagnostics.</td>
+<td>P2</td>
+<td>Release/version injection convention.</td>
+<td>Build-time client version matches the release artifact and is asserted in login integration/E2E.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-004</td>
+<td>Protocol</td>
+<td>command response lifecycle</td>
+<td><code>PendingCommand</code> objects are ticked/expired and failures are delivered to callers.</td>
+<td><code>cmd_id</code> correlation exists, but there is no per-command expiry and many UI calls omit <code>onError</code>.</td>
+<td>Partial</td>
+<td><code>packages/sockatrice/src/services/ProtobufService.ts</code>; <code>services/command-options.ts</code>; request call sites</td>
+<td><code>libcockatrice_network/.../abstract_client.cpp::queuePendingCommand</code>; <code>remote_client.cpp::ping</code></td>
+<td>Isolated lost replies can linger; server rejections become console-only.</td>
+<td>P2</td>
+<td>None.</td>
+<td>Add bounded expiry/cancellation and require user-action commands to map non-OK responses; tests cover one lost reply and representative failure.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High on implementation; medium on real-world frequency.</td>
+</tr>
+<tr>
+<td>PLAT-005</td>
+<td>Transport</td>
+<td>browser WebSocket and keepalive</td>
+<td>TCP or WebSocket, periodic ping, disconnect on timeout.</td>
+<td>Browser-appropriate WebSocket URL/path handling; Worker ping with timer fallback and pending-ping timeout.</td>
+<td>Complete</td>
+<td><code>packages/sockatrice/src/services/WebSocketService.ts</code>; <code>KeepAliveService.ts</code>; <code>WebClient.ts</code></td>
+<td><code>libcockatrice_network/.../remote_client.cpp::doConnectToServer</code>, <code>ping</code></td>
+<td>Prevents silent dead sessions.</td>
+<td>P3</td>
+<td>Background-tab and non-Chromium runtime coverage remain.</td>
+<td>Preserve unit coverage for Worker/fallback and real-Servatrice WebSocket E2E.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High for foreground Node/Chromium: both held a real-Servatrice login for 60 seconds without reconnect; background throttling remains unverified.</td>
+</tr>
+<tr>
+<td>PLAT-006</td>
+<td>Transport</td>
+<td>unexpected-drop recovery</td>
+<td>Socket error/timeout ends the session and returns the user to an explicit connection workflow.</td>
+<td>Backoff reconnect opens a socket but authentication options were consumed; identification then fails, while AuthGuard routes to Login.</td>
+<td>Partial</td>
+<td><code>packages/sockatrice/src/services/WebSocketService.ts</code>; <code>packages/webatrice/src/api/serverIdentification.ts</code>; <code>components/AuthGuard*</code>; <code>integration/src/websocket/connection.spec.ts</code></td>
+<td><code>cockatrice/src/client/network/connection_controller/remote_connection_controller.cpp::onSocketError/onServerTimeout</code>; <code>remote_client.cpp</code></td>
+<td>Misleading reconnect state and failed recovery after transient network loss.</td>
+<td>P1</td>
+<td>Decide automatic rejoin policy with W2 for active games.</td>
+<td>Either reauthenticate/rejoin safely or stop raw auto-reconnect and expose an explicit retry that preserves host/form state; E2E drops and restores the socket and observes the chosen stable outcome.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High static confidence. The passing 60-second stability soaks did not force a drop and therefore do not test recovery.</td>
+</tr>
+<tr>
+<td>PLAT-007</td>
+<td>Transport</td>
+<td>close-reason handling and state teardown</td>
+<td>Displays connection errors/reasons and tears down session UI/state.</td>
+<td>Maps close reasons into connection status/description; disconnect listeners clear server/room/game state and route to Login.</td>
+<td>Complete</td>
+<td><code>packages/sockatrice/src/events/session/connectionClosed.ts</code>; Datatrice server listeners; Webatrice Login/AuthGuard</td>
+<td><code>remote_connection_controller.cpp::onSocketError/onServerTimeout</code>; <code>RemoteClient::doDisconnectFromServer</code></td>
+<td>Avoids stale authenticated state.</td>
+<td>P3</td>
+<td>Runtime suite.</td>
+<td>Regression test representative server-closed, timeout, and ban reasons through visible Login feedback and cleared state.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High statically; visible runtime not rerun.</td>
+</tr>
+<tr>
+<td>PLAT-008</td>
+<td>Server events</td>
+<td>shutdown and directed server notices</td>
+<td>Shutdown is presented with end-time/reason; notify-user events are surfaced.</td>
+<td>Events are decoded and stored but not rendered by any selector/component.</td>
+<td>Partial</td>
+<td>Sockatrice <code>events/session/serverShutdown.ts</code>, <code>notifyUser.ts</code>; Datatrice session response/reducer; no Webatrice selector consumer</td>
+<td><code>remote_connection_controller.cpp::onServerShutdown</code>; <code>cockatrice/src/interface/widgets/tabs/tab_supervisor.cpp::processNotifyUserEvent</code></td>
+<td>Users can miss maintenance deadlines and administrative messages.</td>
+<td>P1</td>
+<td>W3 owns report/admin-specific notice variants.</td>
+<td>Show persistent shutdown banner/dialog with reason/time and safe generic directed notices; UI tests begin from decoded events, including an unknown forward-compatible type.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-009</td>
+<td>Persistence</td>
+<td>known hosts, remembered verifier, and auto-login</td>
+<td>Saved servers/password and auto-connect supported in desktop settings.</td>
+<td>Dexie host CRUD, selected host, user, hashed verifier, hash capability, and one-attempt-per-session auto-login.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/persistence/*</code>; <code>hooks/useKnownHosts*</code>, <code>useLogin*</code>; <code>passwordHasher.ts</code></td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_connect.cpp</code>; <code>libcockatrice_settings/.../servers_settings.cpp</code>; <code>libcockatrice_utility/.../passwordhasher.cpp</code></td>
+<td>Core repeat-login usability without persisting plaintext on capable servers.</td>
+<td>P3</td>
+<td>Browser-storage runtime matrix.</td>
+<td>Existing host and authentication integration remains green; persisted credential is hashed when salt is available and cleared for plaintext fallback.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High: Chromium preserved a known host through reload and completed re-login; automatic login and non-Chromium storage remain unexercised.</td>
+</tr>
+<tr>
+<td>PLAT-010</td>
+<td>Connection UI</td>
+<td>public server discovery</td>
+<td>Connect dialog downloads/refreshes the public server list and supports custom entries.</td>
+<td>Ships hardcoded defaults, manual host CRUD, and an external wiki link; no in-app refresh.</td>
+<td>Partial</td>
+<td>Webatrice known-host/default-host/Login components</td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_connect.cpp</code>; <code>HandlePublicServers</code> flow</td>
+<td>Server moves/additions require release or manual entry.</td>
+<td>P2</td>
+<td>Select trusted list endpoint/cache policy.</td>
+<td>Refresh a signed/trusted list with timeout, cached fallback, and preserved custom hosts; test offline and malformed-list cases.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-011</td>
+<td>Auth</td>
+<td>login, registration, and password recovery</td>
+<td>Hash negotiation, login, registration, email challenge/reset flows.</td>
+<td>Equivalent command chains and response handling for principal baseline paths.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/features/login/*</code>; <code>api/serverIdentification.ts</code>; auth integration specs</td>
+<td><code>remote_client.cpp::processServerIdentificationEvent/doLogin</code>; <code>dlg_register.cpp</code>; connection controller</td>
+<td>Required account entry/recovery path.</td>
+<td>P3</td>
+<td>Runtime coverage for email-dependent recovery.</td>
+<td>Extend local-server fixtures or a safe fake mail boundary to cover reset challenge/submit.</td>
+<td>Registration/login succeeds against current Servatrice and reset challenge/submit is verified without plaintext persistence on salted servers.</td>
+<td>High for registration/login, observed in both Sockatrice and Chromium; password recovery remains static/test-defined.</td>
+</tr>
+<tr>
+<td>PLAT-012</td>
+<td>Auth</td>
+<td>activation-to-login credential continuity</td>
+<td>Retains password and logs in after successful activation.</td>
+<td>Activation context omits password; accepted activation calls login with an undefined credential.</td>
+<td>Partial</td>
+<td><code>features/login/PendingActivationContext*</code>; <code>hooks/useLogin*</code>; Sockatrice <code>commands/session/activate.ts</code></td>
+<td><code>remote_connection_controller.cpp</code> activation flow; <code>remote_client.cpp::doLogin</code></td>
+<td>Newly activated users hit a failed/ambiguous transition and must log in again.</td>
+<td>P1</td>
+<td>None.</td>
+<td>Preserve credential only in memory for activation, clear it after completion/cancel, and integration-test accepted activation through authenticated Server state.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-013</td>
+<td>Auth</td>
+<td>actionable login errors</td>
+<td>Dedicated server-full and password-change-required outcomes.</td>
+<td>Several outcomes map to generic unknown error; vendored enum lacks current password-change code.</td>
+<td>Partial</td>
+<td>login response handler/mapping; vendored <code>response.proto</code></td>
+<td><code>remote_connection_controller.cpp::loginResponse</code>; current <code>response.proto</code></td>
+<td>Users cannot self-remediate or understand rejection.</td>
+<td>P2</td>
+<td>PLAT-002 protocol refresh; design password-change route.</td>
+<td>Map all current authentication codes to actionable UI, with an explicit password-change path or precise fallback; table-driven tests cover every enum.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-014</td>
+<td>Account</td>
+<td>self-service profile/password/avatar editing</td>
+<td>Current-user UI opens and submits edit, password, and avatar dialogs.</td>
+<td>Buttons render without handlers although Sockatrice commands and Datatrice response state exist.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/features/account/Account.tsx</code>; Sockatrice <code>accountEdit.ts</code>, account password/image commands; Datatrice account reducers</td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_info_box.cpp::actEdit/actPassword/actAvatar</code>; <code>tab_account.cpp</code></td>
+<td>Core account maintenance is visibly offered but inert.</td>
+<td>P1</td>
+<td>W3 owns deeper account/card-art/admin edges.</td>
+<td>Buttons open validated flows, submit existing commands, display all current response codes, update self state, and have integration/UI tests.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-015</td>
+<td>Navigation</td>
+<td>reachable platform routes</td>
+<td>Desktop tabs/menus expose account/settings/logs-relevant surfaces.</td>
+<td>Account, Settings, and Logs routes exist but no active TopBar/UserMenu link; MemoryRouter prevents address-bar recovery.</td>
+<td>Partial</td>
+<td><code>AppShellRoutes.tsx</code>; <code>TopBar.tsx</code>; <code>UserMenu*</code>; orphaned <code>useLeftNav.ts</code>; <code>RouteEnum</code></td>
+<td><code>tab_supervisor.cpp</code>; account/settings/menu actions across desktop shell</td>
+<td>Implemented functionality is effectively hidden to normal users.</td>
+<td>P1</td>
+<td>W3 may alter settings/account destinations.</td>
+<td>Every non-internal registered route has an intentional visible entry or documented contextual entry; navigation test reaches Account, Settings, Logs and returns without stale tabs.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-016</td>
+<td>Lobby</td>
+<td>room lobby and safe MOTD</td>
+<td>Shows server MOTD and joinable rooms.</td>
+<td>Shows room table/MOTD/join actions; sanitizes MOTD with a DOMPurify allowlist and protects external links.</td>
+<td>Complete</td>
+<td>server/lobby RoomsList and MOTD components; Sockatrice <code>sanitizeHtml.ts</code></td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_server.cpp</code>; RoomSelector</td>
+<td>Core lobby parity with browser security hardening.</td>
+<td>P3</td>
+<td>Runtime/UI suite.</td>
+<td>Malicious MOTD fixtures cannot execute script or opener attacks; normal formatting and room join remain intact.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-017</td>
+<td>Room</td>
+<td>room permission display</td>
+<td>Prefers non-none <code>permissionlevel</code>, otherwise uses <code>privilegelevel</code>.</td>
+<td>Displays only <code>permissionlevel</code>, defaulting to <code>none</code>.</td>
+<td>Partial</td>
+<td>Webatrice room list/permission cell component</td>
+<td><code>tab_server.cpp::RoomSelector::getRoomPermissionDisplay</code></td>
+<td>Users see inaccurate access/role information.</td>
+<td>P2</td>
+<td>None.</td>
+<td>Shared formatter covers permission, privilege fallback, and neither; component tests use all three fixtures.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-018</td>
+<td>Room</td>
+<td>room-join failure feedback</td>
+<td>Maps not-found, bad context, permission, and unknown failures into dialogs.</td>
+<td>Join request handles success; failures fall through generic console handling.</td>
+<td>Partial</td>
+<td>Sockatrice <code>commands/session/joinRoom.ts</code>; Webatrice room join call sites; <code>command-options.ts</code></td>
+<td><code>tab_server.cpp::joinRoomFinished</code>; response enum</td>
+<td>Failed clicks appear inert and cannot guide remediation.</td>
+<td>P1</td>
+<td>None.</td>
+<td>Keep user in lobby, show mapped non-OK reason, permit retry, and UI-test representative errors.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-019</td>
+<td>Room</td>
+<td>autojoin and room-tab lifecycle</td>
+<td>Autojoins configured rooms and opens/closes room tabs with membership.</td>
+<td>Identified room list drives autojoin; joined rooms are reflected as tabs and cleared on disconnect/leave.</td>
+<td>Complete</td>
+<td>Sockatrice room list/join events; Datatrice room reducers/listeners; Webatrice TopBar/Room</td>
+<td><code>tab_server.cpp</code>; <code>RoomSelector</code> autojoin; <code>tab_room.cpp</code></td>
+<td>Core lobby-to-room workflow.</td>
+<td>P3</td>
+<td>Explicit room-leave/disconnect cleanup e2e coverage.</td>
+<td>Extend real-Servatrice E2E to leave a room and assert tab/state cleanup.</td>
+<td>Joining reaches the real room list and opens the joined-room surface; leave/disconnect clears its tab and state.</td>
+<td>High for room discovery/join, observed in every multi-client Playwright flow; explicit room-leave cleanup remains test-defined.</td>
+</tr>
+<tr>
+<td>PLAT-020</td>
+<td>Room users</td>
+<td>online/buddy/ignore side panel</td>
+<td>Current <code>TabRoom</code> binds its sectioned panel to global <code>UserListManager</code> despite the “Users in this room” title.</td>
+<td>Displays all server users plus buddy/ignore sections; room-specific Redux users are not used for this panel.</td>
+<td>Complete</td>
+<td><code>features/room/Room.tsx</code>, <code>RoomUsers.tsx</code>; Datatrice room user selectors</td>
+<td><code>tab_room.cpp</code>; <code>user_list_panel_widget.cpp::bind</code>; <code>user_list_widget.cpp::bind</code></td>
+<td>Avoids misclassifying a shared baseline behavior as a gap.</td>
+<td>P3</td>
+<td>Product decision if true room membership is later desired.</td>
+<td>Preserve current parity or change both products/spec intentionally; test labels accurately describe the chosen population.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High; direct binding inspection.</td>
+</tr>
+<tr>
+<td>PLAT-021</td>
+<td>Room chat</td>
+<td>ignored-user, flood, and history semantics</td>
+<td>Suppresses ignored senders, surfaces flood response, and displays history timestamps.</td>
+<td>Renders ignored users' messages, omits flood feedback, and discards <code>time_of</code>; rich safe text rendering otherwise works.</td>
+<td>Partial</td>
+<td>Webatrice Room chat/message components and normalizers; Sockatrice <code>roomSay.ts</code>; room integration specs</td>
+<td><code>tab_room.cpp</code>; <code>server_protocolhandler.cpp::cmdRoomSay</code> and room-join history construction</td>
+<td>Privacy expectation is violated and sending/history feedback is ambiguous.</td>
+<td>P1</td>
+<td>Settings-specific chat options belong to W3.</td>
+<td>Ignored senders are filtered consistently for live/history, flood preserves draft and shows feedback, and server timestamps render deterministically; integration/UI tests prove all three.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-022</td>
+<td>Private chat</td>
+<td>delivery status and draft recovery</td>
+<td>Handles ignored/offline failures, preserves/restores unsent content, and tracks online presence.</td>
+<td>Clears draft immediately; ignore/not-found/flood errors are not surfaced; conversation page lacks equivalent presence feedback.</td>
+<td>Partial</td>
+<td>Webatrice Player/PrivateChat components; Sockatrice <code>message.ts</code>; Datatrice direct-message state</td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_message.cpp</code>; <code>server_protocolhandler.cpp::cmdMessage</code></td>
+<td>Messages can appear lost and users cannot distinguish delivery failure.</td>
+<td>P1</td>
+<td>None.</td>
+<td>Show sending/failure state, preserve or restore failed draft, map server responses, expose known presence, and test ignore/not-found/flood cases.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-023</td>
+<td>Notifications</td>
+<td>private-message background notification</td>
+<td>Can issue an optional system-tray popup outside the foreground tab.</td>
+<td>Emits an in-app toast while the page is running; no browser/OS notification path.</td>
+<td>Partial</td>
+<td>private-message notifier hook/component and toast service</td>
+<td><code>tab_supervisor.cpp</code> message notification/system popup flow</td>
+<td>Background-tab messages are easier to miss.</td>
+<td>P2</td>
+<td>Permission/UX policy; browser capability support.</td>
+<td>With explicit permission, background PM produces a browser notification with safe text and focus action; denied permission retains in-app toast.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>Medium-high; platform policies require runtime verification.</td>
+</tr>
+<tr>
+<td>PLAT-024</td>
+<td>Users</td>
+<td>profile, buddy, and ignore core actions</td>
+<td>Shows profile details and supports message/buddy/ignore actions.</td>
+<td>Player route shows details/avatar/levels and supports private chat plus add/remove buddy/ignore.</td>
+<td>Complete</td>
+<td>Webatrice Player/User components; Sockatrice list commands; Datatrice user state</td>
+<td><code>user_info_box.cpp</code>; <code>user_context_menu.cpp</code></td>
+<td>Core user relationship workflow.</td>
+<td>P3</td>
+<td>Moderator/report/game-context actions owned by W2/W3.</td>
+<td>Representative UI integration covers profile load and bidirectional buddy/ignore transitions.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High static; runtime not rerun.</td>
+</tr>
+<tr>
+<td>PLAT-025</td>
+<td>Users</td>
+<td>show games of user</td>
+<td>User context menu can request and show a user's games.</td>
+<td>Sockatrice/Datatrice support <code>getGamesOfUser</code>, but Player UI never requests or renders the result.</td>
+<td>Missing</td>
+<td>Sockatrice games-of-user command; Datatrice response/reducer; Webatrice Player page</td>
+<td><code>user_context_menu.cpp</code> “Show games” flow</td>
+<td>Users cannot follow a player into public games from the profile.</td>
+<td>P2</td>
+<td>W2 owns game presentation/join semantics.</td>
+<td>Player action requests games and renders join/spectate-compatible results using W2 primitives, with empty/error/loading states.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High.</td>
+</tr>
+<tr>
+<td>PLAT-026</td>
+<td>Browser support</td>
+<td>declared browser compatibility</td>
+<td>Qt desktop runtime is packaged/tested as a native application.</td>
+<td>Browserslist claims Chrome/Firefox/Safari, but feature detection checks only Dexie and E2E runs Chromium.</td>
+<td>Unverified</td>
+<td><code>packages/webatrice/package.json</code> browserslist; <code>playwright.config.ts</code>; FeatureDetection component</td>
+<td>Cockatrice platform build/test configuration</td>
+<td>Firefox/Safari-specific WebSocket, Crypto, Worker, IndexedDB, or BroadcastChannel defects can ship unseen.</td>
+<td>P1</td>
+<td>CI capacity and supported-version policy.</td>
+<td>Run core login/room/chat smoke tests in Chromium, Firefox, and WebKit; preflight required APIs and provide an actionable unsupported screen/fallback.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High on coverage gap; runtime compatibility unknown.</td>
+</tr>
+<tr>
+<td>PLAT-027</td>
+<td>Reliability</td>
+<td>fatal UI error containment</td>
+<td>Desktop window/event model does not rely on a single React root; connection failures remain dialog-driven.</td>
+<td>No React error boundary or fatal-route recovery was found.</td>
+<td>Missing</td>
+<td><code>packages/webatrice/src/index.tsx</code>; <code>AppShell.tsx</code>; no <code>ErrorBoundary</code> match</td>
+<td>Cockatrice Qt shell/tab/dialog composition</td>
+<td>One render defect can blank the full browser client without recovery context.</td>
+<td>P1</td>
+<td>Observability/privacy policy.</td>
+<td>Add root and route-level boundaries with reset-to-lobby/login actions, safe diagnostics, and a test component that throws without blanking the shell.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>Medium-high; absence verified, real failure modes unmeasured.</td>
+</tr>
+<tr>
+<td>PLAT-028</td>
+<td>Quality gates</td>
+<td>platform regression gate</td>
+<td>Native project has its own build/test matrix.</td>
+<td>Broad unit/integration/E2E suites exist, but app lint is absent from the explicit lint job, E2E is Chromium-only, and critical negative/recovery paths are not asserted visibly.</td>
+<td>Partial</td>
+<td><code>.github/workflows/ci.yml</code>; root/package scripts; Vitest/Playwright configs and specs</td>
+<td>Cockatrice CI/build configuration; relevant desktop test targets</td>
+<td>Known platform gaps can regress or remain falsely green.</td>
+<td>P1</td>
+<td>Integration phase owns execution; PLAT-006/008/012/018/021/022/026.</td>
+<td>CI runs app lint/typecheck, protocol-current integration, multi-browser core smoke, reconnect outcome, activation continuation, visible server notice, and chat negative paths.</td>
+<td>Focused regression tests demonstrate the preceding increment and preserve existing platform behavior.</td>
+<td>High on static gate inventory; no jobs executed here.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decks-game-lifecycle-and-live-gameplay">Decks, game lifecycle and live gameplay</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Functional area</th>
+<th>Capability</th>
+<th>Cockatrice behavior</th>
+<th>Webatrice behavior</th>
+<th>Parity status</th>
+<th>Webatrice evidence</th>
+<th>Cockatrice evidence</th>
+<th>User impact</th>
+<th>Priority</th>
+<th>Dependencies or blockers</th>
+<th>Recommended next increment</th>
+<th>Testable acceptance criteria</th>
+<th>Notes or uncertainties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GAME-001</td>
+<td>Deck storage</td>
+<td>Server deck CRUD and persistence</td>
+<td>Lists, opens, uploads/downloads, deletes, and explicitly saves server/local decks.</td>
+<td>Lists, creates, imports, opens, autosaves by existing id, exports, and deletes server decks.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/features/decks/Decks.tsx</code> <code>Decks</code>; <code>useDeckEditor.ts</code> <code>uploadDeckUpdate</code>; <code>packages/webatrice/integration/src/websocket/deck.spec.ts</code> (test-source).</td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_deck_storage.cpp</code> <code>actUpload</code>, <code>actDownload</code>, <code>actDeleteRemoteDeck</code>; <code>deck_editor_menu.cpp</code>.</td>
+<td>Core deck persistence is present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence; no fresh runtime run.</td>
+</tr>
+<tr>
+<td>GAME-002</td>
+<td>Deck storage</td>
+<td>Remote folder hierarchy</td>
+<td>Creates/deletes remote folders and targets uploads/downloads at tree paths.</td>
+<td>Recursively flattens folders into one sorted list; no folder management/move UI, despite transport support.</td>
+<td>Partial</td>
+<td><code>Decks.tsx</code> <code>flattenFolder</code>; <code>packages/sockatrice/src/commands/session/deckNewDir.ts</code>, <code>deckDelDir.ts</code>.</td>
+<td><code>tab_deck_storage.cpp</code> <code>actNewFolder</code>, <code>deleteFolderFinished</code>, <code>getTargetPath</code>.</td>
+<td>Large deck collections lose organization and cannot be reorganized from the browser.</td>
+<td>P3</td>
+<td>Needs tree UX and path-aware deck upload/update design.</td>
+<td>Render the server folder tree and expose create/delete/move-to-folder actions using existing commands.</td>
+<td>Given nested folders, the UI preserves hierarchy; a user can create/delete a folder and move/upload a deck into it; refresh reflects server state; destructive folder deletion confirms scope.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-003</td>
+<td>Deck editor</td>
+<td>Core edit/search/printing/commander/bracket workflow</td>
+<td>Edits cards, zones, metadata, printing, grouping, and Commander-oriented integrations.</td>
+<td>Equal-or-better browser workflow with Scryfall search, printing chooser, commander markers, pricing and bracket analysis.</td>
+<td>Complete</td>
+<td><code>DeckEditor.tsx</code> <code>DeckEditor</code>, <code>DeckGrid</code>; <code>CardDetailModal.tsx</code>; <code>DeckBreakdown.tsx</code>; <code>useDeckEditor.ts</code>.</td>
+<td><code>deck_editor_deck_dock_widget.cpp</code>; <code>card_database_view.cpp</code>; <code>visual_deck_editor_widget.cpp</code>.</td>
+<td>Core deck construction is present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-004</td>
+<td>Deck validation</td>
+<td>Card format legality and allowed quantity</td>
+<td>Recomputes legality for selected format, including custom <code>allowedCounts</code>, and paints illegal rows red.</td>
+<td>Persists/selects format but has no legality calculation or rendered warning.</td>
+<td>Missing</td>
+<td>No legality consumer found under <code>packages/webatrice/src/features/decks/</code>; format field in <code>types.ts</code>/<code>DeckEditor.tsx</code>.</td>
+<td><code>libcockatrice_models/.../deck_list_model.cpp</code> <code>isCardQuantityLegalForFormat</code>, <code>refreshCardFormatLegalities</code>; <code>deck_list_style_proxy.cpp</code> <code>data</code>.</td>
+<td>Users can unknowingly save/play cards or counts illegal in the selected format.</td>
+<td>P2</td>
+<td>Requires reliable legality/format-rules data from imported DB and/or Scryfall, including custom formats.</td>
+<td>Add a legality service and per-row/deck summary driven by the selected format; distinguish unknown data from illegal.</td>
+<td>A banned/not-legal card and an over-limit card are visibly flagged for a known format; legal cards are not; format change recomputes; custom/unknown formats show “validation unavailable” rather than false validity; tests cover exceptions and count limits.</td>
+<td>Static, high confidence; whole-deck-size validation was not found in the reference.</td>
+</tr>
+<tr>
+<td>GAME-005</td>
+<td>Deck safety</td>
+<td>Undo/redo and edit history</td>
+<td>Saves named mementos for card/metadata mutations, supports shortcut undo/redo and jumping through history.</td>
+<td>Mutates local state and autosaves immediately after debounce; no history model or controls.</td>
+<td>Missing</td>
+<td><code>useDeckEditor.ts</code> mutations/save scheduling; no undo/redo/history symbols under deck feature.</td>
+<td><code>deck_state_manager.cpp</code> <code>requestHistorySave</code>, <code>undo</code>, <code>redo</code>; <code>deck_list_history_manager_widget.cpp</code>.</td>
+<td>Accidental bulk edits or metadata changes are hard to recover, and autosave makes the loss durable.</td>
+<td>P2</td>
+<td>History must cooperate with debounce/autosave and hydration.</td>
+<td>Introduce bounded in-memory mementos/patch history with undo/redo and reschedule save after reversal.</td>
+<td>Add/remove/quantity/category/printing/name/format edits can be undone/redone in order; a new edit clears redo; server autosave settles on the visible history state; keyboard and button paths are tested.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-006</td>
+<td>Deck metadata</td>
+<td>Banner card and tags</td>
+<td>Edits banner/playmat-style metadata and tags in editor/storage views.</td>
+<td>Preserves <code>&lt;bannerCard&gt;</code>/<code>&lt;tags&gt;</code> and uses banner art, but cannot edit them.</td>
+<td>Partial</td>
+<td><code>cod.ts</code> <code>parseCod</code>/<code>serializeCod</code>; <code>Decks.tsx</code> <code>resolveDeckArt</code>; <code>cod.spec.ts</code> (test-source).</td>
+<td><code>deck_editor_deck_dock_widget.cpp</code> banner/tags controls; <code>deck_preview_widget.cpp</code> <code>setBannerCard</code>/tag updates.</td>
+<td>Browser-authored decks cannot manage metadata used by desktop/storage browsing.</td>
+<td>P3</td>
+<td>Tag XML needs a typed model without breaking opaque round-trip.</td>
+<td>Add banner picker and tag editor while preserving unknown tag XML.</td>
+<td>Imported tags/banner render; edits survive server round-trip and <code>.cod</code> export; unknown tag children are not silently lost; clearing values works.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-007</td>
+<td>Deck tools</td>
+<td>Sample hand</td>
+<td>Adjustable sample-hand size and redraw in visual editor.</td>
+<td>No sample-hand surface found.</td>
+<td>Missing</td>
+<td>No match under <code>packages/webatrice/src/features/decks/</code>.</td>
+<td><code>visual_deck_editor_sample_hand_widget.cpp</code> <code>updateDisplay</code>, <code>getRandomCards</code>, “Draw a new sample hand”.</td>
+<td>Users must start a game to assess opening hands.</td>
+<td>P3</td>
+<td>Needs client-only randomization and card preview reuse.</td>
+<td>Add a non-persistent sample-hand panel derived from main-deck quantities.</td>
+<td>Choosing N shows N weighted random main-deck cards; redraw changes sample without modifying deck; sideboard is excluded; empty/undersized decks are handled; deterministic tests inject RNG.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-008</td>
+<td>Deck interchange</td>
+<td>Text/clipboard/file import and export</td>
+<td>Loads <code>.cod</code> and several extensions routed to plain text; clipboard variants; saves <code>.cod</code>/plain.</td>
+<td>Paste importer understands common exports; <code>.cod</code> upload; copy/download plain, Arena, <code>.cod</code>.</td>
+<td>Complete</td>
+<td><code>Decks.tsx</code> <code>ImportDeckModal</code>; <code>decklistParser.ts</code>; <code>ExportDeckModal.tsx</code>.</td>
+<td><code>deck_loader.cpp</code> <code>ACCEPTED_FILE_EXTENSIONS</code>, <code>loadFromFile</code>; <code>deck_editor_menu.cpp</code> clipboard actions.</td>
+<td>Material interchange is preserved with browser-native controls.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence; differing filename extensions are non-material because desktop parses them as plain text.</td>
+</tr>
+<tr>
+<td>GAME-009</td>
+<td>Deck integrations</td>
+<td>Online load/export/analyze/print helpers</td>
+<td>Direct online load, decklist.org/.xyz export, Deckstats/TappedOut analysis, printing.</td>
+<td>Native Scryfall/pricing/buy links and generic export, but no matching direct service/print actions.</td>
+<td>Partial</td>
+<td><code>DeckEditor.tsx</code>, <code>CardDetailModal.tsx</code>, <code>ExportDeckModal.tsx</code>; no named service actions.</td>
+<td><code>deck_editor_menu.cpp</code> <code>aLoadDeckFromWebsite</code>, <code>aExportDeckDecklist*</code>, <code>aAnalyzeDeck*</code>, <code>aPrintDeck</code>.</td>
+<td>Extra copy/paste steps; no deck-data loss.</td>
+<td>P3</td>
+<td>External service contracts and popup/download UX.</td>
+<td>Prefer generic share/analyze adapters or documented export handoff rather than hard-coding stale endpoints.</td>
+<td>At least the currently supported Cockatrice analysis/share targets can be launched with the active deck payload or a clear copy/paste handoff; failure is surfaced; browser print produces a readable deck list.</td>
+<td>Static, medium confidence; external services were not contacted.</td>
+</tr>
+<tr>
+<td>GAME-010</td>
+<td>Game creation</td>
+<td>Protocol-relevant game options</td>
+<td>Full creation form including restrictions, spectator options, roles, life and deck sharing.</td>
+<td>Sends the corresponding <code>CreateGameParams</code> fields with matching ranges/gating.</td>
+<td>Complete</td>
+<td><code>CreateGameDialog.tsx</code> <code>handleSubmit</code>; <code>.spec.tsx</code> (test-source); <code>packages/sockatrice/src/commands/room/createGame.ts</code>.</td>
+<td><code>dlg_create_game.cpp</code> <code>DlgCreateGame::actOK</code>.</td>
+<td>Creation parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High; one- and two-seat spectator-enabled creation succeeded against real Servatrice, while the full option matrix remains unit/static evidence.</td>
+</tr>
+<tr>
+<td>GAME-011</td>
+<td>Join/spectate</td>
+<td>Player, spectator and judge join with passwords/errors</td>
+<td>Joins roles allowed by server and prompts for protected games.</td>
+<td>Player/spectator/judge/judge-spectator buttons, password prompt, pending/error mapping and joined navigation.</td>
+<td>Complete</td>
+<td><code>GameSelector.tsx</code> <code>sendJoin</code>, <code>beginJoin</code>; <code>GameSelector.spec.tsx</code>; <code>joinGame.ts</code>/<code>roomCommands.spec.ts</code> (test-source).</td>
+<td>Cockatrice room/game selection path and shared <code>Command_JoinGame</code> protocol.</td>
+<td>Join parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High; normal-player and spectator joins succeeded against real Servatrice. Password, judge and error branches remain unit/static evidence.</td>
+</tr>
+<tr>
+<td>GAME-012</td>
+<td>Lobby</td>
+<td>Deck select, ready, chat, host kick and leave</td>
+<td>Pre-game deck view supports load/unload/ready; lobby shows participants and chat; host can kick.</td>
+<td>Saved deck or <code>.cod</code>, ready toggle, participant roles/state, persistent <code>ChatLog</code>, kick, leave.</td>
+<td>Complete</td>
+<td><code>GameLobby.tsx</code> handlers; <code>ChatLog/useGameLog.ts</code>; Sockatrice game commands/events.</td>
+<td><code>deck_view_container.cpp</code>; <code>tab_game.cpp</code>; shared game protocol.</td>
+<td>Normal lobby path is present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for <code>.cod</code> submission, two-player ready/start and leave, observed against real Servatrice; lobby chat, saved-deck selection and host kick were not exercised.</td>
+</tr>
+<tr>
+<td>GAME-013</td>
+<td>Lobby</td>
+<td>Force start</td>
+<td>Host sends one <code>Command_ReadyStart {ready:true, force_start:true}</code>; server atomically kicks unready players and starts.</td>
+<td>Sends one <code>kickFromGame</code> per unready non-local player; never sets host ready/force flag.</td>
+<td>Divergent</td>
+<td><code>GameLobby.tsx</code> <code>handleForceStart</code>; <code>readyStart.ts</code>; protocol <code>command_ready_start.proto</code>.</td>
+<td><code>deck_view_container.cpp</code> <code>forceStart</code>; <code>server_abstract_player.cpp</code> <code>cmdReadyStart</code>; <code>server_game.cpp</code> <code>doStartGameIfReady</code>.</td>
+<td>Can kick ready opponents without starting when host is unready; multiple requests can partially succeed or race.</td>
+<td>P1</td>
+<td>None; command shape is already generated and exposed.</td>
+<td>Replace proxy loop with <code>readyStart(gameId, {ready: true, forceStart: true})</code>; keep confirmation UI.</td>
+<td>From an unready host with mixed ready states, confirmation sends exactly one ready-start command with both fields; Servatrice starts with unready players removed; no explicit kick commands are sent; response errors leave lobby participants unchanged and are surfaced; unit/integration test covers the host-unready case.</td>
+<td>Static plus server-semantic, very high confidence.</td>
+</tr>
+<tr>
+<td>GAME-014</td>
+<td>Between games</td>
+<td>Sideboard plan and lock before ready</td>
+<td>Deck view is editable while unlocked; emits sideboard plan and lock before ready; ready locks editing.</td>
+<td>Sideboard dialog/commands exist only in started <code>GameBoard</code>; pre-start <code>GameLobby</code> does not mount/open them.</td>
+<td>Partial</td>
+<td><code>Game.tsx</code> started gate; <code>SideboardDialog.tsx</code>; <code>useGameDialogs.ts</code>; dialog spec (test-source).</td>
+<td><code>deck_view_container.cpp</code> <code>sideboardPlanChanged</code>, <code>sideboardLockButtonClicked</code>, <code>setReadyStart</code>.</td>
+<td>Players cannot sideboard in the intended between-games/pre-ready workflow.</td>
+<td>P2</td>
+<td>Lobby needs zone contents plus shared dialog/provider wiring.</td>
+<td>Mount a lobby-compatible sideboard editor and lock control before ready, reusing <code>setSideboardPlan</code>/<code>setSideboardLock</code>.</td>
+<td>After a game returns to <code>started=false</code>, a player can move cards between main/side, submit plan, lock, then ready; commands carry expected moves/lock; locked/ready state prevents edits; next game state reflects the plan.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-015</td>
+<td>Lifecycle/roles</td>
+<td>Host change/kick, judge override, spectator gating, concede/unconcede, leave/close</td>
+<td>Role-aware live play and lifecycle events.</td>
+<td>Corresponding controls/access selectors/events/navigation are present.</td>
+<td>Complete</td>
+<td><code>PlayerList.tsx</code>; <code>useJudgeTarget.ts</code>; <code>useGameAccess.ts</code>; <code>useGameLifecycle.ts</code>; integration/e2e specs (test-source).</td>
+<td><code>tab_game.cpp</code>, player list/context actions, game event handler.</td>
+<td>Core lifecycle/role parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for spectator gating and player/spectator leave, observed in Chromium; host change/kick, judge and concede branches remain static/test-defined.</td>
+</tr>
+<tr>
+<td>GAME-016</td>
+<td>Battlefield</td>
+<td>Movement, DnD, stack and selection/bulk actions</td>
+<td>Rich context menus, coordinates, stacks/attachments and multi-selection.</td>
+<td><code>PlayerBox</code>, DnD hooks and bulk commands cover the same core action family.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code>; <code>GameBoardCell.tsx</code>; <code>useGameDnd.ts</code>; <code>bulkMoveCard.ts</code>; drag/bulk test sources.</td>
+<td><code>card_menu.cpp</code>; <code>move_menu.cpp</code>; player actions/zone graphics.</td>
+<td>Core play manipulation present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for box-selection plus bulk tap/move, observed round-trip in Chromium; the very large <code>PlayerBox</code> action family is not exhaustively runtime-tested.</td>
+</tr>
+<tr>
+<td>GAME-017</td>
+<td>Card state</td>
+<td>Tap, face/peek/flip, P/T, annotation, clone/related, counters</td>
+<td>Full selected-card action family.</td>
+<td>Full selected-card action family and matching commands/events/render state.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code> <code>buildCockatriceCardMenu</code> and handlers; <code>GameBoardCell.tsx</code>; Sockatrice commands/events; Datatrice listeners.</td>
+<td><code>card_menu.cpp</code>; <code>pt_menu.cpp</code>; <code>player_actions.cpp</code>.</td>
+<td>Core card state parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for tap state, observed round-trip for two selected cards; the other card-state actions remain static/test-defined.</td>
+</tr>
+<tr>
+<td>GAME-018</td>
+<td>Zone-view selection</td>
+<td>Select all/column in grave/exile view</td>
+<td>Zone-view menu selects multiple cards for follow-up actions.</td>
+<td>Menu labels render disabled because they have no <code>onClick</code>; single-card actions work.</td>
+<td>Partial</td>
+<td><code>PlayerBox.tsx</code> pile-view card context-menu block and deferred-selection comment.</td>
+<td><code>card_menu.cpp</code> zone-view menu/action connections.</td>
+<td>Slower/no multi-card zone-view arrow/clone workflow.</td>
+<td>P3</td>
+<td><code>LibrarySearchDialog</code> selection state is internal.</td>
+<td>Expose controlled/imperative selection and apply follow-up menu actions to selected ids.</td>
+<td>Right-click Select All/Column in grave and exile changes visible selection; subsequent supported action applies to that selection; disabled-state and keyboard tests cover empty/nonempty views.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-019</td>
+<td>Hand</td>
+<td>View/sort/reveal/random reveal/mulligan/move-all/play</td>
+<td>Full hand menu and card actions.</td>
+<td>Matching menu/actions and command paths.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code> <code>handMenuItems</code>; <code>useGameDialogs.ts</code>; <code>mulligan.ts</code>.</td>
+<td><code>hand_menu.cpp</code>.</td>
+<td>Hand parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for drawing and playing a hand card against real Servatrice; sort/reveal/mulligan/move-all remain static/test-defined.</td>
+</tr>
+<tr>
+<td>GAME-020</td>
+<td>Library</td>
+<td>Draw/undo/search/reveal/lend/top-bottom/move-until/partial shuffle</td>
+<td>Full library menu including lend and positional actions.</td>
+<td>Matching library menu and command construction.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code> <code>libraryMenuItems</code>; <code>GameBoardCell.tsx</code> reveal/lend/shuffle callbacks; integration library-view test-source.</td>
+<td><code>library_menu.cpp</code>; <code>player_actions.cpp</code>.</td>
+<td>Library parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for drawing from the library against real Servatrice; the remaining library action family was not runtime-observed.</td>
+</tr>
+<tr>
+<td>GAME-021</td>
+<td>Library</td>
+<td>Open current game deck in editor</td>
+<td>Reconstructs/opens active game deck independent of storage origin.</td>
+<td>Routes to first saved deck with case-insensitive matching name; disabled otherwise.</td>
+<td>Partial</td>
+<td><code>GameBoardCell.tsx</code> <code>openDeckInEditorDeckId</code>; <code>PlayerBox.tsx</code> menu item.</td>
+<td><code>library_menu.cpp</code> <code>aOpenDeckInDeckEditor</code> and connection.</td>
+<td>Uploaded/foreign decks cannot be inspected in editor; duplicate-name match can be wrong.</td>
+<td>P3</td>
+<td>Need stable deck hash mapping or reconstruct/read-only editor route.</td>
+<td>Prefer deck-hash match; fall back to an ephemeral read-only reconstructed deck rather than name-only match.</td>
+<td>Saved duplicate names resolve by hash/id; uploaded decks open an ephemeral editor/read-only view with the live deck; action never opens a known-wrong deck; tests cover all origins.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-022</td>
+<td>Other standard zones</td>
+<td>Graveyard, exile, live sideboard and stack actions</td>
+<td>Zone-specific view/move/reveal/card menus.</td>
+<td>Corresponding standard-zone menus, views, drag/drop and stack actions.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code> grave/exile/sideboard/stack menu blocks.</td>
+<td><code>grave_menu.cpp</code>; <code>rfg_menu.cpp</code>; <code>sideboard_menu.cpp</code>; <code>card_menu.cpp</code>.</td>
+<td>Standard-zone parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>High for bulk battlefield-to-graveyard movement and visible count, observed against real Servatrice; exile, live-sideboard and stack breadth remain static.</td>
+</tr>
+<tr>
+<td>GAME-023</td>
+<td>Custom zones</td>
+<td>View and act on arbitrary server-defined zones</td>
+<td>Dynamically adds a custom-zones menu and opens announced zone views.</td>
+<td>State and logs accept arbitrary names, but gameplay UI only exposes standard zones.</td>
+<td>Missing</td>
+<td><code>game.reducer.helpers.ts</code>; <code>messageLog.ts</code>/<code>.spec.ts</code>; absence in <code>PlayerBox.tsx</code>.</td>
+<td><code>custom_zone_menu.cpp</code>; <code>player_logic.cpp</code> custom-zone signals.</td>
+<td>Cards in a custom server zone can be represented internally but are inaccessible to the player in the browser.</td>
+<td>P2</td>
+<td>Dynamic zone permissions/type/visibility must drive generic UI safely.</td>
+<td>Enumerate nonstandard normalized zones and open a generic zone view with existing move/reveal permissions.</td>
+<td>A game state containing a custom zone renders a named menu/pile; owner/judge can open it and move permitted cards; opponents see only allowed information; events/logs stay synchronized; tests cover hidden/public custom zones.</td>
+<td>Static, high confidence; niche for standard MTG, blocking for variants.</td>
+</tr>
+<tr>
+<td>GAME-024</td>
+<td>Counters/chance</td>
+<td>Player/card counters, dice, coin, increment-all</td>
+<td>Player/card counter menus and random actions.</td>
+<td>Matching counters including absolute set, dice/coin and bulk increment.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code>; <code>RollDieDialog</code>; counter command/event specs (test-source).</td>
+<td><code>utility_menu.cpp</code>; <code>abstract_counter.cpp</code>; <code>card_menu.cpp</code>.</td>
+<td>Parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-025</td>
+<td>Tokens</td>
+<td>Custom/repeat/predefined/related/clone tokens</td>
+<td>Create dialog, repeat token and database/deck-derived predefined/related tokens.</td>
+<td>Searchable imported token DB in create dialog, repeat, related-token and clone actions; disabled duplicate submenu does not remove capability.</td>
+<td>Complete</td>
+<td><code>CreateTokenDialog.tsx</code>; <code>useCreateTokenDialog.ts</code>/<code>.spec.ts</code>; <code>PlayerBox.tsx</code> token items.</td>
+<td><code>utility_menu.cpp</code>; <code>card_menu.cpp</code> related token actions.</td>
+<td>Token parity present through a different UI.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-026</td>
+<td>Arrows/attachments</td>
+<td>Create/delete/clear arrows and attach/unattach cards</td>
+<td>Per-card/player arrows, clear local arrows, attachments.</td>
+<td>Matching arrow overlay/interactions; Ctrl/Cmd+R clears own arrows; attach/unattach callbacks.</td>
+<td>Complete</td>
+<td><code>PlayerBox.tsx</code> clear binding; <code>GameArrowOverlay/useGameArrowOverlay.ts</code> and specs; <code>GameBoardCell.tsx</code>.</td>
+<td><code>card_menu.cpp</code>; <code>tab_game.cpp</code> <code>actRemoveLocalArrows</code>; player actions.</td>
+<td>Parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-027</td>
+<td>Battlefield summary</td>
+<td>Subtype tally and total power</td>
+<td>Toggleable battlefield overlay modes.</td>
+<td>No tally/total-power surface found.</td>
+<td>Missing</td>
+<td>No matches under <code>packages/webatrice/src/features/game/</code>.</td>
+<td><code>tally_menu.cpp</code> <code>aTallySubtypes</code>, <code>aTallyTotalPower</code>.</td>
+<td>Players must calculate tribal counts/total power manually.</td>
+<td>P3</td>
+<td>Needs derived, visible-card-safe aggregation.</td>
+<td>Add optional local-only battlefield summary mode.</td>
+<td>Toggle None/Subtypes/Total Power; summaries update on card/PT/type changes; hidden information is excluded; multi-player performance is tested.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-028</td>
+<td>Turns/phases</td>
+<td>Direct phase, next/previous, pass turn, phase action</td>
+<td>Direct/next phase, next phase with automatic action/turn wrap, next turn.</td>
+<td>Direct/next/previous and pass; untap/draw actions are separate; no combined next-phase-with-action.</td>
+<td>Partial</td>
+<td><code>usePhaseBar.ts</code>; <code>useGameShortcuts.ts</code>; adjacent specs (test-source).</td>
+<td><code>tab_game.cpp</code> <code>actPhaseAction</code>, <code>actNextPhase</code>, <code>actNextPhaseAction</code>.</td>
+<td>More keystrokes and missed automatic untap/draw behavior for desktop users' flow.</td>
+<td>P3</td>
+<td>Define whether automatic phase actions should remain opt-in.</td>
+<td>Add a separate configurable “next phase with action” command that calls next turn on wrap and triggers only the documented phase action.</td>
+<td>Shortcut advances phase; entering Untap advances turn and untaps; entering Draw draws exactly once; plain next-phase remains non-automatic; tests cover wrap and double-fire prevention.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-029</td>
+<td>Turns</td>
+<td>Reverse turn order</td>
+<td>Menu sends reverse command; event updates order/log.</td>
+<td>Command/event/reducer/log exist, but no UI or shortcut invokes it.</td>
+<td>Missing</td>
+<td><code>reverseTurn.ts</code>; reverse event specs; <code>game.reducer.turn.ts</code>; no Webatrice feature call.</td>
+<td><code>tab_game.cpp</code> <code>aReverseTurn</code>; shared protocol/server.</td>
+<td>Reverse-order formats/effects require desktop or manual player coordination.</td>
+<td>P2</td>
+<td>None; lower layers are complete.</td>
+<td>Add host/participant menu action and configurable shortcut with current-state feedback.</td>
+<td>Action sends exactly one reverse command; event flips displayed order and log text; second use restores normal; spectators cannot invoke; unit/integration test covers both states.</td>
+<td>Static, very high confidence.</td>
+</tr>
+<tr>
+<td>GAME-030</td>
+<td>Board view</td>
+<td>Manual player-view rotation</td>
+<td>Clockwise/counterclockwise actions rotate seat presentation.</td>
+<td>Automatically anchors local player but has no manual rotation.</td>
+<td>Missing</td>
+<td><code>useGameBoardLayout.ts</code> local anchor; no rotate controls.</td>
+<td><code>tab_game.cpp</code> <code>actRotateViewCW</code>, <code>actRotateViewCCW</code>; game scene <code>adjustPlayerRotation</code>.</td>
+<td>Spectators and multiplayer users cannot choose a preferred viewing orientation.</td>
+<td>P3</td>
+<td>Layout order must remain stable across events and spectator/local modes.</td>
+<td>Add local-only rotate controls/shortcuts layered over the anchored order.</td>
+<td>CW/CCW changes presentation without commands/state mutation; active player and hand ownership remain correct; order survives re-render; reset restores default.</td>
+<td>Static, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-031</td>
+<td>Shortcuts</td>
+<td>Core gameplay shortcut coverage and customization</td>
+<td>Extensive configurable desktop shortcut catalogue.</td>
+<td>Extensive configurable browser-safe catalogue registered across game hooks/PlayerBox/chat.</td>
+<td>Complete</td>
+<td><code>feature-widgets/shortcuts/defaults.ts</code>; <code>useGameShortcuts.ts</code>; <code>PlayerBox.tsx</code>; <code>useGameShortcuts.spec.tsx</code>.</td>
+<td><code>tab_game.cpp</code> <code>refreshShortcuts</code>; per-menu action shortcuts.</td>
+<td>Core shortcut parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static/test-source, medium-high confidence; not every registration was runtime exercised.</td>
+</tr>
+<tr>
+<td>GAME-032</td>
+<td>Live log/chat</td>
+<td>Gameplay event log and game chat</td>
+<td>Structured gameplay messages plus chat with spectator permissions.</td>
+<td>Structured segments and comprehensive game event formatters; same chat continues lobby -&gt; game.</td>
+<td>Complete</td>
+<td><code>ChatLog/useGameLog.ts</code>; <code>packages/datatrice/src/store/games/messageLog.ts</code> and <code>.spec.ts</code>; <code>game.listeners.ts</code>.</td>
+<td><code>message_log_widget.cpp</code>; <code>tab_game.cpp</code> log signal connections.</td>
+<td>Live communication/history parity present.</td>
+<td>P3</td>
+<td>None</td>
+<td>—</td>
+<td>—</td>
+<td>Static/test-source, high confidence.</td>
+</tr>
+<tr>
+<td>GAME-033</td>
+<td>Invitations</td>
+<td>Invite a specific user from the live game</td>
+<td>“Invite to Game...” action opens addressed invite workflow.</td>
+<td>No in-game invite action; URL sharing/room discovery are manual alternatives.</td>
+<td>Partial</td>
+<td>No invite call under <code>packages/webatrice/src/features/game/</code>; game route itself is shareable.</td>
+<td><code>tab_game.cpp</code> <code>aInviteToGame</code>.</td>
+<td>More friction bringing a specific user into a live/open seat.</td>
+<td>P3</td>
+<td>Protocol/room invitation UX must be traced outside W2 before implementation.</td>
+<td>Add an addressed invite picker if supported, or a copy/share panel that clearly communicates restrictions/passwords.</td>
+<td>A host can select an eligible user and send/prepare an invitation that identifies room/game; unavailable/blocked users are explained; joining honors game password and spectator settings.</td>
+<td>Static, medium confidence; protocol path not fully traced, so exact implementation remains open.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="replay-settings-accessibility-moderation-and-desktopbrowser-tooling">Replay, settings, accessibility, moderation and desktop/browser tooling</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Functional area</th>
+<th>Capability</th>
+<th>Cockatrice behavior</th>
+<th>Webatrice behavior</th>
+<th>Parity status</th>
+<th>Webatrice evidence</th>
+<th>Cockatrice evidence</th>
+<th>User impact</th>
+<th>Priority</th>
+<th>Dependencies or blockers</th>
+<th>Recommended next increment</th>
+<th>Testable acceptance criteria</th>
+<th>Notes or uncertainties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LONG-001</td>
+<td>Replay</td>
+<td>Server replay catalog</td>
+<td>Registered users browse server matches and open them from a replay tab.</td>
+<td>Replay list command, event, response, reducer, and selectors exist, but the advertised route is not rendered and there is no replay screen.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/types/routes.ts</code>: <code>RouteEnum.REPLAYS</code>; <code>feature-wrappers/layout/useLeftNav.ts</code>: <code>BASE_OPTIONS</code>; <code>AppShellRoutes.tsx</code>: <code>AppShellRoutes</code>; <code>packages/sockatrice/src/commands/session/replayList.ts</code>; <code>packages/datatrice/src/store/server/server.reducer.replays.ts</code></td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_replays.cpp</code>: <code>TabReplays::handleConnected</code>, <code>RemoteReplayList_TreeWidget</code></td>
+<td>Users cannot discover or use stored match history despite available protocol/state support.</td>
+<td>P1</td>
+<td>Replay model-to-view shape and route ownership.</td>
+<td>Add an authenticated Replays route backed by existing replay selectors.</td>
+<td>Navigation opens a replay list; connect/disconnect and <code>replayAdded</code> update it; loading, empty, error, and permission states are covered by tests.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-002</td>
+<td>Replay</td>
+<td>Replay playback and timeline</td>
+<td>Loads replay data into the game renderer with play/pause, speed, skip-empty, step, and seek controls.</td>
+<td>Downloaded replay bytes are stored, but no parser/player/timeline or renderer replay mode was found.</td>
+<td>Missing</td>
+<td><code>packages/datatrice/src/api/SessionResponseImpl.ts</code>: replay download response; <code>packages/datatrice/src/store/server/server.selectors.ts</code>: <code>getDownloadedReplay</code>; negative search across Webatrice features, game renderer, routes, tests, and flags</td>
+<td><code>cockatrice/src/interface/widgets/replay/replay_widget.cpp</code>: <code>ReplayWidget</code>; <code>replay_timeline_widget.cpp</code>: <code>ReplayTimelineWidget</code>; <code>cockatrice/src/interface/widgets/tabs/tab_game.cpp</code>: <code>TabGame::createReplayDock</code></td>
+<td>Users cannot review past games, a major learning and dispute-resolution workflow.</td>
+<td>P1</td>
+<td>Replay event decoding, deterministic game-state reconstruction, renderer integration.</td>
+<td>Define a replay adapter and a read-only game playback mode, then add timeline controls.</td>
+<td>A downloaded known fixture renders deterministically; play, pause, speed, step, seek, and end-of-replay work and have integration tests.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-003</td>
+<td>Replay</td>
+<td>Local replay files and library</td>
+<td>Opens <code>.cor</code> directly and manages a local replay directory with watch, rename, folders, and delete.</td>
+<td>No <code>.cor</code> file picker/import, local replay library, or export path was found.</td>
+<td>Missing</td>
+<td>Negative search across <code>packages/webatrice</code>, <code>packages/datatrice</code>, <code>packages/sockatrice</code>, tests, routes, and file-import surfaces</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: <code>MainWindow::actWatchReplay</code>; <code>cockatrice/src/interface/widgets/tabs/tab_replays.cpp</code>: local <code>QFileSystemModel</code> actions</td>
+<td>Existing Cockatrice replay archives cannot be used in the browser.</td>
+<td>P2</td>
+<td><code>.cor</code> decoding, browser file APIs, persistence policy.</td>
+<td>Add file-open import after the replay decoder, then optionally persist library metadata in IndexedDB.</td>
+<td>A user can choose a valid <code>.cor</code>, receive a useful invalid-file error, play it without upload, and remove persisted metadata.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-004</td>
+<td>Replay</td>
+<td>Download, deletion, retention lock, and share codes</td>
+<td>Downloads server matches, deletes them, toggles expiration lock, gets a code, and submits a code.</td>
+<td>All six session command functions and state transitions exist, but no controls expose them.</td>
+<td>Partial</td>
+<td><code>packages/sockatrice/src/commands/session/</code>: <code>replayDownload</code>, <code>replayDeleteMatch</code>, <code>replayModifyMatch</code>, <code>replayGetCode</code>, <code>replaySubmitCode</code>; <code>sessionCommands-simple.spec.ts</code>; <code>packages/datatrice/src/api/SessionResponseImpl.ts</code></td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_replays.cpp</code>: <code>TabReplays::actDownload</code>; <code>RemoteReplayList_TreeWidget</code> modify/delete/code handlers</td>
+<td>Protocol investment is stranded and replay sharing/retention is unavailable.</td>
+<td>P2</td>
+<td>LONG-001 UI and permission/error design.</td>
+<td>Add row actions and a share-code dialog to the Replays screen.</td>
+<td>Each action sends the expected command, updates state only on success, exposes errors, confirms destructive deletion, and is permission-tested.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-005</td>
+<td>Local play</td>
+<td>Local/offline game</td>
+<td>Configures one to eight seats and starting life, then runs local clients against an in-process local server.</td>
+<td>No local server, offline rules engine, seat setup, route, test, flag, or alternate workflow was found.</td>
+<td>Missing</td>
+<td>Negative search across all three Webatrice packages for local server, single-player, offline game, local seats, and create-game alternates</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: <code>MainWindow::startLocalGame</code>; <code>cockatrice/src/interface/widgets/dialogs/dlg_local_game_options.cpp</code>: <code>DlgLocalGameOptions</code>; <code>libcockatrice_network/libcockatrice/network/server/local/local_server.h</code>: <code>LocalServer</code></td>
+<td>Users cannot goldfish, test, or play without a remote server.</td>
+<td>P1</td>
+<td>Browser-compatible server semantics and authoritative local state; multi-seat UX.</td>
+<td>Start with a single-browser local practice mode that reuses game components behind a transport adapter.</td>
+<td>A user creates an offline game, controls configured local seats, reloads/restores or intentionally discards it, and no network connection is attempted.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-006</td>
+<td>Logs</td>
+<td>Moderator log-history search</td>
+<td>Filters room/game/chat history by identity, network, game, text, time window, and result limit.</td>
+<td>Auth/mod guards, request hook, filters, and result tabs exist; time-window and configurable-limit controls are absent and the hook fixes the limit at 1000.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/features/logs/Logs.tsx</code>: <code>Logs</code>; <code>useLogs.ts</code>: <code>onSubmit</code>; <code>LogSearchForm.tsx</code>: <code>LogSearchForm</code>; <code>LogResults.tsx</code>: <code>LogResults</code>; associated specs</td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_logs.cpp</code>: <code>TabLog::getClicked</code>, <code>Command_ViewLogHistory</code></td>
+<td>Staff can investigate most history, but cannot efficiently bound expensive or time-sensitive searches.</td>
+<td>P3</td>
+<td>Confirm server-supported time semantics and operational limits.</td>
+<td>Add time-window and maximum-result inputs with safe defaults and validation.</td>
+<td>The request includes both values, invalid ranges are rejected, server errors display, and room/game/chat results remain accessible.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-007</td>
+<td>Diagnostics</td>
+<td>Client debug-log viewer</td>
+<td>Shows the live client logger buffer and lets users copy it or clear it on close.</td>
+<td>No support/debug log viewer or downloadable diagnostic bundle was found; diagnostics remain browser-console oriented.</td>
+<td>Missing</td>
+<td>Negative search across UI, routes, logger/console utilities, tests, and settings</td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_view_log.cpp</code>: <code>DlgViewLog</code>, <code>copyLogToClipboard</code>, <code>clearLog</code></td>
+<td>Support requests are harder for nontechnical users to diagnose.</td>
+<td>P3</td>
+<td>Privacy/redaction policy and bounded client logging.</td>
+<td>Add an opt-in, redacted diagnostics panel with copy/download.</td>
+<td>The panel captures bounded app logs, excludes credentials/chat by policy, states its retention, and exports a support-ready bundle.</td>
+<td>Static negative search; medium-high confidence.</td>
+</tr>
+<tr>
+<td>LONG-008</td>
+<td>Settings</td>
+<td>General preference surface and persistence</td>
+<td>Searchable settings span startup, server, paths, interface, card sources, storage, chat, sound, and shortcuts.</td>
+<td>The Settings route renders only Shortcuts; the persisted model contains only auto-connect, inverted coordinates, and shortcut overrides.</td>
+<td>Missing</td>
+<td><code>packages/webatrice/src/features/settings/Settings.tsx</code>: <code>Settings</code>; <code>packages/webatrice/src/types/settings.ts</code>: <code>Setting</code>; <code>packages/webatrice/src/hooks/useSettings.ts</code>: <code>useSettings</code></td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_settings.cpp</code>: <code>DlgSettings</code>; <code>cockatrice/src/interface/widgets/settings_page/</code> page classes</td>
+<td>Users cannot tailor common behavior, and future preferences lack a coherent discoverable home.</td>
+<td>P2</td>
+<td>Decide web-relevant settings and migration/versioning strategy.</td>
+<td>Add categorized settings infrastructure, beginning with already-modeled auto-connect and coordinate inversion.</td>
+<td>Settings persist per browser, defaults and reset are explicit, migrations preserve existing shortcuts, and each option changes documented behavior.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-009</td>
+<td>Settings</td>
+<td>Keyboard shortcut editor</td>
+<td>Searchable editor covers application, room, deck, game, and replay actions, including reset/clear.</td>
+<td>Searchable grouped editor supports edit, conflict detection, reset/remove, and persisted overrides, but covers implemented web actions and deliberately avoids browser-reserved keys.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/feature-widgets/shortcuts/</code>: <code>ShortcutsTab</code>, <code>ShortcutsRow</code>, <code>SequenceEdit</code>, <code>defaults.ts</code>, <code>useShortcutsPersistence</code>; shortcut reducer/hook specs</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/shortcut_settings_page.cpp</code>: <code>ShortcutSettingsPage</code>; Cockatrice shortcut settings/actions</td>
+<td>Strong foundation, but replay/editor/global workflows cannot yet reach Cockatrice breadth.</td>
+<td>P1</td>
+<td>Missing features from other rows; browser key constraints.</td>
+<td>Add shortcuts alongside each newly implemented workflow and document reserved-key substitutions.</td>
+<td>Every user action intended for keyboard use is discoverable, editable, conflict-checked, persisted, resettable, and covered by dispatch tests.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-010</td>
+<td>Settings</td>
+<td>Interface and gameplay preferences</td>
+<td>Configures confirmations, animations, card/table/hand layout, counters, replay buffer, editor/storage behavior, and other interactions.</td>
+<td>No comparable preference controls were found beyond shortcut overrides and two unexposed persisted booleans.</td>
+<td>Missing</td>
+<td><code>packages/webatrice/src/types/settings.ts</code>: <code>Setting</code>; negative search through Settings, feature settings, reducers, flags, and tests</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/user_interface_settings_page.cpp</code>: <code>UserInterfaceSettingsPage</code>; <code>appearance_settings_page.cpp</code>: <code>AppearanceSettingsPage</code></td>
+<td>Fixed interaction choices reduce comfort and can impede established player workflows.</td>
+<td>P2</td>
+<td>Select web-relevant subset; avoid duplicating browser preferences.</td>
+<td>Inventory high-value options with W2, then add only behavior-backed controls.</td>
+<td>Each exposed preference has an immediate preview or clear description, persists, resets, and is exercised in the owning feature's tests.</td>
+<td>Static negative search; medium-high confidence because detailed game settings overlap W2.</td>
+</tr>
+<tr>
+<td>LONG-011</td>
+<td>Settings</td>
+<td>Chat preferences, alerts, and macros</td>
+<td>Configures mentions/completion, PM filtering, history, alert words/colors, desktop alerts, and in-game message macros.</td>
+<td>Chat works, but no preference or macro editor was found.</td>
+<td>Missing</td>
+<td>Negative search across Settings, chat/player features, state, tests, and flags; <code>packages/webatrice/src/features/player/PrivateMessageNotifier.tsx</code> only provides a fixed PM toast path</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/messages_settings_page.cpp</code>: <code>MessagesSettingsPage</code></td>
+<td>Power users lose repeatable messages and control over interruptions/filtering.</td>
+<td>P2</td>
+<td>Moderation implications for filters; macro shortcut integration.</td>
+<td>Add notification and chat-preference sections, then a bounded macro editor.</td>
+<td>Preferences alter chat behavior, macros are editable and shortcut-addressable, and defaults preserve current behavior.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-012</td>
+<td>Appearance</td>
+<td>Themes, palette, and table presentation</td>
+<td>Selects theme, Light/Dark/System palette, Qt style, backgrounds, fonts, rounded cards, scale, and table/playmat layout.</td>
+<td>A polished but fixed dark token palette exists; no theme selector or table/playmat/background preference was found.</td>
+<td>Divergent</td>
+<td><code>packages/webatrice/src/styles/tokens.css</code>: dark-only token declaration; negative search through Settings, styles, themes, state, and tests</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/appearance_settings_page.cpp</code>: <code>AppearanceSettingsPage</code>; <code>cockatrice/src/interface/theme_manager.cpp</code>: <code>ThemeManager</code></td>
+<td>Users cannot choose light/system modes or adapt contrast and table presentation.</td>
+<td>P2</td>
+<td>Tokenize remaining hard-coded colors/assets; contrast targets; theme persistence.</td>
+<td>Implement Light, Dark, and System first, then evaluate table customization separately.</td>
+<td>All palettes meet agreed contrast checks, follow system changes, persist explicit choice, and produce no unreadable game states.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-013</td>
+<td>Sound</td>
+<td>Sound themes, enable/mute, volume, and test</td>
+<td>Enables sound, selects a theme, tests system sounds, and changes master volume.</td>
+<td>No sound engine, audio assets, playback calls, or sound settings were found.</td>
+<td>Missing</td>
+<td>Negative search for production audio APIs/assets/settings across Webatrice packages and public assets</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/sound_settings_page.cpp</code>: <code>SoundSettingsPage</code>; <code>cockatrice/src/client/sound_engine.cpp</code>: <code>SoundEngine</code>; <code>cockatrice/sounds/</code></td>
+<td>Players receive no nonvisual cue for important game/chat events.</td>
+<td>P2</td>
+<td>Browser autoplay restrictions, event taxonomy, accessible defaults, asset licensing.</td>
+<td>Add opt-in event sounds with mute and volume before theme packs.</td>
+<td>Sound starts only after user activation, mute/volume persist, important events map once, and visual cues remain equivalent.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-014</td>
+<td>Notifications</td>
+<td>Configurable desktop and in-app notifications</td>
+<td>Per-event settings cover mentions, PMs, game/room events, and desktop/taskbar alerts.</td>
+<td>Incoming PMs can trigger an accessible in-app toast; no browser desktop notification integration or per-event preferences were found.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/features/player/PrivateMessageNotifier.tsx</code>: <code>PrivateMessageNotifier</code>; <code>packages/webatrice/src/components/Toast/Toast.tsx</code>: <code>Toast</code>; negative <code>Notification</code> API/settings search</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/messages_settings_page.cpp</code>: notification controls; <code>user_interface_settings_page.cpp</code>: taskbar notification controls</td>
+<td>Users may miss events when the tab is backgrounded and cannot tune interruption levels.</td>
+<td>P2</td>
+<td>Browser permission lifecycle, background-tab support, privacy, event taxonomy.</td>
+<td>Add preference-controlled in-app events, then request browser notification permission only from an explicit action.</td>
+<td>Users choose event types; denied permission degrades cleanly; foreground duplicate alerts are suppressed; preferences persist.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-015</td>
+<td>Storage</td>
+<td>Cache, file-path, and storage controls</td>
+<td>Configures data paths plus network/file/memory image caches, size, TTL, naming, and clearing.</td>
+<td>IndexedDB and Scryfall caching are browser-managed; no quota, clear, cache-age, or storage-status UI was found.</td>
+<td>Divergent</td>
+<td><code>packages/webatrice/src/services/dexie/</code>; <code>packages/webatrice/src/services/ScryfallService.ts</code>; negative Settings/storage-control search</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/storage_settings_page.cpp</code>: <code>StorageSettingsPage</code>; <code>general_settings_page.cpp</code>: path settings</td>
+<td>Browser users need different controls, especially storage usage and recovery, rather than desktop paths.</td>
+<td>P3</td>
+<td>Browser quota variability and safe separation of decks/settings/card cache.</td>
+<td>Add storage status and targeted clear/rebuild actions, not filesystem path settings.</td>
+<td>Users can see approximate usage and separately clear regenerable card/image cache without deleting decks, account settings, or shortcuts.</td>
+<td>Static and inferred browser divergence; medium-high confidence.</td>
+</tr>
+<tr>
+<td>LONG-016</td>
+<td>Localization</td>
+<td>Localized UI and language selection</td>
+<td>Offers a broad set of Qt translation catalogs and a general language preference.</td>
+<td>i18next/ICU and a language dropdown exist, but only four locales are exposed, locale folder names are inconsistent, and visible hard-coded English remains.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/i18n.ts</code>; <code>components/LanguageDropdown/LanguageDropdown.tsx</code>: <code>LanguageDropdown</code>; <code>types/languages.ts</code>: <code>Language</code>; <code>public/locales/</code>; hard-coded labels in <code>feature-wrappers/layout/useLeftNav.ts</code> and account/moderation components</td>
+<td><code>cockatrice/src/interface/widgets/settings_page/general_settings_page.cpp</code>: language control; <code>cockatrice/translations/cockatrice_*.ts</code></td>
+<td>Non-English users encounter incomplete or unreachable translations.</td>
+<td>P2</td>
+<td>Translation ownership, catalog completeness, locale-code normalization, fallback policy.</td>
+<td>Normalize locale IDs, expose only completeness-qualified catalogs, and remove hard-coded user-facing strings.</td>
+<td>Locale switching loads the intended catalog without reload, fallback is deterministic, route/nav/account/moderation strings are translated, and missing-key checks run in CI.</td>
+<td>Static; runtime loading unverified; high confidence on exposed-list gap.</td>
+</tr>
+<tr>
+<td>LONG-017</td>
+<td>Accessibility</td>
+<td>Keyboard, focus, semantics, and assistive technology</td>
+<td>Qt actions/mnemonics, label buddies, and shortcut editing provide desktop keyboard affordances.</td>
+<td>Dialog/tab/live-region semantics and broad shortcuts exist, but keyboard drag tests are skipped and several mouse-first/icon-only interactions remain.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/dialogs/DialogShell/DialogShell.tsx</code>: <code>DialogShell</code>; dialog specs; <code>components/Toast/Toast.tsx</code>; <code>features/game/Game.dragdrop.spec.tsx</code>: skipped keyboard-sensor suite; shortcut widgets</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: mnemonic <code>QAction</code>s; <code>cockatrice/src/interface/widgets/settings_page/shortcut_settings_page.cpp</code>; <code>dlg_local_game_options.cpp</code>: label buddies</td>
+<td>Some game and context actions may be inaccessible without a pointer; compliance is unverified.</td>
+<td>P1</td>
+<td>Define supported assistive-tech/browser matrix; unblock deterministic drag tests.</td>
+<td>Audit keyboard paths and accessible names, then enable/fix keyboard drag coverage before adding new gesture-only UI.</td>
+<td>All core workflows are keyboard reachable with visible focus and names; dialogs trap/restore focus; drag alternatives pass; axe/manual screen-reader checks are documented.</td>
+<td>Static plus test-defined, not executed; medium confidence on runtime behavior.</td>
+</tr>
+<tr>
+<td>LONG-018</td>
+<td>Account</td>
+<td>Registration, activation, and password recovery</td>
+<td>Registers accounts and completes forgot-password request, challenge, and reset flows.</td>
+<td>Registration, activation, reset request, and reset completion dialogs are wired from login with commands and form tests.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/features/login/Login.tsx</code>: <code>Login</code>; <code>useLogin.ts</code>; registration, activation, request-reset, and reset dialogs/specs; Sockatrice auth commands</td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_register.cpp</code>: <code>DlgRegister</code>; <code>dlg_forgot_password_request.cpp</code>, <code>dlg_forgot_password_challenge.cpp</code>, <code>dlg_forgot_password_reset.cpp</code></td>
+<td>Low-frequency account recovery is available in both clients.</td>
+<td>P1</td>
+<td>Runtime coverage for email-dependent activation/recovery.</td>
+<td>Extend the local-server harness or a safe fake-mail boundary to cover activation and reset.</td>
+<td>A test account can register/activate, request a reset, complete it, and sign in; errors remain actionable.</td>
+<td>High for registration/login, observed against real Servatrice in Node and Chromium; activation and password recovery remain static/test-defined.</td>
+</tr>
+<tr>
+<td>LONG-019</td>
+<td>Account</td>
+<td>Edit profile, password, and avatar</td>
+<td>Opens functional self-edit dialogs and sends edit/password/avatar commands.</td>
+<td>Account renders Edit, Change Password, and Change Avatar affordances without handlers; protocol and response support already exist.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/features/account/Account.tsx</code>: inert account action buttons; <code>packages/sockatrice/src/commands/session/accountEdit.ts</code>, <code>accountPassword.ts</code>, <code>accountImage.ts</code>; <code>packages/datatrice/src/api/SessionResponseImpl.ts</code></td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_info_box.cpp</code>: edit actions; <code>cockatrice/src/interface/widgets/dialogs/dlg_edit_user.cpp</code>, <code>dlg_edit_password.cpp</code>, <code>dlg_edit_avatar.cpp</code></td>
+<td>The UI promises changes users cannot make, including security-sensitive password maintenance.</td>
+<td>P1</td>
+<td>Form validation, avatar constraints/preview, server error mapping.</td>
+<td>Wire password first, then profile/avatar dialogs to existing commands; hide actions until functional if staged.</td>
+<td>Each button opens a validated form, success refreshes account state, failure preserves input and explains the error, and password fields never persist/log.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-020</td>
+<td>Users</td>
+<td>Buddy and ignore management</td>
+<td>Adds/removes buddies and ignored users from account and user contexts.</td>
+<td>Account lists and user action menus add/remove both relationships through Sockatrice commands and Datatrice state.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/features/account/Account.tsx</code>; <code>components/UserDisplay/UserActionsMenu.tsx</code>: <code>UserActionsMenu</code>; <code>useUserDisplay.ts</code>; buddy/ignore command and reducer tests</td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_context_menu.cpp</code>: buddy/ignore actions; <code>cockatrice/src/interface/widgets/tabs/tab_account.cpp</code>: account lists</td>
+<td>Core social filtering is available.</td>
+<td>P1</td>
+<td>Server-backed runtime was not checked.</td>
+<td>Preserve behavior and add a cross-surface integration test.</td>
+<td>Add/remove updates every visible list/menu consistently, survives reconnect, and exposes server errors.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-021</td>
+<td>Users</td>
+<td>User details and private chat</td>
+<td>Opens user information and direct chat from multiple user contexts.</td>
+<td>Player page, user action menus, private chat, and incoming-PM notification provide the workflow.</td>
+<td>Complete</td>
+<td><code>packages/webatrice/src/features/player/Player.tsx</code>: <code>Player</code>; <code>PrivateChat.tsx</code>: <code>PrivateChat</code>; <code>components/UserDisplay/UserActionsMenu.tsx</code>; <code>PrivateMessageNotifier.tsx</code></td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_context_menu.cpp</code>: details/chat actions; <code>cockatrice/src/interface/widgets/tabs/tab_message.cpp</code></td>
+<td>Users can inspect and contact peers outside room chat.</td>
+<td>P1</td>
+<td>Runtime permission/error states were not checked.</td>
+<td>Keep parity while consolidating duplicate user-action implementations.</td>
+<td>The same details/chat action behaves consistently from room, game, account, and player surfaces with unread/error coverage.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-022</td>
+<td>Users</td>
+<td>Show a user's current games</td>
+<td>Requests and displays games involving the selected user in a game selector.</td>
+<td>No user-games action or result surface was found in user menus or the Player page.</td>
+<td>Missing</td>
+<td><code>packages/webatrice/src/components/UserDisplay/UserActionsMenu.tsx</code>; <code>packages/webatrice/src/features/player/Player.tsx</code>; negative command/event/store/test/flag search for games-of-user</td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_context_menu.cpp</code>: games-of-user request/result handlers and <code>GameSelector</code></td>
+<td>Users and staff cannot quickly find a friend's or subject's game.</td>
+<td>P2</td>
+<td>Confirm current protocol support and privacy/permission behavior.</td>
+<td>Add the protocol path if absent, then a Player-page games section or action dialog.</td>
+<td>Authorized users can list/join/watch eligible games; hidden/ineligible games never leak; empty/error states are explicit.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-023</td>
+<td>Safety</td>
+<td>Report a user and track own reports</td>
+<td>Captures category, game ID, description, and optional chat context; users view report status/details and add comments.</td>
+<td>No reporting UI, report protocol commands, state, tests, flag, or alternate workflow was found.</td>
+<td>Missing</td>
+<td>Negative search across Webatrice routes, components, Sockatrice commands/events, Datatrice state, tests, and feature flags for report-user and my-reports flows</td>
+<td><code>cockatrice/src/interface/widgets/dialogs/dlg_report_user.cpp</code>: <code>DlgReportUser</code>; <code>dlg_my_reports.cpp</code>: <code>DlgMyReports</code>; <code>user_context_menu.cpp</code>: report action</td>
+<td>Users lack an in-product safety escalation and follow-up path.</td>
+<td>P1</td>
+<td>Protocol version/server deployment, abuse taxonomy, privacy and evidence retention.</td>
+<td>Implement report submission from user contexts, then a My Reports status/comment screen.</td>
+<td>Reports validate required fields, attach only user-approved context, return a reference/status, prevent duplicate submission, and support follow-up without exposing staff-only data.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-024</td>
+<td>Moderation</td>
+<td>Warn, ban, histories, notes, roles, and kick</td>
+<td>Staff actions are broadly available from user contexts and moderation surfaces, independent of a live game.</td>
+<td>Most commands and dialogs exist in the live-game PlayerList, with basic warn/ban on Player; discoverability and non-game staff workflow are incomplete.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/features/game/components/right-sidebar/PlayerList/PlayerListContextMenu.tsx</code>, <code>PlayerListDialogs.tsx</code>, <code>PlayerList.tsx</code>; <code>features/player/usePlayer.ts</code>; Sockatrice moderator commands and tests</td>
+<td><code>cockatrice/src/interface/widgets/server/user/user_context_menu.cpp</code>: staff actions; <code>cockatrice/src/interface/widgets/tabs/tab_moderation.cpp</code>: <code>TabModeration</code></td>
+<td>Staff can act during games but have a fragmented workflow for users found elsewhere.</td>
+<td>P3</td>
+<td>Role/permission matrix, duplicated action state, missing administration route.</td>
+<td>Extract a shared staff user-action panel and expose it from Player and Administration surfaces.</td>
+<td>Identical role gates, validation, confirmations, histories, notes, errors, and audit context apply from every supported entry point.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-025</td>
+<td>Moderation</td>
+<td>Report review and case management</td>
+<td>Lists and filters reports, assigns staff, changes status, comments, shows stats, and opens related replay/game/user context.</td>
+<td>No report-review protocol/UI/state was found.</td>
+<td>Missing</td>
+<td>Negative search across routes, Sockatrice moderator/admin commands, Datatrice response/state, components, tests, and flags</td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_report.cpp</code>: <code>TabReport</code> list/detail/assignment/status/comment/replay handlers</td>
+<td>Safety reports cannot be triaged in Webatrice, even if LONG-023 is added.</td>
+<td>P3</td>
+<td>Report protocol support, staff roles, audit/retention policy, replay dependency.</td>
+<td>Model report state/commands, then add a permission-gated case queue and detail screen.</td>
+<td>Authorized staff can filter, claim, comment, change status, inspect allowed evidence, and all mutations handle stale cases and errors safely.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-026</td>
+<td>Moderation</td>
+<td>User investigation and remediation</td>
+<td>Searches accounts and shows alts, sessions, staff logins, status/counts; resets passwords and removes avatars.</td>
+<td>No equivalent investigation route, commands, state, or tests were found for these newer workflows.</td>
+<td>Missing</td>
+<td>Negative search across administration/player/log routes, Sockatrice moderator commands, Datatrice, tests, and flags for alts, sessions, staff logins, reset-user-password, and avatar removal</td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_moderation.cpp</code>: <code>TabModeration</code>; moderator protocol commands used by its investigation/reset/remove handlers</td>
+<td>Specialized investigations require the desktop client.</td>
+<td>P3</td>
+<td>Protocol/version alignment, highly sensitive permissions/data handling, audit requirements.</td>
+<td>Add only after an explicit role/privacy threat model; begin with read-only account search.</td>
+<td>Every field/action is least-privilege gated, access is auditable, sensitive data is minimized, and destructive remediation requires confirmation and server acknowledgment.</td>
+<td>Static negative search; high confidence at audited baselines.</td>
+</tr>
+<tr>
+<td>LONG-027</td>
+<td>Administration</td>
+<td>Server message, shutdown, config reload, lock, activation, and replay access</td>
+<td>Dedicated Admin tab performs server operations and selected moderator account/replay operations.</td>
+<td>Admin/moderator command functions and responses exist for several operations, and the nav advertises Administration, but no route/screen exposes them; lock controls were not found.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/feature-wrappers/layout/useLeftNav.ts</code>: <code>MODERATOR_OPTIONS</code>; <code>AppShellRoutes.tsx</code>; <code>packages/sockatrice/src/commands/admin/</code>: <code>updateServerMessage</code>, <code>shutdownServer</code>, <code>reloadConfig</code>, <code>adjustMod</code>; <code>commands/moderator/</code>: <code>forceActivateUser</code>, <code>grantReplayAccess</code></td>
+<td><code>cockatrice/src/interface/widgets/tabs/tab_admin.cpp</code>: <code>TabAdmin</code> update/shutdown/reload/grant/activate/lock handlers</td>
+<td>Administrators must retain Cockatrice for server operations; a dead nav destination is misleading.</td>
+<td>P3</td>
+<td>Permission matrix, high-risk confirmation UX, server capability negotiation, audit logging.</td>
+<td>Either remove/disable the nav item until ready or implement a capability-gated Administration route, starting read-only/status then low-risk mutations.</td>
+<td>Unauthorized users never see controls; each mutation shows exact target/impact, requires appropriate confirmation, handles timeout/error, and records server acknowledgment.</td>
+<td>Static; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-028</td>
+<td>Card data</td>
+<td>Manual Oracle/card-data import</td>
+<td>Supports database reload plus custom set/card/token ingestion and management.</td>
+<td>Drag/drop/file selection imports card, token, and spoiler XML, reviews it, and persists normalized data to Dexie.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/feature-widgets/card-import/CardImportForm.tsx</code>: <code>CardImportForm</code>; <code>useCardImportForm.ts</code>; <code>LocalOracleImportService.ts</code>; parser/service specs; <code>services/dexie/DexieSchemas/v2.schema.ts</code></td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: card-database actions; custom set/card/token dialogs and loaders</td>
+<td>Users can bootstrap data, but cannot fully manage or repair imported content.</td>
+<td>P2</td>
+<td>Define replacement/merge/version semantics and large-file limits.</td>
+<td>Harden import status, validation, rollback, and data-summary UI before adding editors.</td>
+<td>Valid files import transactionally; invalid/partial files do not corrupt prior data; source/version/counts display; re-import behavior is explicit and tested.</td>
+<td>Static plus test-defined, not executed; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-029</td>
+<td>Card data</td>
+<td>Database/spoiler update and artwork source management</td>
+<td>Checks/downloads card database and spoiler updates; configures source URLs, priority, on-demand images, and update paths.</td>
+<td>Scryfall lookup/cache provides a browser-native fallback, but no update status, source priority, spoiler updater, or artwork-source preferences were found.</td>
+<td>Partial</td>
+<td><code>packages/webatrice/src/services/ScryfallService.ts</code>; <code>packages/webatrice/src/features/decks/cardLookup.ts</code>; negative settings/update/source-management search</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: card update actions; <code>cockatrice/src/interface/widgets/settings_page/deck_editor_settings_page.cpp</code>: source and download controls</td>
+<td>Card freshness is less transparent and users cannot diagnose or choose sources.</td>
+<td>P2</td>
+<td>Decide whether server, bundled, Scryfall, or imported data is authoritative; API/rate-limit policy.</td>
+<td>Add card-data provenance/freshness status and a safe refresh/rebuild action before exposing advanced sources.</td>
+<td>The UI states active source/version/last refresh, refresh handles offline/rate-limit failures without data loss, and fallback ordering is deterministic and tested.</td>
+<td>Static; high confidence on missing controls, runtime freshness unverified.</td>
+</tr>
+<tr>
+<td>LONG-030</td>
+<td>Card data</td>
+<td>Set, custom card/token, and preferred-art management</td>
+<td>Enables/disables sets, adds custom sets/cards, edits tokens, manages folders, and selects art behavior.</td>
+<td>Imported sets/tokens are stored, but no management/editor/preferred-art surface was found.</td>
+<td>Missing</td>
+<td><code>packages/webatrice/src/services/dexie/DexieSchemas/v2.schema.ts</code>; negative search across card-import UI, deck/card features, settings, state, and tests</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: manage-sets/custom-set/custom-card/edit-token actions; related card-database dialogs</td>
+<td>Custom-format communities cannot curate their data fully in Webatrice.</td>
+<td>P2</td>
+<td>Data-edit schema, conflict identity, image storage, import/export portability.</td>
+<td>Start with read-only set inventory and enable/disable, then scoped custom content editing/export.</td>
+<td>Users can see provenance, toggle eligible sets, create/edit/export custom entries without mutating upstream records, and resolve identity conflicts explicitly.</td>
+<td>Static negative search; high confidence.</td>
+</tr>
+<tr>
+<td>LONG-031</td>
+<td>Updates</td>
+<td>Client version and update checks</td>
+<td>Selects a release channel and performs startup/manual client-update checks with an update dialog.</td>
+<td>Displays build version but relies on web deployment; no service-worker/client-update workflow was found.</td>
+<td>Divergent</td>
+<td><code>packages/webatrice/src/hooks/useVersion.ts</code>: <code>useVersion</code>; Login version display; negative updater/service-worker/PWA search</td>
+<td><code>cockatrice/src/client/network/update/client/client_update_checker.cpp</code>: <code>ClientUpdateChecker</code>; <code>release_channel.cpp</code>: <code>ReleaseChannel</code>; <code>cockatrice/src/interface/window_main.cpp</code>: update actions</td>
+<td>Desktop-style downloads are unnecessary, but stale-tab/version-skew handling remains undefined.</td>
+<td>P3</td>
+<td>Hosting/cache strategy and protocol compatibility policy.</td>
+<td>Define deployed-version freshness behavior, optionally prompt for reload when a newer build is detected.</td>
+<td>A stale client detects incompatible/new deployment safely, preserves recoverable work, offers reload, and never enters an update loop.</td>
+<td>Static and inferred deployment divergence; medium confidence.</td>
+</tr>
+<tr>
+<td>LONG-032</td>
+<td>Extensibility</td>
+<td>Plugin discovery and management</td>
+<td>Adds a Qt <code>plugins</code> library path at startup, but no first-class user plugin workflow was found.</td>
+<td>No client plugin loader or management UI was found.</td>
+<td>Unverified</td>
+<td>Negative search across Webatrice packages, build config, routes, settings, tests, and flags</td>
+<td><code>cockatrice/src/main.cpp</code>: Qt library-path setup; negative search for end-user plugin management</td>
+<td>No parity gap is established until “plugins” is defined as an actual Cockatrice user capability.</td>
+<td>P3</td>
+<td>Product definition and evidence of supported third-party workflow.</td>
+<td>Document plugin support as out of scope or identify a concrete supported Cockatrice workflow before scoring it.</td>
+<td>The parity matrix either cites a reproducible install/enable/use workflow or records that Qt runtime plugins are implementation detail, not product parity.</td>
+<td>Static; medium confidence.</td>
+</tr>
+<tr>
+<td>LONG-033</td>
+<td>Desktop integration</td>
+<td>Fullscreen, tray, folders, intents, status, and tips</td>
+<td>Exposes app fullscreen, tray/taskbar behavior, status/debug/settings folders, tips, single instance, and URL intent handling.</td>
+<td>Browser navigation/status exists, but these native shell actions have no direct equivalents; no installable PWA shell was found.</td>
+<td>Divergent</td>
+<td><code>packages/webatrice/src/AppShellRoutes.tsx</code>; connection/status components; negative tray, fullscreen-control, PWA, file-association, and tip-system search</td>
+<td><code>cockatrice/src/interface/window_main.cpp</code>: fullscreen/status/folder/tip actions; <code>cockatrice/src/single_instance_manager.cpp</code>; <code>cockatrice/src/interface/intents/</code></td>
+<td>Mostly low-impact native conveniences; selected web equivalents could improve re-entry and support.</td>
+<td>P3</td>
+<td>Browser security model and product decision on PWA/installability.</td>
+<td>Map needs, not controls: deep links and diagnostics are useful; native folders/tray may be non-goals.</td>
+<td>Each retained parity item has a web-native user outcome and test; desktop-only controls are explicitly documented as non-applicable.</td>
+<td>Static and inferred browser divergence; medium-high confidence.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recommended-planning-order">Recommended planning order</h2>
+<ol>
+<li>Resolve any <code>P0</code> deck/gameplay blockers and restore reliable connection/session recovery.</li>
+<li>Finish the visible protocol-backed <code>P1</code> workflows: account maintenance, server/room/chat failure feedback, server notices, deck persistence/validation, replay list/playback, and core game actions.</li>
+<li>Add browser-quality gates: Webatrice lint in CI, Chromium/Firefox/WebKit smoke coverage, error boundaries, accessibility checks, and reconnect e2e.</li>
+<li>Complete secondary parity and consolidate the large revamp components without changing their functional contract.</li>
+<li>Implement sensitive staff/admin workflows only after role, privacy, confirmation and audit requirements are explicit.</li>
+</ol>
+<p>UI/UX improvements should ship with the relevant parity row: visible disabled reasons, keyboard alternatives to drag/right-click, preserved failed drafts, progressive loading/error states, and web-native storage/update/notification outcomes. They should not displace missing capability of comparable impact.</p>
+</article>
+      <footer class="footer"><span>Generated from <a href="../cockatrice-parity-matrix.md">cockatrice-parity-matrix.md</a></span><span>Audited 24 August 2026 · self-contained · print-ready</span></footer>
+    </main>
+  </div>
+  <script>(() => {
+  const article = document.querySelector('.article');
+  const toc = document.querySelector('.toc-links');
+  const headings = [...article.querySelectorAll('h2, h3')];
+  headings.forEach((heading) => {
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    link.className = `depth-${heading.tagName === 'H2' ? 2 : 3}`;
+    toc.append(link);
+  });
+
+  const tocLinks = [...toc.querySelectorAll('a')];
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).at(-1);
+      if (!visible) return;
+      tocLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
+    }, { rootMargin: '-80px 0px -72% 0px', threshold: 0 });
+    headings.forEach((heading) => observer.observe(heading));
+  }
+
+  article.querySelectorAll('a[href$=".md"], a[href*=".md#"]').forEach((link) => {
+    link.setAttribute('href', link.getAttribute('href').replace('.md', '.html'));
+  });
+
+  article.querySelectorAll('table').forEach((table) => {
+    const shell = document.createElement('div');
+    shell.className = 'table-shell';
+    const headerCount = table.querySelectorAll('thead th').length;
+    if (headerCount > 6) shell.classList.add('wide');
+    table.parentNode.insertBefore(shell, table);
+    shell.append(table);
+  });
+
+  const badgeMap = {
+    Complete: 'status-complete', Partial: 'status-partial', Missing: 'status-missing',
+    Divergent: 'status-divergent', Unverified: 'status-unverified',
+    P0: 'priority-p0', P1: 'priority-p1', P2: 'priority-p2', P3: 'priority-p3',
+    Pass: 'result-pass', Fail: 'result-fail', 'Pass with warnings': 'result-warn'
+  };
+  document.querySelectorAll('td').forEach((cell) => {
+    const value = cell.textContent.trim().replace(/\*+/g, '');
+    if (badgeMap[value]) {
+      const badge = document.createElement('span');
+      badge.className = `badge ${badgeMap[value]}`;
+      badge.textContent = value;
+      cell.replaceChildren(badge);
+    }
+  });
+
+  const matrixTables = [...article.querySelectorAll('table')].filter((table) => {
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    return headers.length >= 14 && headers[0] === 'ID' && headers.includes('Status') && headers.includes('Priority');
+  });
+  if (matrixTables.length) setupMatrix(matrixTables);
+
+  function setupMatrix(tables) {
+    const rows = tables.flatMap((table) => {
+      table.classList.add('matrix-table', 'matrix-overview');
+      const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      return [...table.querySelectorAll('tbody tr')].map((row) => {
+        const cells = [...row.cells];
+        const status = cells[5].textContent.trim();
+        const priority = cells[9].textContent.trim();
+        row.dataset.status = status;
+        row.dataset.priority = priority;
+        row.dataset.search = row.textContent.toLocaleLowerCase();
+        row.classList.add(`row-${status.toLocaleLowerCase()}`);
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-label', `${cells[0].textContent.trim()}: ${cells[2].textContent.trim()}. Open details.`);
+        cells.forEach((cell, index) => cell.dataset.label = headers[index]);
+        row.addEventListener('click', (event) => {
+          if (event.target.closest('a, button')) return;
+          toggleDetails(row, headers);
+        });
+        row.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleDetails(row, headers);
+          }
+        });
+        return row;
+      });
+    });
+
+    const tools = document.createElement('div');
+    tools.className = 'matrix-tools';
+    tools.setAttribute('aria-label', 'Matrix filters');
+    tools.innerHTML = `
+      <input id="matrix-search" type="search" placeholder="Search ID, capability, evidence, or notes…" aria-label="Search matrix">
+      <select id="status-filter" aria-label="Filter by parity status"><option value="">All statuses</option>${['Complete','Partial','Missing','Divergent','Unverified'].map(v => `<option>${v}</option>`).join('')}</select>
+      <select id="priority-filter" aria-label="Filter by priority"><option value="">All priorities</option>${['P1','P2','P3'].map(v => `<option>${v}</option>`).join('')}</select>
+      <div class="view-toggle" aria-label="Matrix view">
+        <button type="button" class="active" data-view="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="full" aria-pressed="false">All fields</button>
+      </div>
+      <div class="matrix-count" aria-live="polite"></div>`;
+    matrixTables[0].closest('.table-shell').before(tools);
+
+    const search = tools.querySelector('#matrix-search');
+    const status = tools.querySelector('#status-filter');
+    const priority = tools.querySelector('#priority-filter');
+    const count = tools.querySelector('.matrix-count');
+    const applyFilters = () => {
+      closeDetails();
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const show = (!query || row.dataset.search.includes(query)) &&
+          (!status.value || row.dataset.status === status.value) &&
+          (!priority.value || row.dataset.priority === priority.value);
+        row.classList.toggle('is-filtered-out', !show);
+        if (show) shown++;
+      });
+      tables.forEach((table) => {
+        const visibleInGroup = [...table.querySelectorAll('tbody tr[role="button"]')]
+          .some((row) => !row.classList.contains('is-filtered-out'));
+        const shell = table.closest('.table-shell');
+        shell.classList.toggle('is-filtered-out', !visibleInGroup);
+        let heading = shell.previousElementSibling;
+        while (heading && heading.tagName !== 'H2') heading = heading.previousElementSibling;
+        heading?.classList.toggle('is-filtered-out', !visibleInGroup);
+      });
+      count.textContent = `Showing ${shown} of ${rows.length} planning items. Select a row for all evidence and acceptance details.`;
+    };
+    [search, status, priority].forEach((control) => control.addEventListener('input', applyFilters));
+    tools.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+      const overview = button.dataset.view === 'overview';
+      matrixTables.forEach((table) => table.classList.toggle('matrix-overview', overview));
+      tools.querySelectorAll('[data-view]').forEach((candidate) => {
+        const active = candidate === button;
+        candidate.classList.toggle('active', active);
+        candidate.setAttribute('aria-pressed', String(active));
+      });
+    }));
+    applyFilters();
+  }
+
+  function closeDetails() {
+    const open = document.querySelector('.detail-row');
+    if (!open) return;
+    open.previousElementSibling?.setAttribute('aria-expanded', 'false');
+    open.remove();
+  }
+
+  function toggleDetails(row, headers) {
+    const wasOpen = row.getAttribute('aria-expanded') === 'true';
+    closeDetails();
+    if (wasOpen) return;
+    const detail = document.createElement('tr');
+    detail.className = 'detail-row';
+    const cell = document.createElement('td');
+    cell.colSpan = row.cells.length;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'detail-close';
+    close.textContent = 'Close details';
+    close.addEventListener('click', (event) => { event.stopPropagation(); closeDetails(); row.focus(); });
+    cell.append(close);
+    const list = document.createElement('dl');
+    list.className = 'detail-grid';
+    [...row.cells].forEach((source, index) => {
+      const group = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = headers[index];
+      const definition = document.createElement('dd');
+      [...source.childNodes].forEach((node) => definition.append(node.cloneNode(true)));
+      group.append(term, definition);
+      list.append(group);
+    });
+    cell.append(list);
+    detail.append(cell);
+    row.after(detail);
+    row.setAttribute('aria-expanded', 'true');
+  }
+})();</script>
+</body>
+</html>

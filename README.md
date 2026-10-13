@@ -6,7 +6,7 @@ The Cockatrice web client — a React/TypeScript SPA that connects to a Servatri
 
 ![Application Architecture](architecture/simple.png?raw=true "Application Architecture")
 
-For the full set of diagrams (detailed layer map + command/response/event sequence) and the `npm run diagram` scripts that regenerate them, see [architecture/](architecture/). For prose — WebSocket layering, Redux store shape, test conventions — see [.github/instructions/root.instructions.md](.github/instructions/root.instructions.md).
+For the full set of diagrams (detailed layer map + command/response/event sequence) and the `npm run diagram` scripts that regenerate them, see [architecture/](architecture/). For prose — WebSocket layering, Redux store shape, and test conventions — start with [.github/instructions/webatrice.instructions.md](.github/instructions/webatrice.instructions.md), then use the scoped Sockatrice, Datatrice, store, game, transport, and testing files in the same directory.
 
 ## Stack
 
@@ -36,11 +36,12 @@ npm start
 ### Tests
 
 - `npm test` — one-shot Vitest run (unit specs)
-- `npm run test:watch` — Vitest in watch mode
+- `npm run -w @cockatrice/webatrice test:watch` — Webatrice Vitest in watch mode
 - `npm run test:integration` — integration specs via `vitest.integration.config.ts`
-- `npm run test:coverage` / `npm run test:integration:coverage` — the above with v8 coverage
+- `npm run -w @cockatrice/webatrice test:coverage` / `npm run -w @cockatrice/webatrice test:integration:coverage` — Webatrice unit/integration suites with v8 coverage
+- `npm run test:e2e` — build the workspaces and run Sockatrice plus Webatrice's real-Servatrice e2e suites (requires Docker; Webatrice also installs/uses Playwright Chromium)
 
-End-to-end tests live in the [Sockatrice](https://github.com/seavor/Sockatrice) repo, which vendors servatrice and runs the Playwright suite against a Webatrice dev server on `:5173`.
+End-to-end tests live in `packages/sockatrice/e2e/` and `packages/webatrice/e2e/`. They use the shared Docker stack under `docker/servatrice/`; Webatrice Playwright tests drive a production preview on `:4173`.
 
 ### Quality
 
@@ -63,5 +64,10 @@ Produced by `prebuild.js` on every `npm start` / `npm run build`. Don't edit the
 
 ## Further reading
 
-- [.github/instructions/root.instructions.md](.github/instructions/root.instructions.md) — architecture deep dive, conventions, and domain-knowledge invariants for working in this directory (the canonical AI-tool instruction surface for this package)
+- [.github/instructions/webatrice.instructions.md](.github/instructions/webatrice.instructions.md) — app architecture, conventions, and domain invariants; follow its links to the scoped package instructions
+- [docs/current-state.md](docs/current-state.md) — point-in-time architecture, validation, constraints, and technical-debt assessment
+- [docs/cockatrice-parity-matrix.md](docs/cockatrice-parity-matrix.md) — itemized Cockatrice functional-parity plan
+- [docs/agent-onboarding.md](docs/agent-onboarding.md) — verified setup, development, debugging, and validation guide
+- [docs/audit-limitations.md](docs/audit-limitations.md) — evidence boundaries, unresolved questions, and out-of-scope items
+- Desktop HTML reports: [current state](docs/html/current-state.html) · [parity matrix](docs/html/cockatrice-parity-matrix.html) · [agent onboarding](docs/html/agent-onboarding.html) · [audit limitations](docs/html/audit-limitations.html) (regenerate with `./docs/generate-html.ps1`)
 - [Vite docs](https://vite.dev/guide/) · [React docs](https://react.dev/) · [Vitest docs](https://vitest.dev/)

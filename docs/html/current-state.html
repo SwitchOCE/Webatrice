@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Architecture, validation results, runtime flows, constraints, and technical debt at the audited baseline.">
+  <title>Webatrice current-state assessment · Webatrice audit</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #162033;
+  --muted: #5c687b;
+  --faint: #8893a5;
+  --paper: #ffffff;
+  --canvas: #f2f5fa;
+  --line: #dce3ed;
+  --line-strong: #c8d2e0;
+  --navy: #101c35;
+  --navy-2: #182947;
+  --blue: #2563eb;
+  --blue-soft: #e8f0ff;
+  --green: #147a51;
+  --green-soft: #ddf5e9;
+  --amber: #9a5a08;
+  --amber-soft: #fff0ce;
+  --red: #b4232d;
+  --red-soft: #ffe1e3;
+  --pink: #a02f68;
+  --pink-soft: #fbe2ef;
+  --slate: #526176;
+  --slate-soft: #e9edf3;
+  --shadow: 0 20px 55px rgba(28, 43, 71, .10);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body { margin: 0; color: var(--ink); background: var(--canvas); line-height: 1.62; }
+a { color: #1758c7; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: #0b3e98; }
+
+.report-bar {
+  position: sticky; top: 0; z-index: 50; height: 64px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 max(24px, calc((100vw - 1540px) / 2));
+  color: #eaf1ff; background: rgba(16, 28, 53, .97); border-bottom: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 220px; color: white; text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(145deg,#69a6ff,#2563eb); font-weight: 900; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.brand-copy { line-height: 1.15; }
+.brand-copy strong { display: block; font-size: .9rem; letter-spacing: .02em; }
+.brand-copy span { color: #aebbd2; font-size: .72rem; }
+.report-nav { display: flex; align-items: center; gap: 5px; }
+.report-nav a { padding: 8px 10px; border-radius: 7px; color: #cbd6e9; text-decoration: none; font-size: .82rem; white-space: nowrap; }
+.report-nav a:hover, .report-nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.1); }
+.source-link { color: #dce8ff; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; padding: 7px 10px; text-decoration: none; font-size: .78rem; white-space: nowrap; }
+
+.shell { width: min(1540px, calc(100% - 48px)); margin: 34px auto 64px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; align-items: start; }
+.toc { position: sticky; top: 94px; max-height: calc(100vh - 120px); overflow: auto; padding: 18px 14px; color: var(--muted); }
+.toc-title { margin: 0 8px 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .11em; font-size: .68rem; font-weight: 800; }
+.toc a { display: block; padding: 6px 9px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: .78rem; line-height: 1.25; }
+.toc a.depth-3 { padding-left: 20px; color: #748094; font-size: .73rem; }
+.toc a:hover, .toc a.active { color: #194fae; border-left-color: var(--blue); background: var(--blue-soft); border-radius: 0 5px 5px 0; }
+
+.paper { min-width: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.hero { padding: 42px 48px 34px; color: white; background:
+  radial-gradient(circle at 88% 14%, rgba(91,148,255,.24), transparent 27%),
+  linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 72%, #1f3e70 100%); }
+.eyebrow { margin: 0 0 10px; color: #8fb9ff; font-size: .73rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.hero h1 { max-width: 990px; margin: 0; color: #fff; font-size: clamp(2rem, 3.2vw, 3.45rem); line-height: 1.06; letter-spacing: -.035em; }
+.hero-description { max-width: 820px; margin: 18px 0 0; color: #c7d3e7; font-size: 1.03rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 23px; color: #9fb0cb; font-size: .75rem; }
+.hero-meta strong { color: #e4ebf7; font-weight: 650; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; padding: 18px 48px; background: #f8faff; border-bottom: 1px solid var(--line); }
+.metric { min-height: 78px; padding: 13px 15px; border: 1px solid var(--line); border-left: 4px solid #5f82ba; border-radius: 9px; background: white; }
+.metric-value { display: block; color: var(--navy); font-size: 1.35rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+.metric-label { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.25; }
+.metric.good, .metric.complete { border-left-color: var(--green); }
+.metric.bad, .metric.missing { border-left-color: var(--red); }
+.metric.partial { border-left-color: #d18a13; }
+.metric.divergent { border-left-color: var(--pink); }
+.metric.unverified { border-left-color: var(--slate); }
+.metric.info { border-left-color: var(--blue); }
+
+.article { padding: 30px 48px 58px; }
+.article > h1:first-child { display: none; }
+.article > p:first-of-type, .article > p:nth-of-type(2) { color: var(--muted); font-size: .88rem; }
+h2 { margin: 48px 0 16px; padding-top: 3px; color: var(--navy); font-size: 1.48rem; line-height: 1.22; letter-spacing: -.015em; }
+h2::after { content: ""; display: block; width: 42px; height: 3px; margin-top: 10px; border-radius: 4px; background: var(--blue); }
+h3 { margin: 32px 0 10px; color: #233858; font-size: 1.08rem; line-height: 1.3; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.35rem; }
+li { margin: 6px 0; }
+strong { color: #101a2e; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+code { padding: .13em .38em; border: 1px solid #dbe3ee; border-radius: 5px; color: #274164; background: #f4f7fb; font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-size: .83em; overflow-wrap: anywhere; }
+pre { position: relative; overflow: auto; padding: 18px 20px; border: 1px solid #293b5d; border-radius: 10px; color: #dce7fb; background: #13213a; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); line-height: 1.55; }
+pre code { padding: 0; border: 0; color: inherit; background: transparent; overflow-wrap: normal; }
+blockquote { margin: 20px 0; padding: 14px 18px; border-left: 4px solid var(--blue); color: #3e526f; background: var(--blue-soft); }
+
+.table-shell { width: 100%; margin: 18px 0 26px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 10px; background: white; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; line-height: 1.42; }
+th { position: sticky; top: 0; z-index: 2; padding: 11px 12px; color: #eef4ff; background: #203554; border-right: 1px solid rgba(255,255,255,.13); text-align: left; vertical-align: bottom; font-size: .7rem; letter-spacing: .025em; }
+td { padding: 10px 12px; border-top: 1px solid var(--line); border-right: 1px solid #edf1f6; vertical-align: top; }
+tbody tr:nth-child(even) > td { background: #fafbfd; }
+tbody tr:hover > td { background: #eff5ff; }
+th:last-child, td:last-child { border-right: 0; }
+.table-shell.wide table { min-width: 1120px; }
+
+.badge { display: inline-flex; align-items: center; width: max-content; padding: 3px 8px; border: 1px solid currentColor; border-radius: 99px; font-weight: 800; font-size: .67rem; letter-spacing: .02em; white-space: nowrap; }
+.status-complete { color: var(--green); background: var(--green-soft); }
+.status-partial { color: var(--amber); background: var(--amber-soft); }
+.status-missing, .result-fail { color: var(--red); background: var(--red-soft); }
+.status-divergent { color: var(--pink); background: var(--pink-soft); }
+.status-unverified { color: var(--slate); background: var(--slate-soft); }
+.priority-p0, .priority-p1 { color: #a31824; background: #ffe0e3; }
+.priority-p2 { color: #8c5709; background: #fff0cf; }
+.priority-p3 { color: #42516a; background: #e9eef5; }
+.result-pass { color: var(--green); background: var(--green-soft); }
+.result-warn { color: var(--amber); background: var(--amber-soft); }
+
+.matrix-tools { position: sticky; top: 76px; z-index: 15; display: grid; grid-template-columns: minmax(220px,1.4fr) repeat(2,minmax(120px,.5fr)) auto; gap: 9px; align-items: center; margin: 18px 0 14px; padding: 12px; border: 1px solid #cbd8ea; border-radius: 10px; background: rgba(247,250,255,.97); box-shadow: 0 8px 22px rgba(27,45,74,.08); backdrop-filter: blur(10px); }
+.matrix-tools input, .matrix-tools select, .view-toggle button { min-height: 38px; border: 1px solid #bdcadd; border-radius: 7px; color: var(--ink); background: white; font: inherit; font-size: .78rem; }
+.matrix-tools input { width: 100%; padding: 8px 11px; }
+.matrix-tools select { padding: 7px 28px 7px 9px; }
+.view-toggle { display: flex; }
+.view-toggle button { padding: 7px 10px; border-radius: 0; cursor: pointer; }
+.view-toggle button:first-child { border-radius: 7px 0 0 7px; }
+.view-toggle button:last-child { margin-left: -1px; border-radius: 0 7px 7px 0; }
+.view-toggle button.active { position: relative; color: white; border-color: var(--blue); background: var(--blue); }
+.matrix-count { grid-column: 1/-1; color: var(--muted); font-size: .72rem; }
+.matrix-table { min-width: 1180px; }
+.matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: sticky; left: 0; z-index: 1; width: 92px; min-width: 92px; font-weight: 800; }
+.matrix-table th:nth-child(1) { z-index: 4; background: #203554; }
+.matrix-table td:nth-child(1) { background: white; box-shadow: 1px 0 0 var(--line); }
+.matrix-table tr:nth-child(even) td:nth-child(1) { background: #fafbfd; }
+.matrix-table tr:hover td:nth-child(1) { background: #eff5ff; }
+.matrix-table td:nth-child(3) { font-weight: 700; color: #213859; }
+.matrix-table tbody tr { cursor: pointer; }
+.matrix-table tbody tr:focus { outline: 3px solid #78a7ff; outline-offset: -3px; }
+.matrix-table tbody tr.row-complete td:first-child { border-left: 4px solid var(--green); }
+.matrix-table tbody tr.row-partial td:first-child { border-left: 4px solid #d18a13; }
+.matrix-table tbody tr.row-missing td:first-child { border-left: 4px solid var(--red); }
+.matrix-table tbody tr.row-divergent td:first-child { border-left: 4px solid var(--pink); }
+.matrix-table tbody tr.row-unverified td:first-child { border-left: 4px solid var(--slate); }
+.matrix-overview th:nth-child(4), .matrix-overview td:nth-child(4),
+.matrix-overview th:nth-child(5), .matrix-overview td:nth-child(5),
+.matrix-overview th:nth-child(7), .matrix-overview td:nth-child(7),
+.matrix-overview th:nth-child(8), .matrix-overview td:nth-child(8),
+.matrix-overview th:nth-child(9), .matrix-overview td:nth-child(9),
+.matrix-overview th:nth-child(11), .matrix-overview td:nth-child(11),
+.matrix-overview th:nth-child(13), .matrix-overview td:nth-child(13),
+.matrix-overview th:nth-child(14), .matrix-overview td:nth-child(14) { display: none; }
+.matrix-overview { min-width: 980px; }
+.detail-row { cursor: default !important; }
+.detail-row > td { position: static !important; padding: 20px !important; background: #f3f7fd !important; border-left: 4px solid var(--blue); box-shadow: inset 0 1px 0 #cfdaea, inset 0 -1px 0 #cfdaea; }
+.detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 24px; margin: 0; }
+.detail-grid > div { min-width: 0; }
+.detail-grid dt { margin-bottom: 3px; color: #66758b; font-size: .65rem; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+.detail-grid dd { margin: 0; color: #243651; font-size: .78rem; }
+.detail-close { float: right; margin: 0 0 10px 18px; padding: 5px 9px; border: 1px solid #b8c7dc; border-radius: 6px; color: #294466; background: white; cursor: pointer; }
+.is-filtered-out { display: none !important; }
+
+.architecture-figure { margin: 22px 0 28px; padding: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #f7faff; }
+.architecture-figure figcaption { margin: 0 0 12px; color: var(--muted); font-size: .75rem; }
+.architecture-figure svg { display: block; min-width: 920px; width: 100%; height: auto; }
+
+.footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 48px; color: #748197; border-top: 1px solid var(--line); background: #f9fbfe; font-size: .72rem; }
+.skip-link { position: fixed; z-index: 100; left: 12px; top: -60px; padding: 8px 12px; color: white; background: var(--blue); border-radius: 5px; }
+.skip-link:focus { top: 10px; }
+
+@media (max-width: 1050px) {
+  .report-nav { display: none; }
+  .shell { grid-template-columns: 1fr; width: min(100% - 28px, 1040px); }
+  .toc { display: none; }
+  .hero, .article { padding-left: 28px; padding-right: 28px; }
+  .metrics { grid-template-columns: repeat(2,1fr); padding-left: 28px; padding-right: 28px; }
+  .matrix-tools { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body { background: white; font-size: 9pt; }
+  .report-bar, .toc, .matrix-tools, .source-link { display: none !important; }
+  .shell { display: block; width: 100%; margin: 0; }
+  .paper { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .hero { padding: 18px 20px; background: var(--navy) !important; print-color-adjust: exact; }
+  .hero h1 { font-size: 24pt; }
+  .metrics { padding: 10px 20px; }
+  .article { padding: 12px 20px; }
+  .table-shell { overflow: visible; break-inside: auto; }
+  table { font-size: 6.5pt; }
+  th { position: static; }
+  tr { break-inside: avoid; }
+  .matrix-overview th, .matrix-overview td { display: table-cell !important; }
+  .matrix-table { min-width: 0; }
+  .matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: static; min-width: 0; width: auto; }
+  .detail-row { display: none; }
+  .footer { padding: 12px 20px; }
+}</style>
+</head>
+<body data-report="current-state">
+  <a class="skip-link" href="#report-content">Skip to report</a>
+  <header class="report-bar">
+    <a class="brand" href="current-state.html"><span class="brand-mark">W</span><span class="brand-copy"><strong>Webatrice audit</strong><span>Point-in-time engineering report</span></span></a>
+    <nav class="report-nav" aria-label="Audit reports"><a href="current-state.html" aria-current="page">Engineering audit</a>
+<a href="cockatrice-parity-matrix.html">Functional parity</a>
+<a href="agent-onboarding.html">Contributor guide</a>
+<a href="audit-limitations.html">Evidence boundaries</a>
+<a href="architecture-implementation-review.html">Architecture review</a></nav>
+    <a class="source-link" href="../current-state.md">Markdown source</a>
+  </header>
+  <div class="shell">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><nav class="toc-links"></nav></aside>
+    <main class="paper" id="report-content">
+      <header class="hero">
+        <p class="eyebrow">Engineering audit</p>
+        <h1>Webatrice current-state assessment</h1>
+        <p class="hero-description">Architecture, validation results, runtime flows, constraints, and technical debt at the audited baseline.</p>
+        <div class="hero-meta"><span>Audit date <strong>24 August 2026</strong></span><span>Webatrice <strong>cfdf276</strong></span><span>Cockatrice / Servatrice <strong>a571a9a</strong></span></div>
+      </header>
+      <section class="metrics" aria-label="Report highlights"><div class="metric good"><span class="metric-value">3,106</span><span class="metric-label">unit + integration tests</span></div>
+<div class="metric good"><span class="metric-value">8 / 8</span><span class="metric-label">Docker-backed e2e</span></div>
+<div class="metric info"><span class="metric-value">94</span><span class="metric-label">parity planning items</span></div>
+<div class="metric bad"><span class="metric-value">3,555</span><span class="metric-label">Webatrice lint errors</span></div></section>
+      <article class="article"><h1 id="webatrice-current-state-assessment">Webatrice current-state assessment</h1>
+<p>Point-in-time audit: <strong>2026-08-24 (Australia/Sydney)</strong></p>
+<p>Companion documents: <a href="cockatrice-parity-matrix.html">Cockatrice parity matrix</a> · <a href="agent-onboarding.html">Agent onboarding</a> · <a href="audit-limitations.html">Audit limitations</a></p>
+<h2 id="repository-baselines">Repository baselines</h2>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Resolved root</th>
+<th>Remote and default branch</th>
+<th>Pre-audit state</th>
+<th>Audited baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Webatrice</td>
+<td><code>C:/Users/keech/Documents/Webatrice/Webatrice</code></td>
+<td><code>https://github.com/Cockatrice/Webatrice</code>; remote <code>HEAD</code> reported <code>master</code> by <code>git ls-remote --symref</code></td>
+<td><code>feature/ui-revamp-sonic</code> at <code>29e9017d77e290b7f1753fccb4381bc11003e1b4</code>, tracking its origin branch, with one modified <code>packages/webatrice/src/i18n-default.json</code></td>
+<td><code>master</code> at <code>cfdf276368f6663db71a952665fafb0adee307ec</code>, fast-forwarded to <code>origin/master</code>, clean before documentation changes</td>
+</tr>
+<tr>
+<td>Cockatrice and Servatrice</td>
+<td><code>C:/Users/keech/Documents/Webatrice/Cockatrice-audit</code></td>
+<td><code>https://github.com/Cockatrice/Cockatrice.git</code>; remote <code>HEAD</code> reported <code>master</code> by <code>git ls-remote --symref</code></td>
+<td>Not available as a full local checkout; Webatrice held only the sparse protocol submodule at <code>vendor/cockatrice</code></td>
+<td>Fresh shallow <code>master</code> checkout at <code>a571a9aa04796915db172e2e60280ecbd5ec8926</code>, clean and already equal to <code>origin/master</code></td>
+</tr>
+</tbody>
+</table>
+<p>The initial generated-catalog modification was discarded under the audit brief's disposable-sandbox authorization before switching Webatrice to its remote default branch. The separate Cockatrice checkout contains both the desktop client (<code>cockatrice/</code>) and server (<code>servatrice/</code>). No Servatrice-only repository was needed.</p>
+<h2 id="executive-summary">Executive summary</h2>
+<p>Webatrice is a substantial React/TypeScript implementation, not a thin prototype. Its three-workspace architecture cleanly separates browser UI (<code>@cockatrice/webatrice</code>), normalized Redux state and inbound response handling (<code>@cockatrice/datatrice</code>), and protobuf/WebSocket commands, events, correlation, reconnect and keepalive (<code>@cockatrice/sockatrice</code>). Static inspection, 3,106 passing unit/integration tests, and eight passing Docker-backed real-Servatrice e2e tests establish broad coverage of login, rooms, chat, deck and live-game paths. A production bundle builds and the development server responds successfully.</p>
+<p>Functional parity is nevertheless incomplete. The <a href="cockatrice-parity-matrix.html">parity matrix</a> contains 94 stable planning items: 29 Complete, 35 Partial, 22 Missing, 6 Divergent, and 2 Unverified. The most urgent gaps are reliable recovery after a dropped authenticated session, the divergent force-start implementation, invisible server/room/private-chat failure feedback, inert account-maintenance controls, and the absent replay browser/player. In several areas the transport and Redux layers already contain protocol support that has no complete route-level UI, which should reduce implementation risk for the next increments.</p>
+<p>The current UI revamp also carries integration debt. Root lint reports 3,555 Webatrice errors, including layer-boundary violations, while Sockatrice and Datatrice pass. The checked-in CI workflow does not run the Webatrice lint task. Large route components—especially <code>features/game/components/PlayerBox/PlayerBox.tsx</code> and the new deck/game surfaces—make parity review and regression isolation harder. These issues do not erase the observed build/test successes, but they weaken maintainability and confidence in untested paths.</p>
+<p>Browser delivery is proven for the configured desktop Chromium target: the production bundle booted without page/console errors and six Playwright scenarios passed against Dockerized Servatrice/MySQL. These scenarios covered browser WebSocket login, IndexedDB host persistence and re-login, a 60-second keepalive soak, game creation/join/deck submission/core play, spectator gating, and bulk battlefield actions. No Firefox or Safari project is configured and no explicit supported-browser matrix exists, so current Firefox/Safari operation remains unverified rather than assumed.</p>
+<h2 id="verified-build-and-test-status">Verified build and test status</h2>
+<p>Validation used Node <code>24.19.0</code> and npm <code>11.17.0</code>; the repository declares <code>npm@10.9.4</code> and CI uses Node 24. Validation-generated lockfile and i18n changes were restored after the run.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Result</th>
+<th>Evidence and qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm install</code></td>
+<td>Pass</td>
+<td>Completed in 19 seconds, including sparse submodule setup, <code>buf generate</code>, Webatrice prebuild and Husky. npm warned about four unapproved dependency install scripts.</td>
+</tr>
+<tr>
+<td><code>npm run typecheck</code></td>
+<td>Pass</td>
+<td>All five Turbo tasks succeeded. The first sandboxed attempt was blocked by esbuild filesystem access; the source-level result passed outside that restriction.</td>
+</tr>
+<tr>
+<td><code>npm run lint</code></td>
+<td><strong>Fail</strong></td>
+<td>Sockatrice and Datatrice passed; Webatrice reported <strong>3,555 errors and 12 warnings</strong>. Frequent categories were <code>curly</code>, <code>max-len</code>, indentation, unused symbols, missing <code>react-hooks/exhaustive-deps</code>, and <code>boundaries/dependencies</code>.</td>
+</tr>
+<tr>
+<td><code>npm test</code></td>
+<td>Pass</td>
+<td>Sockatrice 573, Datatrice 1,023, Webatrice 1,129: <strong>2,725 passed, 2 skipped</strong>. Webatrice emitted React <code>act(...)</code>, selector memoization and PostCSS module-type warnings.</td>
+</tr>
+<tr>
+<td><code>npm run test:integration</code></td>
+<td>Pass</td>
+<td>Sockatrice 146, Datatrice 107, Webatrice 128: <strong>381 passed, 2 skipped</strong>. The suite uses real protobuf/Redux paths but mocked WebSockets and no real Servatrice.</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>Pass with warnings</td>
+<td>Production Vite build succeeded after process-local Git/sandbox configuration. Vite warned that <code>index</code> (790.12 kB) and generic vendor (640.43 kB) chunks exceed 500 kB; PostCSS config was reparsed as ESM.</td>
+</tr>
+<tr>
+<td><code>npm run dev -- --host 127.0.0.1 --port 5173 --open=false --strictPort</code> from <code>packages/webatrice</code></td>
+<td>Pass</td>
+<td>Vite ready in 1.2 seconds; <code>GET /</code> returned HTTP 200, <code>text/html</code>, title <code>Webatrice</code>. No authenticated flow was exercised.</td>
+</tr>
+<tr>
+<td><code>npm run test:e2e</code></td>
+<td>Pass</td>
+<td>Docker Desktop 4.87.0 / Linux Engine 29.7.2 ran the pinned Servatrice 3.0.0 and MySQL 8 stack. Sockatrice passed <strong>2/2</strong> real-server tests; Webatrice passed <strong>6/6</strong> desktop-Chromium Playwright tests. Both Compose projects removed their containers, networks and volumes.</td>
+</tr>
+</tbody>
+</table>
+<p>The root <code>golden</code> command was not repeated: its lint, unit and integration constituents were run directly, and the known Webatrice lint failure guarantees a non-zero result. Coverage variants were not run, so this audit reports test inventory and results, not a line-coverage percentage.</p>
+<h2 id="repository-map-and-toolchain">Repository map and toolchain</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility and evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>package.json</code>, <code>package-lock.json</code>, <code>turbo.json</code></td>
+<td>npm workspaces and Turbo task graph. Root scripts orchestrate build, lint, typecheck, unit, integration and e2e work.</td>
+</tr>
+<tr>
+<td><code>packages/sockatrice/</code></td>
+<td>ESM protocol/transport library. <code>src/WebClient.ts</code>, <code>src/services/ProtobufService.ts</code> and <code>src/services/WebSocketService.ts</code> are the principal seams. Generated bindings live under <code>src/generated/</code>.</td>
+</tr>
+<tr>
+<td><code>packages/datatrice/</code></td>
+<td>Redux Toolkit state library. <code>src/store/rootReducer.ts</code> owns <code>server</code>, <code>rooms</code>, and <code>games</code>; <code>src/api/attachResponseHandlers.ts</code> wires Sockatrice callbacks to response implementations and reducers/listeners.</td>
+</tr>
+<tr>
+<td><code>packages/webatrice/</code></td>
+<td>React 19 SPA, Vite 8 build, MUI 9/Emotion plus Tailwind/CSS tokens, React Router, Dexie, i18next, and feature routes.</td>
+</tr>
+<tr>
+<td><code>packages/webatrice/src/features/</code></td>
+<td>Route-level vertical slices: account, decks, game, login, logs, player, rooms, server, settings, shell and shortcuts.</td>
+</tr>
+<tr>
+<td><code>packages/webatrice/src/components/</code>, <code>dialogs/</code>, <code>feature-widgets/</code>, <code>feature-wrappers/</code></td>
+<td>Shared UI primitives/dialogs, cross-feature capabilities, and page chrome. Layer rules are declared in each package's <code>eslint.boundaries.mjs</code>.</td>
+</tr>
+<tr>
+<td><code>packages/webatrice/src/services/dexie/</code></td>
+<td>IndexedDB database, versions and DTOs for persistent browser data.</td>
+</tr>
+<tr>
+<td><code>packages/*/integration/</code> and co-located <code>*.spec.*</code></td>
+<td>Mock-boundary integration suites and unit/component tests.</td>
+</tr>
+<tr>
+<td><code>packages/webatrice/e2e/</code>, <code>docker/servatrice/</code></td>
+<td>Chromium Playwright flows against a Dockerized pinned Servatrice image (<code>2026-05-08-Release-3.0.0</code>).</td>
+</tr>
+<tr>
+<td><code>vendor/cockatrice/</code></td>
+<td>Shallow/sparse submodule pinned at <code>63143f941643dc2f46f658cb51ea3b5727da3e56</code>; supplies protobuf definitions, not a full parity-reference checkout.</td>
+</tr>
+<tr>
+<td><code>.github/instructions/</code></td>
+<td>Current architecture, transport, state and test invariants. The README's old <code>root.instructions.md</code> reference was stale at the audited commit.</td>
+</tr>
+<tr>
+<td><code>architecture/</code></td>
+<td>Mermaid sources and checked-in PNGs for high-level and command/event flows.</td>
+</tr>
+</tbody>
+</table>
+<p>The source packages require Node <code>&gt;=20</code> where an engine is declared; the active CI matrix is Node 24. The manifest pins npm <code>10.9.4</code>. Build libraries use <code>tsup</code> and TypeScript 6; the app uses Vite/Rolldown. Protobuf-ES bindings are generated from Cockatrice's <code>.proto</code> definitions with Buf.</p>
+<h2 id="architecture-and-major-modules">Architecture and major modules</h2>
+<figure class="architecture-figure" aria-labelledby="architecture-caption">
+  <figcaption id="architecture-caption"><strong>Runtime architecture.</strong> Browser UI commands flow to Servatrice through Sockatrice; protocol events return through Datatrice into Redux. Persistent browser state remains separate.</figcaption>
+  <svg viewBox="0 0 1160 460" role="img" aria-label="Webatrice runtime architecture diagram">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52719f"/></marker>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#243a5c" flood-opacity=".13"/></filter>
+      <style>
+        .box{fill:#fff;stroke:#aabbd2;stroke-width:1.5;rx:9;filter:url(#soft)}
+        .ui{fill:#e7f0ff;stroke:#4d7fd1}.server{fill:#e0f5e9;stroke:#2d9164}.store{fill:#fff0d1;stroke:#c38220}.persist{fill:#f0e9fb;stroke:#8062ae}
+        .label{font:700 15px Inter,Segoe UI,sans-serif;fill:#1b2c47;text-anchor:middle}.sub{font:12px Inter,Segoe UI,sans-serif;fill:#5f6f86;text-anchor:middle}
+        .edge{fill:none;stroke:#52719f;stroke-width:2;marker-end:url(#arrow)}.edge2{fill:none;stroke:#8062ae;stroke-width:2;marker-start:url(#arrow);marker-end:url(#arrow)}
+        .edge-label{font:11px Inter,Segoe UI,sans-serif;fill:#52657f;text-anchor:middle}
+      </style>
+    </defs>
+    <rect class="box ui" x="24" y="174" width="170" height="74"/><text class="label" x="109" y="205">React UI</text><text class="sub" x="109" y="225">routes · hooks · components</text>
+    <rect class="box" x="245" y="174" width="158" height="74"/><text class="label" x="324" y="205">WebClient</text><text class="sub" x="324" y="225">Sockatrice singleton</text>
+    <rect class="box" x="454" y="82" width="158" height="68"/><text class="label" x="533" y="111">Commands</text><text class="sub" x="533" y="130">protobuf builders</text>
+    <rect class="box" x="454" y="177" width="158" height="68"/><text class="label" x="533" y="206">ProtobufService</text><text class="sub" x="533" y="225">cmdId correlation</text>
+    <rect class="box" x="454" y="274" width="158" height="68"/><text class="label" x="533" y="303">Event registry</text><text class="sub" x="533" y="322">extension dispatch</text>
+    <rect class="box" x="664" y="177" width="158" height="68"/><text class="label" x="743" y="206">WebSocketService</text><text class="sub" x="743" y="225">binary ws / wss</text>
+    <rect class="box server" x="874" y="177" width="158" height="68"/><text class="label" x="953" y="206">Servatrice</text><text class="sub" x="953" y="225">Cockatrice server</text>
+    <rect class="box" x="664" y="294" width="158" height="68"/><text class="label" x="743" y="323">Datatrice</text><text class="sub" x="743" y="342">response implementations</text>
+    <rect class="box store" x="874" y="294" width="158" height="68"/><text class="label" x="953" y="323">Redux</text><text class="sub" x="953" y="342">server · rooms · games</text>
+    <rect class="box persist" x="48" y="326" width="150" height="62"/><text class="label" x="123" y="353">IndexedDB</text><text class="sub" x="123" y="372">Dexie DTO services</text>
+    <rect class="box persist" x="245" y="326" width="150" height="62"/><text class="label" x="320" y="353">localStorage</text><text class="sub" x="320" y="372">tabs · last route</text>
+    <path class="edge" d="M194 201 H245"/><text class="edge-label" x="219" y="189">request</text>
+    <path class="edge" d="M403 201 C430 201 429 116 454 116"/>
+    <path class="edge" d="M533 150 V177"/>
+    <path class="edge" d="M612 211 H664"/>
+    <path class="edge2" d="M822 211 H874"/><text class="edge-label" x="848" y="198">protobuf</text>
+    <path class="edge" d="M743 245 C743 263 612 264 612 308"/>
+    <path class="edge" d="M612 308 H664"/>
+    <path class="edge" d="M822 328 H874"/>
+    <path class="edge" d="M953 294 C953 269 109 285 109 248"/><text class="edge-label" x="883" y="274">selectors</text>
+    <path class="edge2" d="M109 248 V326"/>
+    <path class="edge2" d="M154 248 C154 290 320 282 320 326"/>
+  </svg>
+</figure>
+<p><code>packages/webatrice/src/index.tsx</code> installs the BigInt serialization polyfill before store creation, mounts <code>DatatriceProvider</code> with Webatrice's <code>action</code> and <code>shortcuts</code> extension reducers, creates the singleton Sockatrice client through <code>WebClientProvider</code>, then renders <code>AppShell</code>. A card-preview popup is a deliberate carve-out: the same bundle detects <code>#/card-preview-popup</code>, omits the router/providers, and receives card state through <code>BroadcastChannel</code>.</p>
+<p><code>AppShell.tsx</code> uses <code>MemoryRouter</code>, not a URL-backed browser router. <code>components/layout/TopBar.tsx</code> mirrors the last route and sticky tabs to <code>localStorage</code>, and <code>AppShell</code> rehydrates the route on reload. This produces desktop-like internal tabs, but browser back/forward, bookmarking, and deep-link expectations differ from a typical web SPA. It is an intentional UI architecture difference; capability impact is itemized where material in the parity matrix.</p>
+<p><code>AppShellRoutes.tsx</code> registers account, deck list/editor, live game, moderator logs, player/private chat, login, room, server, settings, shortcuts, initialization and unsupported-browser routes. <code>types/routes.ts</code> also declares administration and replay paths that have no registered route at the baseline; enum presence alone is not treated as implementation evidence.</p>
+<h2 id="important-runtime-and-data-flows">Important runtime and data flows</h2>
+<h3 id="startup-and-login">Startup and login</h3>
+<ol>
+<li><code>index.tsx</code> loads polyfills, i18n and providers.</li>
+<li><code>DatatriceProvider</code> creates the combined <code>games</code>, <code>rooms</code>, <code>server</code>, <code>action</code> and <code>shortcuts</code> store.</li>
+<li><code>WebClientProvider</code> calls <code>attachResponseHandlers(store)</code> and constructs the Sockatrice singleton.</li>
+<li>The catch-all route displays <code>Initialize</code> until <code>SessionResponseImpl.initialized</code> sets the store flag, then navigates to login.</li>
+<li>Known hosts and settings load through Dexie-backed hooks. Login/test-connection actions use the selected host; successful session responses populate server/room/user state.</li>
+</ol>
+<p>This flow is statically established and covered by unit/integration tests such as <code>features/login/useAutoLogin.spec.tsx</code>, <code>integration/src/app/login-autoconnect.spec.tsx</code>, and Sockatrice authentication suites. Real-Servatrice e2e additionally registered users, reached the room list, persisted a known host in IndexedDB across reload, and logged in again. Auto-login itself, activation, and password-reset completion were not exercised end to end.</p>
+<h3 id="command-response-and-event-flow">Command, response and event flow</h3>
+<p>UI code obtains <code>WebClient</code> through <code>useWebClient()</code> and calls <code>client.request.authentication|session|rooms|game|admin|moderator</code>. <code>ProtobufService.sendCommand</code> assigns a monotonically increasing <code>cmdId</code>, stores a callback, serializes a <code>CommandContainer</code>, and sends only when the socket is open. Responses resolve and delete the matching pending callback. Unsolicited room/session/game events are identified through generated protobuf extensions and dispatched to registered handlers; Datatrice response implementations and listener middleware normalize them into Redux.</p>
+<p>There is no command timeout or retry in <code>ProtobufService</code>; <code>resetCommands()</code> clears pending callbacks on <code>DISCONNECTED</code>. Callers with user-visible operations must surface their own failure state. This is a statically established reliability constraint, not an observed dropped command.</p>
+<h3 id="connection-loss-and-keepalive">Connection loss and keepalive</h3>
+<p><code>WebSocketService</code> uses a worker-backed keepalive loop with a main-thread interval fallback. <code>WebClient</code> opts into five exponential reconnect attempts (1-second base, 30-second cap). Failed initial connections do not retry; intentional closes, replacement sockets and <code>onerror</code> paths are gated to avoid duplicate state transitions. Non-open sends are logged and dropped. Unit tests cover these transport states.</p>
+<p>Real-Servatrice e2e held both the Node WebClient and the Chromium UI continuously authenticated for 60 seconds across repeated ping/pong cycles, with no reconnect state observed. The suite did not force a transport drop, so session reauthentication, room rejoin and in-progress game resynchronization after reconnection remain unverified; this does not close <code>PLAT-006</code>.</p>
+<h2 id="state-management-and-persistence">State management and persistence</h2>
+<p>Datatrice's <code>rootReducer.ts</code> owns normalized <code>server</code>, <code>rooms</code> and <code>games</code> state. Response implementations translate inbound protocol callbacks; listener middleware performs cross-action normalization and game logging. Webatrice adds an <code>action</code> snapshot reducer for <code>useReduxEffect</code> and a <code>shortcuts</code> reducer for hydrated keybinding overrides.</p>
+<p>Redux is session memory. Persistent data is deliberately separate:</p>
+<ul>
+<li>Dexie database <code>Webatrice</code> stores settings, cards, sets, tokens, known hosts, formats, import metadata and a Scryfall read-through cache. Schema versions 1-4 live in <code>services/dexie/DexieSchemas/</code>.</li>
+<li><code>localStorage</code> stores desktop-style sticky tabs, their owning server/user identity, last route, and selected gameplay layout preferences.</li>
+<li>Deck-editor code at the baseline also has browser-side persistence paths; exact parity with Cockatrice local files/server storage is classified in the matrix.</li>
+</ul>
+<p>The v2/v3 Dexie migration drops and recreates card/set tables because IndexedDB primary keys cannot be changed in place. A card-data re-import can therefore be required after schema migration.</p>
+<h2 id="ui-architecture-and-design-system">UI architecture and design system</h2>
+<p>The application combines MUI/Emotion components with Tailwind utilities, static CSS, and tokens under <code>src/styles/</code>. <code>StyledEngineProvider injectFirst</code> gives the repo's CSS precedence over MUI runtime styles. <code>Layout.tsx</code> supplies the new top bar and fixed desktop work area; route features compose shared components and dialogs.</p>
+<p>The redesign already improves several desktop workflows: persistent internal tabs, virtualized/structured lists, a separate live card-preview window, searchable/remappable shortcuts, resizable gameplay sidebar, and dense context-sensitive controls. These are not parity gaps where the complete underlying action remains available.</p>
+<p>The next UI/UX work should follow three rules:</p>
+<ol>
+<li>Finish protocol-backed capability before visual polish of the same workflow.</li>
+<li>Make unavailable actions discoverable but correctly disabled with reasons, especially observer/judge/host permissions.</li>
+<li>Consolidate duplicated custom dialog/context-menu/focus behavior into accessible primitives without hiding Cockatrice's complete action set.</li>
+</ol>
+<p>Keyboard roles and ARIA attributes are present in many new gameplay controls, but there is no automated accessibility audit, assistive-technology test, or documented WCAG target. Accessibility is therefore mixed static evidence, not verified conformance.</p>
+<h2 id="test-strategy-and-coverage">Test strategy and coverage</h2>
+<ul>
+<li>Unit suites use Vitest/jsdom. WebSocket and IndexedDB boundaries are mocked in Webatrice setup; UI components, reducers, command builders and transport edge cases are exercised independently.</li>
+<li>Integration suites use real generated protobuf bytes, command/event registries, Datatrice reducers/listeners and (for persistence) fake IndexedDB. The WebSocket constructor is mocked and Servatrice is absent.</li>
+<li>E2E uses Playwright desktop Chromium against a production preview and Dockerized Servatrice/MySQL. All six Webatrice Playwright specs and both Sockatrice real-server specs passed in the audit. The suite covers core flows rather than the full parity matrix, and it has no Firefox or Safari project.</li>
+<li>Cockatrice itself was source-inspected only; its C++/Qt build and test suite were not run.</li>
+</ul>
+<p>The current CI has a notable gap: <code>.github/workflows/ci.yml</code> runs Sockatrice and Datatrice lint conditionally but has no Webatrice lint step. That explains how the root lint baseline can contain thousands of app errors while the rest of CI remains structured as a gate.</p>
+<h2 id="technical-constraints-and-apparent-debt">Technical constraints and apparent debt</h2>
+<ul>
+<li>The root lint gate is red, and app lint is absent from CI.</li>
+<li><code>PlayerBox.tsx</code> is roughly eleven thousand lines; <code>DeckEditor.tsx</code>, <code>Decks.tsx</code>, <code>GameBoardCell.tsx</code> and <code>TopBar.tsx</code> are also large orchestration/UI files. This raises change-collision and regression risk.</li>
+<li><code>MemoryRouter</code> plus local route persistence trades normal URL/deep-link behavior for desktop-like tabs.</li>
+<li>Command callbacks have no timeout/retry; transport sends drop silently when not open.</li>
+<li>Browser support is implicit. Only IndexedDB is feature-detected and only Chromium is configured in Playwright.</li>
+<li>The built entry and vendor chunks exceed Vite's warning threshold; route-level code splitting is limited.</li>
+<li><code>postcss.config.js</code> has ESM syntax without a package-level module declaration, causing repeated Node warnings.</li>
+<li>Unit tests pass with multiple React <code>act(...)</code> and selector-stability warnings, masking test-harness quality problems.</li>
+<li>The runtime client version string in <code>clientConfig.ts</code> remains <code>webclient-1.0 (2019-10-31)</code> despite package version 5.2.0; protocol compatibility impact was not established.</li>
+<li>Several Redux/protocol surfaces (replays, backend decks, moderation/admin) are more complete than their route UI, creating dead or partially surfaced capability.</li>
+</ul>
+<h2 id="evidence-confidence">Evidence confidence</h2>
+<ul>
+<li><strong>Directly observed:</strong> dependency install, typecheck, lint failure, unit/integration results, production build, development-server startup and HTTP response, Dockerized Servatrice/MySQL startup, two Sockatrice real-server tests, six Chromium Playwright tests, and e2e resource cleanup.</li>
+<li><strong>Established by tests:</strong> behaviors explicitly covered by the cited unit/integration suites; these do not imply a real browser/server round trip.</li>
+<li><strong>Established by static inspection:</strong> architecture, route registration, command/event/state flow, persistence schema, visible handlers and Cockatrice comparisons in the parity matrix.</li>
+<li><strong>Inference:</strong> user impact, implementation sequencing and cases where several source facts imply a likely runtime consequence. Matrix notes label material inference.</li>
+<li><strong>Unverified:</strong> forced-drop recovery and game/room restoration, Firefox/Safari, background-tab throttling, external services, full replay workflows and any item explicitly marked <code>Unverified</code> in the matrix.</li>
+</ul>
+<p>See <a href="audit-limitations.html">audit limitations</a> for the complete boundary and <a href="agent-onboarding.html">agent onboarding</a> for verified working commands.</p>
+</article>
+      <footer class="footer"><span>Generated from <a href="../current-state.md">current-state.md</a></span><span>Audited 24 August 2026 · self-contained · print-ready</span></footer>
+    </main>
+  </div>
+  <script>(() => {
+  const article = document.querySelector('.article');
+  const toc = document.querySelector('.toc-links');
+  const headings = [...article.querySelectorAll('h2, h3')];
+  headings.forEach((heading) => {
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    link.className = `depth-${heading.tagName === 'H2' ? 2 : 3}`;
+    toc.append(link);
+  });
+
+  const tocLinks = [...toc.querySelectorAll('a')];
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).at(-1);
+      if (!visible) return;
+      tocLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
+    }, { rootMargin: '-80px 0px -72% 0px', threshold: 0 });
+    headings.forEach((heading) => observer.observe(heading));
+  }
+
+  article.querySelectorAll('a[href$=".md"], a[href*=".md#"]').forEach((link) => {
+    link.setAttribute('href', link.getAttribute('href').replace('.md', '.html'));
+  });
+
+  article.querySelectorAll('table').forEach((table) => {
+    const shell = document.createElement('div');
+    shell.className = 'table-shell';
+    const headerCount = table.querySelectorAll('thead th').length;
+    if (headerCount > 6) shell.classList.add('wide');
+    table.parentNode.insertBefore(shell, table);
+    shell.append(table);
+  });
+
+  const badgeMap = {
+    Complete: 'status-complete', Partial: 'status-partial', Missing: 'status-missing',
+    Divergent: 'status-divergent', Unverified: 'status-unverified',
+    P0: 'priority-p0', P1: 'priority-p1', P2: 'priority-p2', P3: 'priority-p3',
+    Pass: 'result-pass', Fail: 'result-fail', 'Pass with warnings': 'result-warn'
+  };
+  document.querySelectorAll('td').forEach((cell) => {
+    const value = cell.textContent.trim().replace(/\*+/g, '');
+    if (badgeMap[value]) {
+      const badge = document.createElement('span');
+      badge.className = `badge ${badgeMap[value]}`;
+      badge.textContent = value;
+      cell.replaceChildren(badge);
+    }
+  });
+
+  const matrixTables = [...article.querySelectorAll('table')].filter((table) => {
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    return headers.length >= 14 && headers[0] === 'ID' && headers.includes('Status') && headers.includes('Priority');
+  });
+  if (matrixTables.length) setupMatrix(matrixTables);
+
+  function setupMatrix(tables) {
+    const rows = tables.flatMap((table) => {
+      table.classList.add('matrix-table', 'matrix-overview');
+      const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      return [...table.querySelectorAll('tbody tr')].map((row) => {
+        const cells = [...row.cells];
+        const status = cells[5].textContent.trim();
+        const priority = cells[9].textContent.trim();
+        row.dataset.status = status;
+        row.dataset.priority = priority;
+        row.dataset.search = row.textContent.toLocaleLowerCase();
+        row.classList.add(`row-${status.toLocaleLowerCase()}`);
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-label', `${cells[0].textContent.trim()}: ${cells[2].textContent.trim()}. Open details.`);
+        cells.forEach((cell, index) => cell.dataset.label = headers[index]);
+        row.addEventListener('click', (event) => {
+          if (event.target.closest('a, button')) return;
+          toggleDetails(row, headers);
+        });
+        row.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleDetails(row, headers);
+          }
+        });
+        return row;
+      });
+    });
+
+    const tools = document.createElement('div');
+    tools.className = 'matrix-tools';
+    tools.setAttribute('aria-label', 'Matrix filters');
+    tools.innerHTML = `
+      <input id="matrix-search" type="search" placeholder="Search ID, capability, evidence, or notes…" aria-label="Search matrix">
+      <select id="status-filter" aria-label="Filter by parity status"><option value="">All statuses</option>${['Complete','Partial','Missing','Divergent','Unverified'].map(v => `<option>${v}</option>`).join('')}</select>
+      <select id="priority-filter" aria-label="Filter by priority"><option value="">All priorities</option>${['P1','P2','P3'].map(v => `<option>${v}</option>`).join('')}</select>
+      <div class="view-toggle" aria-label="Matrix view">
+        <button type="button" class="active" data-view="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="full" aria-pressed="false">All fields</button>
+      </div>
+      <div class="matrix-count" aria-live="polite"></div>`;
+    matrixTables[0].closest('.table-shell').before(tools);
+
+    const search = tools.querySelector('#matrix-search');
+    const status = tools.querySelector('#status-filter');
+    const priority = tools.querySelector('#priority-filter');
+    const count = tools.querySelector('.matrix-count');
+    const applyFilters = () => {
+      closeDetails();
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const show = (!query || row.dataset.search.includes(query)) &&
+          (!status.value || row.dataset.status === status.value) &&
+          (!priority.value || row.dataset.priority === priority.value);
+        row.classList.toggle('is-filtered-out', !show);
+        if (show) shown++;
+      });
+      tables.forEach((table) => {
+        const visibleInGroup = [...table.querySelectorAll('tbody tr[role="button"]')]
+          .some((row) => !row.classList.contains('is-filtered-out'));
+        const shell = table.closest('.table-shell');
+        shell.classList.toggle('is-filtered-out', !visibleInGroup);
+        let heading = shell.previousElementSibling;
+        while (heading && heading.tagName !== 'H2') heading = heading.previousElementSibling;
+        heading?.classList.toggle('is-filtered-out', !visibleInGroup);
+      });
+      count.textContent = `Showing ${shown} of ${rows.length} planning items. Select a row for all evidence and acceptance details.`;
+    };
+    [search, status, priority].forEach((control) => control.addEventListener('input', applyFilters));
+    tools.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+      const overview = button.dataset.view === 'overview';
+      matrixTables.forEach((table) => table.classList.toggle('matrix-overview', overview));
+      tools.querySelectorAll('[data-view]').forEach((candidate) => {
+        const active = candidate === button;
+        candidate.classList.toggle('active', active);
+        candidate.setAttribute('aria-pressed', String(active));
+      });
+    }));
+    applyFilters();
+  }
+
+  function closeDetails() {
+    const open = document.querySelector('.detail-row');
+    if (!open) return;
+    open.previousElementSibling?.setAttribute('aria-expanded', 'false');
+    open.remove();
+  }
+
+  function toggleDetails(row, headers) {
+    const wasOpen = row.getAttribute('aria-expanded') === 'true';
+    closeDetails();
+    if (wasOpen) return;
+    const detail = document.createElement('tr');
+    detail.className = 'detail-row';
+    const cell = document.createElement('td');
+    cell.colSpan = row.cells.length;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'detail-close';
+    close.textContent = 'Close details';
+    close.addEventListener('click', (event) => { event.stopPropagation(); closeDetails(); row.focus(); });
+    cell.append(close);
+    const list = document.createElement('dl');
+    list.className = 'detail-grid';
+    [...row.cells].forEach((source, index) => {
+      const group = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = headers[index];
+      const definition = document.createElement('dd');
+      [...source.childNodes].forEach((node) => definition.append(node.cloneNode(true)));
+      group.append(term, definition);
+      list.append(group);
+    });
+    cell.append(list);
+    detail.append(cell);
+    row.after(detail);
+    row.setAttribute('aria-expanded', 'true');
+  }
+})();</script>
+</body>
+</html>

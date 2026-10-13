@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prioritized architecture, implementation, maintainability, reliability, and agent-development findings for Webatrice.">
+  <title>Webatrice architecture and implementation review · Webatrice audit</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #162033;
+  --muted: #5c687b;
+  --faint: #8893a5;
+  --paper: #ffffff;
+  --canvas: #f2f5fa;
+  --line: #dce3ed;
+  --line-strong: #c8d2e0;
+  --navy: #101c35;
+  --navy-2: #182947;
+  --blue: #2563eb;
+  --blue-soft: #e8f0ff;
+  --green: #147a51;
+  --green-soft: #ddf5e9;
+  --amber: #9a5a08;
+  --amber-soft: #fff0ce;
+  --red: #b4232d;
+  --red-soft: #ffe1e3;
+  --pink: #a02f68;
+  --pink-soft: #fbe2ef;
+  --slate: #526176;
+  --slate-soft: #e9edf3;
+  --shadow: 0 20px 55px rgba(28, 43, 71, .10);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body { margin: 0; color: var(--ink); background: var(--canvas); line-height: 1.62; }
+a { color: #1758c7; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: #0b3e98; }
+
+.report-bar {
+  position: sticky; top: 0; z-index: 50; height: 64px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 max(24px, calc((100vw - 1540px) / 2));
+  color: #eaf1ff; background: rgba(16, 28, 53, .97); border-bottom: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 220px; color: white; text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(145deg,#69a6ff,#2563eb); font-weight: 900; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.brand-copy { line-height: 1.15; }
+.brand-copy strong { display: block; font-size: .9rem; letter-spacing: .02em; }
+.brand-copy span { color: #aebbd2; font-size: .72rem; }
+.report-nav { display: flex; align-items: center; gap: 5px; }
+.report-nav a { padding: 8px 10px; border-radius: 7px; color: #cbd6e9; text-decoration: none; font-size: .82rem; white-space: nowrap; }
+.report-nav a:hover, .report-nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.1); }
+.source-link { color: #dce8ff; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; padding: 7px 10px; text-decoration: none; font-size: .78rem; white-space: nowrap; }
+
+.shell { width: min(1540px, calc(100% - 48px)); margin: 34px auto 64px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; align-items: start; }
+.toc { position: sticky; top: 94px; max-height: calc(100vh - 120px); overflow: auto; padding: 18px 14px; color: var(--muted); }
+.toc-title { margin: 0 8px 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .11em; font-size: .68rem; font-weight: 800; }
+.toc a { display: block; padding: 6px 9px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: .78rem; line-height: 1.25; }
+.toc a.depth-3 { padding-left: 20px; color: #748094; font-size: .73rem; }
+.toc a:hover, .toc a.active { color: #194fae; border-left-color: var(--blue); background: var(--blue-soft); border-radius: 0 5px 5px 0; }
+
+.paper { min-width: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.hero { padding: 42px 48px 34px; color: white; background:
+  radial-gradient(circle at 88% 14%, rgba(91,148,255,.24), transparent 27%),
+  linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 72%, #1f3e70 100%); }
+.eyebrow { margin: 0 0 10px; color: #8fb9ff; font-size: .73rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.hero h1 { max-width: 990px; margin: 0; color: #fff; font-size: clamp(2rem, 3.2vw, 3.45rem); line-height: 1.06; letter-spacing: -.035em; }
+.hero-description { max-width: 820px; margin: 18px 0 0; color: #c7d3e7; font-size: 1.03rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 23px; color: #9fb0cb; font-size: .75rem; }
+.hero-meta strong { color: #e4ebf7; font-weight: 650; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; padding: 18px 48px; background: #f8faff; border-bottom: 1px solid var(--line); }
+.metric { min-height: 78px; padding: 13px 15px; border: 1px solid var(--line); border-left: 4px solid #5f82ba; border-radius: 9px; background: white; }
+.metric-value { display: block; color: var(--navy); font-size: 1.35rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+.metric-label { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.25; }
+.metric.good, .metric.complete { border-left-color: var(--green); }
+.metric.bad, .metric.missing { border-left-color: var(--red); }
+.metric.partial { border-left-color: #d18a13; }
+.metric.divergent { border-left-color: var(--pink); }
+.metric.unverified { border-left-color: var(--slate); }
+.metric.info { border-left-color: var(--blue); }
+
+.article { padding: 30px 48px 58px; }
+.article > h1:first-child { display: none; }
+.article > p:first-of-type, .article > p:nth-of-type(2) { color: var(--muted); font-size: .88rem; }
+h2 { margin: 48px 0 16px; padding-top: 3px; color: var(--navy); font-size: 1.48rem; line-height: 1.22; letter-spacing: -.015em; }
+h2::after { content: ""; display: block; width: 42px; height: 3px; margin-top: 10px; border-radius: 4px; background: var(--blue); }
+h3 { margin: 32px 0 10px; color: #233858; font-size: 1.08rem; line-height: 1.3; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.35rem; }
+li { margin: 6px 0; }
+strong { color: #101a2e; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+code { padding: .13em .38em; border: 1px solid #dbe3ee; border-radius: 5px; color: #274164; background: #f4f7fb; font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-size: .83em; overflow-wrap: anywhere; }
+pre { position: relative; overflow: auto; padding: 18px 20px; border: 1px solid #293b5d; border-radius: 10px; color: #dce7fb; background: #13213a; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); line-height: 1.55; }
+pre code { padding: 0; border: 0; color: inherit; background: transparent; overflow-wrap: normal; }
+blockquote { margin: 20px 0; padding: 14px 18px; border-left: 4px solid var(--blue); color: #3e526f; background: var(--blue-soft); }
+
+.table-shell { width: 100%; margin: 18px 0 26px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 10px; background: white; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; line-height: 1.42; }
+th { position: sticky; top: 0; z-index: 2; padding: 11px 12px; color: #eef4ff; background: #203554; border-right: 1px solid rgba(255,255,255,.13); text-align: left; vertical-align: bottom; font-size: .7rem; letter-spacing: .025em; }
+td { padding: 10px 12px; border-top: 1px solid var(--line); border-right: 1px solid #edf1f6; vertical-align: top; }
+tbody tr:nth-child(even) > td { background: #fafbfd; }
+tbody tr:hover > td { background: #eff5ff; }
+th:last-child, td:last-child { border-right: 0; }
+.table-shell.wide table { min-width: 1120px; }
+
+.badge { display: inline-flex; align-items: center; width: max-content; padding: 3px 8px; border: 1px solid currentColor; border-radius: 99px; font-weight: 800; font-size: .67rem; letter-spacing: .02em; white-space: nowrap; }
+.status-complete { color: var(--green); background: var(--green-soft); }
+.status-partial { color: var(--amber); background: var(--amber-soft); }
+.status-missing, .result-fail { color: var(--red); background: var(--red-soft); }
+.status-divergent { color: var(--pink); background: var(--pink-soft); }
+.status-unverified { color: var(--slate); background: var(--slate-soft); }
+.priority-p0, .priority-p1 { color: #a31824; background: #ffe0e3; }
+.priority-p2 { color: #8c5709; background: #fff0cf; }
+.priority-p3 { color: #42516a; background: #e9eef5; }
+.result-pass { color: var(--green); background: var(--green-soft); }
+.result-warn { color: var(--amber); background: var(--amber-soft); }
+
+.matrix-tools { position: sticky; top: 76px; z-index: 15; display: grid; grid-template-columns: minmax(220px,1.4fr) repeat(2,minmax(120px,.5fr)) auto; gap: 9px; align-items: center; margin: 18px 0 14px; padding: 12px; border: 1px solid #cbd8ea; border-radius: 10px; background: rgba(247,250,255,.97); box-shadow: 0 8px 22px rgba(27,45,74,.08); backdrop-filter: blur(10px); }
+.matrix-tools input, .matrix-tools select, .view-toggle button { min-height: 38px; border: 1px solid #bdcadd; border-radius: 7px; color: var(--ink); background: white; font: inherit; font-size: .78rem; }
+.matrix-tools input { width: 100%; padding: 8px 11px; }
+.matrix-tools select { padding: 7px 28px 7px 9px; }
+.view-toggle { display: flex; }
+.view-toggle button { padding: 7px 10px; border-radius: 0; cursor: pointer; }
+.view-toggle button:first-child { border-radius: 7px 0 0 7px; }
+.view-toggle button:last-child { margin-left: -1px; border-radius: 0 7px 7px 0; }
+.view-toggle button.active { position: relative; color: white; border-color: var(--blue); background: var(--blue); }
+.matrix-count { grid-column: 1/-1; color: var(--muted); font-size: .72rem; }
+.matrix-table { min-width: 1180px; }
+.matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: sticky; left: 0; z-index: 1; width: 92px; min-width: 92px; font-weight: 800; }
+.matrix-table th:nth-child(1) { z-index: 4; background: #203554; }
+.matrix-table td:nth-child(1) { background: white; box-shadow: 1px 0 0 var(--line); }
+.matrix-table tr:nth-child(even) td:nth-child(1) { background: #fafbfd; }
+.matrix-table tr:hover td:nth-child(1) { background: #eff5ff; }
+.matrix-table td:nth-child(3) { font-weight: 700; color: #213859; }
+.matrix-table tbody tr { cursor: pointer; }
+.matrix-table tbody tr:focus { outline: 3px solid #78a7ff; outline-offset: -3px; }
+.matrix-table tbody tr.row-complete td:first-child { border-left: 4px solid var(--green); }
+.matrix-table tbody tr.row-partial td:first-child { border-left: 4px solid #d18a13; }
+.matrix-table tbody tr.row-missing td:first-child { border-left: 4px solid var(--red); }
+.matrix-table tbody tr.row-divergent td:first-child { border-left: 4px solid var(--pink); }
+.matrix-table tbody tr.row-unverified td:first-child { border-left: 4px solid var(--slate); }
+.matrix-overview th:nth-child(4), .matrix-overview td:nth-child(4),
+.matrix-overview th:nth-child(5), .matrix-overview td:nth-child(5),
+.matrix-overview th:nth-child(7), .matrix-overview td:nth-child(7),
+.matrix-overview th:nth-child(8), .matrix-overview td:nth-child(8),
+.matrix-overview th:nth-child(9), .matrix-overview td:nth-child(9),
+.matrix-overview th:nth-child(11), .matrix-overview td:nth-child(11),
+.matrix-overview th:nth-child(13), .matrix-overview td:nth-child(13),
+.matrix-overview th:nth-child(14), .matrix-overview td:nth-child(14) { display: none; }
+.matrix-overview { min-width: 980px; }
+.detail-row { cursor: default !important; }
+.detail-row > td { position: static !important; padding: 20px !important; background: #f3f7fd !important; border-left: 4px solid var(--blue); box-shadow: inset 0 1px 0 #cfdaea, inset 0 -1px 0 #cfdaea; }
+.detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 24px; margin: 0; }
+.detail-grid > div { min-width: 0; }
+.detail-grid dt { margin-bottom: 3px; color: #66758b; font-size: .65rem; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+.detail-grid dd { margin: 0; color: #243651; font-size: .78rem; }
+.detail-close { float: right; margin: 0 0 10px 18px; padding: 5px 9px; border: 1px solid #b8c7dc; border-radius: 6px; color: #294466; background: white; cursor: pointer; }
+.is-filtered-out { display: none !important; }
+
+.architecture-figure { margin: 22px 0 28px; padding: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #f7faff; }
+.architecture-figure figcaption { margin: 0 0 12px; color: var(--muted); font-size: .75rem; }
+.architecture-figure svg { display: block; min-width: 920px; width: 100%; height: auto; }
+
+.footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 48px; color: #748197; border-top: 1px solid var(--line); background: #f9fbfe; font-size: .72rem; }
+.skip-link { position: fixed; z-index: 100; left: 12px; top: -60px; padding: 8px 12px; color: white; background: var(--blue); border-radius: 5px; }
+.skip-link:focus { top: 10px; }
+
+@media (max-width: 1050px) {
+  .report-nav { display: none; }
+  .shell { grid-template-columns: 1fr; width: min(100% - 28px, 1040px); }
+  .toc { display: none; }
+  .hero, .article { padding-left: 28px; padding-right: 28px; }
+  .metrics { grid-template-columns: repeat(2,1fr); padding-left: 28px; padding-right: 28px; }
+  .matrix-tools { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body { background: white; font-size: 9pt; }
+  .report-bar, .toc, .matrix-tools, .source-link { display: none !important; }
+  .shell { display: block; width: 100%; margin: 0; }
+  .paper { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .hero { padding: 18px 20px; background: var(--navy) !important; print-color-adjust: exact; }
+  .hero h1 { font-size: 24pt; }
+  .metrics { padding: 10px 20px; }
+  .article { padding: 12px 20px; }
+  .table-shell { overflow: visible; break-inside: auto; }
+  table { font-size: 6.5pt; }
+  th { position: static; }
+  tr { break-inside: avoid; }
+  .matrix-overview th, .matrix-overview td { display: table-cell !important; }
+  .matrix-table { min-width: 0; }
+  .matrix-table th:nth-child(1), .matrix-table td:nth-child(1) { position: static; min-width: 0; width: auto; }
+  .detail-row { display: none; }
+  .footer { padding: 12px 20px; }
+}</style>
+</head>
+<body data-report="architecture-implementation-review">
+  <a class="skip-link" href="#report-content">Skip to report</a>
+  <header class="report-bar">
+    <a class="brand" href="current-state.html"><span class="brand-mark">W</span><span class="brand-copy"><strong>Webatrice audit</strong><span>Point-in-time engineering report</span></span></a>
+    <nav class="report-nav" aria-label="Audit reports"><a href="current-state.html">Engineering audit</a>
+<a href="cockatrice-parity-matrix.html">Functional parity</a>
+<a href="agent-onboarding.html">Contributor guide</a>
+<a href="audit-limitations.html">Evidence boundaries</a>
+<a href="architecture-implementation-review.html" aria-current="page">Architecture review</a></nav>
+    <a class="source-link" href="../architecture-implementation-review.md">Markdown source</a>
+  </header>
+  <div class="shell">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><nav class="toc-links"></nav></aside>
+    <main class="paper" id="report-content">
+      <header class="hero">
+        <p class="eyebrow">Architecture review</p>
+        <h1>Webatrice architecture and implementation review</h1>
+        <p class="hero-description">Prioritized architecture, implementation, maintainability, reliability, and agent-development findings for Webatrice.</p>
+        <div class="hero-meta"><span>Audit date <strong>24 August 2026</strong></span><span>Webatrice <strong>cfdf276</strong></span><span>Cockatrice / Servatrice <strong>a571a9a</strong></span></div>
+      </header>
+      <section class="metrics" aria-label="Report highlights"><div class="metric info"><span class="metric-value">11</span><span class="metric-label">prioritized findings</span></div>
+<div class="metric bad"><span class="metric-value">6</span><span class="metric-label">P1 findings</span></div>
+<div class="metric partial"><span class="metric-value">5</span><span class="metric-label">P2 findings</span></div>
+<div class="metric good"><span class="metric-value">6</span><span class="metric-label">proposed Codex skills</span></div></section>
+      <article class="article"><h1 id="webatrice-architecture-and-implementation-review">Webatrice architecture and implementation review</h1>
+<p>Point-in-time review: <strong>2026-08-24 (Australia/Sydney)</strong></p>
+<p>Reviewed Webatrice commit: <code>cfdf276368f6663db71a952665fafb0adee307ec</code></p>
+<p>Related reports: <a href="current-state.html">current-state assessment</a> · <a href="cockatrice-parity-matrix.html">Cockatrice parity matrix</a> · <a href="agent-onboarding.html">agent onboarding</a> · <a href="audit-limitations.html">audit limitations</a></p>
+<h2 id="executive-summary">1. Executive summary</h2>
+<h3 id="overall-assessment">Overall assessment</h3>
+<p>Webatrice has a sound high-level decomposition and substantially more verification than a typical browser port at this stage. Sockatrice owns generated protobuf commands, event dispatch, correlation, WebSocket lifecycle, and keepalive; Datatrice owns normalized server, room, and game state; Webatrice owns browser persistence and React UI. The direction of the principal runtime flow is intelligible, most cross-package responsibilities are documented, TypeScript currently passes, and recent unit, integration, build, and real-Servatrice browser results provide a strong base.</p>
+<p>The primary risk is that the architecture is better enforced in Sockatrice and Datatrice than in Webatrice. The app's quality gate is red and omitted from CI, its React Hooks rule is referenced but not installed, declared UI boundaries are already crossed, and several route/game modules have grown into very large change surfaces. A code-generating agent can therefore produce compiling, well-tested code that still violates the intended dependency direction or misses a stale-effect defect.</p>
+<p>The most important runtime weakness is connection and command recovery. The socket layer advertises exponential reconnect, but the authentication options are consumed during the first server-identification handshake. A replacement socket receives server identification with no pending options, changes status to disconnected, and closes. Separately, pending commands have no deadline or cancellation result; disconnect clears their callbacks without notifying callers. Recovery is thus not an end-to-end session contract.</p>
+<p>No <strong>P0</strong> issue was established. This is not a claim that production security or operations are P0-free: production headers, live deployment configuration, penetration resistance, and real forced-drop behavior were outside the available evidence.</p>
+<h3 id="five-most-important-risks">Five most important risks</h3>
+<ol>
+<li><strong>REL-001 — reconnect is not authenticated recovery.</strong> A transient disconnect can enter a reconnect UI state, open a new socket, and then deterministically fail the new handshake because connection options were consumed.</li>
+<li><strong>QUAL-001 — the application quality gate is both red and absent from CI.</strong> Current app lint has 3,555 errors; three are dependency-boundary violations, and eleven are references to an unavailable Hooks rule.</li>
+<li><strong>REL-002 — commands do not have a total outcome contract.</strong> There is no timeout, cancellation result, or disconnect rejection for pending callbacks, so loading states and optimistic changes can remain unresolved.</li>
+<li><strong>ARCH-001 — app boundaries are eroding around oversized orchestration modules.</strong> <code>PlayerBox.tsx</code> is 11,058 lines and directly reaches into the decks feature; a shared <code>TopBar</code> imports route features.</li>
+<li><strong>DATA-001 — automatic bracket assessment conflates remote failure with valid empty data.</strong> It also sends a complete deck list to a third-party service without an explicit integration/trust contract.</li>
+</ol>
+<h3 id="principal-architectural-strengths-to-preserve">Principal architectural strengths to preserve</h3>
+<ul>
+<li>The three-workspace split reflects meaningful ownership rather than packaging for its own sake: generated wire behavior is isolated from normalized state and from browser UI.</li>
+<li>Protobuf bindings are generated from vendored Cockatrice definitions, and the Datatrice instructions capture difficult proto2/proto3 presence, Immer, and hidden-information invariants.</li>
+<li>Redux session state, IndexedDB persistence, and <code>localStorage</code> shell preferences are intentionally separated.</li>
+<li>The test pyramid is broad: co-located unit/component tests, protobuf/store integration suites, and focused Playwright plus real-Servatrice Docker scenarios.</li>
+<li>Release engineering has several strong controls: immutable action SHAs, minimal default workflow permissions, release attestations, attestation verification before deployment, environment scoping, and a live SHA smoke test.</li>
+<li>The current-state assessment and parity matrix distinguish static evidence, executed evidence, and uncertainty more rigorously than the implementation's older prose documentation.</li>
+</ul>
+<h3 id="recommended-order-of-action">Recommended order of action</h3>
+<ol>
+<li>Make recovery honest: either disable raw automatic reconnect and expose explicit retry, or retain reusable authenticated-session intent and implement reauthentication/rejoin with forced-drop tests.</li>
+<li>Establish a usable app gate: install/configure the Hooks plugin, separate formatting debt from semantic rules, make changed app code pass, and add Webatrice lint to CI.</li>
+<li>Introduce a command outcome contract with timeout/disconnect cancellation and consistent user-visible error handling before expanding more protocol-backed UI.</li>
+<li>Stop further UI-boundary erosion, then extract narrow capabilities from <code>PlayerBox</code>, <code>DeckEditor</code>, <code>Decks</code>, <code>useGameDialogs</code>, and <code>TopBar</code> incrementally.</li>
+<li>Correct the bracket integration's degraded-data and trust behavior; then add agent-facing skills that route changes through these contracts.</li>
+</ol>
+<h2 id="scope-method-and-limitations">2. Scope, method, and limitations</h2>
+<h3 id="material-sources-reviewed">Material sources reviewed</h3>
+<ul>
+<li>The four existing audit reports under <code>docs/</code>, including priority and evidence notes in the 94-item parity matrix.</li>
+<li>Root and package manifests, Turbo configuration, TypeScript configuration, npm configuration, the lockfile relationship, and the Cockatrice submodule declaration.</li>
+<li>Architecture prose and Mermaid sources under <code>architecture/</code>.</li>
+<li>All <code>.github/instructions/*.instructions.md</code> files, the repo's audit-agent artifacts, and searches for <code>AGENTS.md</code> and <code>SKILL.md</code>.</li>
+<li>Sockatrice's <code>WebClient</code>, <code>WebSocketService</code>, <code>ProtobufService</code>, connection state, server-identification flow, keepalive, command options, and representative commands/tests.</li>
+<li>Datatrice provider/API wiring, root reducers, connection listeners, selectors, game listeners/reducers, and package boundary configuration.</li>
+<li>Webatrice provider/router composition, persistence, route features, lint boundaries, test/build configuration, external-data integrations, and representative large modules.</li>
+<li>CI, release, deployment, Docker/Servatrice, Playwright, Vitest, and composite-action configuration.</li>
+</ul>
+<h3 id="method-and-evidence-labels">Method and evidence labels</h3>
+<ul>
+<li><strong>Confirmed</strong> means direct source evidence, a local command result, or a recent reproducible result against the unchanged source commit.</li>
+<li><strong>Inferred</strong> means the stated effect follows from confirmed control flow but was not reproduced through a live user scenario.</li>
+<li><strong>Unverified</strong> means the repository does not establish the result and the relevant environment was not exercised.</li>
+<li><strong>Missing</strong> means a scoped search confirmed absence; it is not used for a failed or partial search.</li>
+</ul>
+<p>The current-state test/build evidence was reused where the implementation commit was unchanged. At review time, only assessment/documentation work was modified or untracked; <code>packages/**</code>, <code>.github/**</code>, manifests, and configuration remained at the audited commit. The review reran checks whose present result materially affected architectural conclusions.</p>
+<h3 id="exclusions-and-unresolved-gaps">Exclusions and unresolved gaps</h3>
+<ul>
+<li>No production Servatrice, public deployment, credentials, external API, analytics endpoint, or SSH target was contacted.</li>
+<li>Production HTTP response headers and reverse-proxy configuration were unavailable, so CSP, HSTS, cache, and other edge controls are <strong>unverified</strong>, not declared missing.</li>
+<li>No forced socket drop was executed. REL-001 is confirmed from source control flow; browser/server symptoms remain an inferred failure mode until a fault-injection test exists.</li>
+<li>Cockatrice/Servatrice C++ was not built or run. The separate Cockatrice checkout was used only as the current reference already documented by the assessment.</li>
+<li>Unit, integration, build, and Docker e2e suites were not repeated because the implementation commit and generated inputs were unchanged. Typecheck and app lint were rerun; their exact records appear in section 7.</li>
+<li>No penetration test, dependency-vulnerability audit, accessibility audit, coverage-percentage run, load test, or production observability review was performed.</li>
+</ul>
+<h2 id="implemented-architecture">3. Implemented architecture</h2>
+<h3 id="components-boundaries-and-dependency-direction">Components, boundaries, and dependency direction</h3>
+<pre><code class="language-text">Webatrice React routes/features
+  ├─ read normalized data through Datatrice selectors/hooks
+  ├─ send commands through useWebClient().request.&lt;scope&gt;
+  ├─ persist browser-only state through Dexie/localStorage
+  └─ call selected third-party HTTP APIs directly
+                │
+                ▼
+Sockatrice WebClient singleton
+  ├─ command builders → ProtobufService correlation/serialization
+  ├─ WebSocketService → ws/wss Servatrice transport
+  └─ generated extension registries → inbound callbacks
+                │
+                ▼
+Datatrice response implementations
+  └─ listener middleware/reducers → server, rooms, games Redux state
+                │
+                └──────────────────────────────► Webatrice selectors/render
+</code></pre>
+<p>The dependency direction between the packages is appropriate: Webatrice depends on Datatrice and Sockatrice; Datatrice has a Sockatrice peer dependency; Sockatrice does not depend on either consumer. Generated protobuf messages remain the wire representation, while Datatrice supplies normalized application-domain shapes. This avoids a second hand-maintained protocol model.</p>
+<p>Within Webatrice, the intended layers are root utilities/services/store, shared components/dialogs, multi-feature widgets, page wrappers, and vertical route features. <code>eslint.boundaries.mjs</code> declares these elements and uses a default-deny dependency rule. In practice, the boundary taxonomy is not aligned with all current code: <code>components/layout/TopBar.tsx</code> imports route features, and game <code>PlayerBox</code> modules import the decks feature's <code>cardLookup</code> implementation. The current rule catches the first case but not the same-element cross-feature imports.</p>
+<h3 id="runtime-and-data-flows">Runtime and data flows</h3>
+<p>At startup, <code>src/index.tsx</code> installs the BigInt JSON polyfill, composes <code>DatatriceProvider</code> and <code>WebClientProvider</code>, and renders the app. A card-preview popup deliberately skips router/store/client providers and receives data over <code>BroadcastChannel</code>. The main shell uses <code>MemoryRouter</code> and persists internal tabs and the last route, giving Webatrice a desktop-like shell rather than URL-native navigation.</p>
+<p>For an outgoing action, a feature gets the singleton client from context and invokes a scoped request. Sockatrice builds a generated protobuf extension, assigns a monotonically increasing command ID, stores a callback, serializes a command container, and sends it if the socket is open. A matching response consumes the callback. Unsolicited session, room, and game events traverse generated extension registries into Datatrice response implementations and Redux listeners/reducers.</p>
+<p>Redux is session memory. Dexie stores cards, sets, formats, known hosts, settings, and credential-equivalent remembered password hashes. Shell/tab state uses <code>localStorage</code>. This separation is sensible, although its security, migration, eviction, and identity-change contracts need to be stated more explicitly.</p>
+<h3 id="material-differences-between-documented-and-implemented-architecture">Material differences between documented and implemented architecture</h3>
+<ul>
+<li><code>.github/instructions/webatrice.instructions.md:17</code> directs agents to <code>../cockatrice/src/</code>, but the repo's vendored checkout is sparse protocol data and the full audit checkout is <code>../Cockatrice-audit</code>; the instruction cannot be followed as written from this workspace.</li>
+<li>The same file states at line 29 that Webatrice has zero boundary violations. Current lint reports three, all in <code>src/components/layout/TopBar.tsx</code>.</li>
+<li>The documented reconnect policy describes socket mechanics, not authenticated-session recovery. Current reconnect recreates only the socket and cannot reuse the already-consumed login intent.</li>
+<li>The Playwright header says it does not retest keepalive, while the current suite/assessment includes a 60-second browser keepalive soak. Documentation is lagging the suite's role.</li>
+<li>The architecture identifies vertical route features, but game code directly consumes deck-feature internals, and very large modules combine domain mapping, browser interaction, protocol coordination, and rendering.</li>
+</ul>
+<h2 id="prioritized-findings">4. Prioritized findings</h2>
+<h3 id="summary">Summary</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th style="text-align: right;">Priority</th>
+<th>Confidence</th>
+<th>Horizon</th>
+<th>Effort</th>
+<th>Affected area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REL-001</td>
+<td>Raw socket reconnect cannot restore an authenticated session</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Immediate</td>
+<td>Medium</td>
+<td>Transport, authentication, rooms/games</td>
+</tr>
+<tr>
+<td>QUAL-001</td>
+<td>Webatrice's semantic quality gate is red, incomplete, and absent from CI</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Immediate</td>
+<td>Medium</td>
+<td>Lint, CI, React correctness, boundaries</td>
+</tr>
+<tr>
+<td>REL-002</td>
+<td>Pending commands have no total outcome or cancellation contract</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Immediate</td>
+<td>Medium</td>
+<td>Protocol correlation, UI feedback, optimistic state</td>
+</tr>
+<tr>
+<td>ARCH-001</td>
+<td>UI ownership boundaries are eroding around oversized orchestration modules</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Near-term</td>
+<td>Large</td>
+<td>Frontend architecture, maintainability</td>
+</tr>
+<tr>
+<td>DATA-001</td>
+<td>Bracket assessment treats remote failure as authoritative empty data</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Immediate</td>
+<td>Medium</td>
+<td>External APIs, deck integrity, privacy</td>
+</tr>
+<tr>
+<td>AGENT-001</td>
+<td>Critical project rules are not reliably discoverable or self-validating for agents</td>
+<td style="text-align: right;">P1</td>
+<td>High</td>
+<td>Immediate</td>
+<td>Medium</td>
+<td>Agent ergonomics, documentation, validation</td>
+</tr>
+<tr>
+<td>DOMAIN-001</td>
+<td>Cockatrice compatibility has no single versioned baseline contract</td>
+<td style="text-align: right;">P2</td>
+<td>High</td>
+<td>Near-term</td>
+<td>Small</td>
+<td>Protocol/domain parity, e2e environment</td>
+</tr>
+<tr>
+<td>TEST-001</td>
+<td>Strong test volume leaves important architecture contracts ungated</td>
+<td style="text-align: right;">P2</td>
+<td>High</td>
+<td>Near-term</td>
+<td>Medium</td>
+<td>Recovery, browsers, coverage, warnings</td>
+</tr>
+<tr>
+<td>OBS-001</td>
+<td>Failures are not observable enough for a stateful real-time client</td>
+<td style="text-align: right;">P2</td>
+<td>High</td>
+<td>Near-term</td>
+<td>Medium</td>
+<td>Diagnostics, error containment, supportability</td>
+</tr>
+<tr>
+<td>PERF-001</td>
+<td>Eager route composition and large modules produce an oversized initial bundle</td>
+<td style="text-align: right;">P2</td>
+<td>High</td>
+<td>Later</td>
+<td>Medium</td>
+<td>Startup performance, caching, deployment</td>
+</tr>
+<tr>
+<td>SEC-001</td>
+<td>Remembered credentials and browser trust boundaries lack an explicit security contract</td>
+<td style="text-align: right;">P2</td>
+<td>Medium</td>
+<td>Near-term</td>
+<td>Medium</td>
+<td>Credential storage, XSS impact, deployment headers</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rel-001-raw-socket-reconnect-cannot-restore-an-authenticated-session">REL-001 — Raw socket reconnect cannot restore an authenticated session</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Immediate · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> <code>@cockatrice/sockatrice</code> connection state and transport; login/session status; joined rooms and games.</p>
+<p><strong>Observation — Confirmed.</strong> <code>packages/sockatrice/src/commands/authentication/beginConnect.ts:9-12</code> stores connection options before the first socket connect. <code>packages/sockatrice/src/utils/connectionState.ts:3-12</code> provides a single mutable slot and <code>consumePendingOptions()</code> sets it to <code>null</code>. <code>packages/sockatrice/src/events/session/serverIdentification.ts:20-25</code> consumes that slot and disconnects with <code>Missing connection options</code> when it is empty. Unexpected close handling in <code>packages/sockatrice/src/services/WebSocketService.ts:125-131</code> schedules reconnect, and lines 195-203 create only a replacement WebSocket; they do not restore the authentication options. In addition, <code>onerror</code> sets <code>hasReportedError</code> at lines 149-153, while <code>shouldAttemptReconnect()</code> rejects that state at lines 171-173, so error-plus-close sequences skip retry entirely.</p>
+<p><strong>Inference and failure mode.</strong> After an initially successful login, a clean unexpected close can show <code>RECONNECTING</code>, reopen the transport, receive Servatrice identification, fail for absent options, and close. It cannot reauthenticate or rejoin rooms/games. Network paths that emit <code>error</code> before <code>close</code> do not even enter the retry schedule. During the intermediate reconnect, retained Redux game/room data can appear current although the socket is unauthenticated.</p>
+<p><strong>Target state.</strong> Make recovery an explicit session state machine, not a socket feature. Choose and document one of two valid products: (a) no automatic reconnect, with an explicit retry that preserves safe host/form state; or (b) automatic reauthentication using a deliberately retained credential/session intent, followed by deterministic room and game restoration or a safe fallback when restoration is impossible.</p>
+<p><strong>Remediation direction.</strong> Separate <code>connection attempt</code> from reusable <code>session recovery intent</code>; never reuse password-reset/registration intents automatically. Define states such as transport-reconnecting, authenticating, restoring, restored, and recovery-failed. Reset or reconcile server/room/game state at stated boundaries. Add forced-close and error-plus-close tests against real Servatrice.</p>
+<p><strong>Dependencies/trade-offs.</strong> Automatic game rejoin needs Servatrice behavior, credential handling, duplicate-session rules, and user expectations to be resolved. Explicit retry is safer and smaller but provides less seamless recovery.</p>
+<p><strong>Validation criteria.</strong> A real-server test drops an authenticated socket in a room and in a game; the UI reaches one documented stable outcome without stale authority, duplicate commands, or an infinite loop. Both browser <code>error → close</code> and close-only sequences are covered.</p>
+<h3 id="qual-001-webatrices-semantic-quality-gate-is-red-incomplete-and-absent-from-ci">QUAL-001 — Webatrice's semantic quality gate is red, incomplete, and absent from CI</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Immediate · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> Webatrice ESLint config, Hooks correctness, boundary enforcement, root <code>golden</code>, CI.</p>
+<p><strong>Observation — Confirmed.</strong> A fresh ESLint API run over 486 app files found <strong>3,555 errors and 12 warnings in 69 files</strong>. Most are formatting debt, but the result includes three <code>boundaries/dependencies</code> errors, one restricted runtime <code>WebClient</code> import, and eleven <code>react-hooks/exhaustive-deps</code> failures that say the rule definition was not found. <code>packages/webatrice/eslint.config.mjs:1-17</code> configures JavaScript, TypeScript, and boundaries plugins but no React Hooks plugin. <code>.github/workflows/ci.yml:131-137</code> runs only Sockatrice and Datatrice lint; no Webatrice lint step exists. The repo describes <code>golden</code> as the handoff/CI gate even though app lint makes it fail.</p>
+<p><strong>Concern.</strong> Formatting debt obscures architectural errors, while the absent Hooks plugin means dependency-array suppressions and expectations do not actually enforce effect correctness. The CI result can be green while a declared architecture boundary is red. Agents learn that documented validation is either unactionable or optional.</p>
+<p><strong>Target state.</strong> A semantic app gate that is green and required. Formatting can be migrated mechanically or temporarily isolated, but Hooks, restricted imports, unused code, TypeScript-aware hazards, and boundary rules should block changed code immediately.</p>
+<p><strong>Remediation direction.</strong> Install/configure <code>eslint-plugin-react-hooks</code>; remove invalid disable comments; split formatter-style rules from semantic lint; baseline legacy formatting if a one-shot cleanup is too disruptive; add an unconditional or change-filtered Webatrice lint step; make the advertised handoff command match CI.</p>
+<p><strong>Dependencies/trade-offs.</strong> A full formatting rewrite creates merge churn. A baseline/delta strategy reduces churn but needs a clearly owned expiry plan and must not suppress semantic rules.</p>
+<p><strong>Validation criteria.</strong> <code>npm run -w @cockatrice/webatrice lint</code> exits zero, an intentionally stale effect fails, a forbidden dependency fails, CI runs the command for app/root/config changes, and <code>npm run golden</code> is a truthful local equivalent.</p>
+<h3 id="rel-002-pending-commands-have-no-total-outcome-or-cancellation-contract">REL-002 — Pending commands have no total outcome or cancellation contract</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Immediate · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> Sockatrice command correlation; Datatrice response flow; Webatrice loading, toast, and optimistic interactions.</p>
+<p><strong>Observation — Confirmed.</strong> <code>packages/sockatrice/src/services/ProtobufService.ts:55-65</code> stores callbacks in a map and clears them on reset. Lines 199-208 add a pending callback only when the socket is open; lines 240-249 complete it only when a matching response arrives. There is no timeout. <code>packages/sockatrice/src/WebClient.ts:179-184</code> calls <code>resetCommands()</code> on disconnected status, which drops callbacks without invoking their error path. <code>dispatchCommand()</code> at <code>ProtobufService.ts:187-196</code> can report only an immediate not-open send; later disconnect and non-response are invisible to callers.</p>
+<p><strong>Concern and failure mode.</strong> A command lost after send can leave a dialog spinner, pending save, or optimistic UI indefinitely. Disconnect removes the only callback that could roll back or explain the result. Different features therefore invent inconsistent recovery, often with optional <code>onError</code> callbacks or console warnings.</p>
+<p><strong>Target state.</strong> Every command reaches exactly one typed terminal outcome: success, server rejection, transport unavailable, timeout, disconnect cancellation, or explicit caller cancellation. Correlation should carry command type and safe diagnostic context.</p>
+<p><strong>Remediation direction.</strong> Replace raw callbacks with a small pending-command record containing deadline, completion guard, and cancellation handler; reject all pending commands with a typed reason on terminal disconnect; decide which idempotent reads may retry; provide UI adapters for loading/error/rollback. Do not automatically retry mutations without an idempotency contract.</p>
+<p><strong>Dependencies/trade-offs.</strong> Timeout values differ for local Docker and remote servers. Retrying requires command-specific safety analysis. A promise API may be introduced beside callbacks to avoid a high-risk flag day.</p>
+<p><strong>Validation criteria.</strong> Unit tests use fake timers for deadline behavior; disconnect completes each pending command once; late responses are ignored safely; representative deck, room, and game mutations render an actionable error and restore optimistic state.</p>
+<h3 id="arch-001-ui-ownership-boundaries-are-eroding-around-oversized-orchestration-modules">ARCH-001 — UI ownership boundaries are eroding around oversized orchestration modules</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Near-term · <strong>Effort:</strong> Large</p>
+<p><strong>Affected components:</strong> game/player board, deck editor/list, dialogs, shared layout, feature-boundary lint.</p>
+<p><strong>Observation — Confirmed.</strong> Current source line counts include <code>PlayerBox.tsx</code> <strong>11,058</strong>, <code>DeckEditor.tsx</code> <strong>2,552</strong>, <code>GameBoardCell.tsx</code> <strong>1,871</strong>, <code>Decks.tsx</code> <strong>1,625</strong>, and <code>useGameDialogs.ts</code> <strong>1,521</strong>. <code>PlayerBox.tsx</code> contains card/domain types, coordinate/wire mapping, context-menu construction, many modal implementations, DOM event orchestration, portals, drag/drop, Scryfall integration, and rendering. <code>packages/webatrice/src/features/game/components/PlayerBox/PlayerBox.tsx:64-70</code>, <code>IncomingRevealDialog.tsx:21</code>, and <code>LibrarySearchDialog.tsx:15</code> import decks feature internals. <code>components/layout/TopBar.tsx:10-20</code> imports features and produces the three live boundary errors.</p>
+<p><strong>Concern.</strong> These files are not merely long presentational components; they centralize unrelated change reasons and cross feature ownership. A local game change can alter deck lookup, modal focus, transport calls, coordinate transforms, and render behavior in one diff. Same-type cross-feature imports are not prevented by the current boundary model. Large files also increase agent context loss and merge collision probability.</p>
+<p><strong>Target state.</strong> Route features own orchestration but depend on small domain adapters and shared capabilities, not other route internals. Complex game interactions are expressed as testable hooks/controllers plus presentational components. Shared card lookup belongs in a root service or a narrowly scoped card-data widget/package. Page chrome lives consistently in <code>feature-wrappers</code>.</p>
+<p><strong>Remediation direction.</strong> First fix and extend boundary rules to distinguish individual features or forbid cross-feature relative resolution. Move card lookup behind a shared public interface. Move <code>TopBar</code> to the declared wrapper ownership. Extract one behavior seam at a time from PlayerBox—wire mapping, context-menu model, zone drag controller, modal family, and battlefield rendering—with characterization tests before movement. Apply the same approach to deck search/pricing/bracket and dialog orchestration.</p>
+<p><strong>Dependencies/trade-offs.</strong> A rewrite is too risky. Extraction can temporarily increase files and adapter code; success should be measured by ownership and isolated tests rather than raw line count alone.</p>
+<p><strong>Validation criteria.</strong> Boundary lint rejects game→decks and shared→feature imports; no new production TSX file exceeds an agreed review threshold without an explicit exception; extracted controllers have focused tests; existing e2e gameplay remains green.</p>
+<h3 id="data-001-bracket-assessment-treats-remote-failure-as-authoritative-empty-data">DATA-001 — Bracket assessment treats remote failure as authoritative empty data</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Immediate · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> deck editor/breakdown, Scryfall and Commander Spellbook integration, <code>.cod</code> cached assessment, user trust.</p>
+<p><strong>Observation — Confirmed.</strong> <code>packages/webatrice/src/features/decks/DeckBreakdown.tsx:452-476</code> automatically invokes bracket analysis when a cached fingerprint misses and persists the resulting assessment. <code>bracket.ts:404-417</code> runs three external data requests. <code>bracket.ts:281-301</code> POSTs every deck card name and quantity to Commander Spellbook but returns <code>[]</code> for HTTP or network failure. <code>bracket.ts:133-149</code> similarly turns Game Changer failures into an empty set; lines 191-225 cache empty oracle text on failures.</p>
+<p><strong>Concern and failure mode.</strong> Empty data is a valid domain result and an error sentinel. A network outage can therefore under-classify a deck, present the answer as complete, and persist it under the deck fingerprint so future renders skip the network. The integration also crosses a material trust boundary—complete deck contents leave Webatrice automatically—without a documented consent, privacy, retention, timeout, or availability contract.</p>
+<p><strong>Target state.</strong> External adapters return provenance and completeness, for example <code>{ data, status, sourceVersion, failures }</code>. The classifier distinguishes complete, partial, unavailable, and stale results. A degraded result is not cached as authoritative. Users are told when a full deck is sent to a third party and can retry or disable the feature.</p>
+<p><strong>Remediation direction.</strong> Add typed adapter results, timeouts/abort signals, visible partial-data states, and a cache schema that records source/version/completeness. Decide whether Spellbook analysis is opt-in, first-use consent, or an explicitly documented core function. Avoid sending sideboard/private metadata not required by the API.</p>
+<p><strong>Dependencies/trade-offs.</strong> Accurate offline classification may require vendoring/versioning datasets and combo logic, which adds update ownership. Keeping remote analysis is simpler but must expose availability and trust semantics.</p>
+<p><strong>Validation criteria.</strong> HTTP 500, timeout, malformed JSON, partial Scryfall results, and Spellbook outage cannot produce a normal authoritative bracket; no degraded result is persisted; UI explains the external transfer and result provenance; adapter tests contain no real network.</p>
+<h3 id="agent-001-critical-project-rules-are-not-reliably-discoverable-or-self-validating-for-agents">AGENT-001 — Critical project rules are not reliably discoverable or self-validating for agents</h3>
+<p><strong>Priority:</strong> P1 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Immediate · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> repository guidance, Codex workflows, parity work, handoff validation.</p>
+<p><strong>Observation — Confirmed.</strong> No repository <code>AGENTS.md</code> or project <code>SKILL.md</code> exists. Important invariants are distributed across ten <code>.github/instructions/*.instructions.md</code> files, which are useful but tool-specific and path-scoped. Some statements are stale: Webatrice instructions claim zero boundary violations and point to a non-existent full desktop source path. The advertised <code>golden</code> gate is known to fail. Audit prompts/findings under <code>.agents/</code> are task artifacts, not reusable triggerable skills.</p>
+<p><strong>Concern.</strong> An agent can begin work without loading the applicable instruction file, and no entry point maps a requested change to the required Cockatrice, protocol, state, UI, and test evidence. When it does load the prose, stale absolutes can be mistaken for verified facts. This is especially unsafe where field presence, hidden card identity, session recovery, or optimistic game actions span packages.</p>
+<p><strong>Target state.</strong> A short root agent entry point plus narrow, triggerable project skills. The entry point identifies the architecture and routes work to authoritative scoped references. Skills run checks and require evidence; they do not duplicate large prose bodies. Claims about current status are generated or validated, not hand-maintained as timeless assertions.</p>
+<p><strong>Remediation direction.</strong> Add a root <code>AGENTS.md</code> that points to applicable instructions and skills; create the focused skills proposed in section 5; replace status claims such as “zero violations today” with required commands; add a compatibility-baseline manifest and a validation script that checks referenced paths.</p>
+<p><strong>Dependencies/trade-offs.</strong> Duplicating instructions creates more drift. Skills should link to source instructions and encode routing/checklists/scripts only where execution adds value.</p>
+<p><strong>Validation criteria.</strong> A fresh agent presented with representative transport, reducer, game UI, deck external-API, and docs changes selects the correct references and validation without prior conversation; all linked paths resolve; status claims are command-derived.</p>
+<h3 id="domain-001-cockatrice-compatibility-has-no-single-versioned-baseline-contract">DOMAIN-001 — Cockatrice compatibility has no single versioned baseline contract</h3>
+<p><strong>Priority:</strong> P2 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Near-term · <strong>Effort:</strong> Small</p>
+<p><strong>Affected components:</strong> generated protocol, desktop parity decisions, Servatrice e2e, documentation.</p>
+<p><strong>Observation — Confirmed.</strong> The Webatrice commit pins <code>vendor/cockatrice</code> to <code>63143f941643dc2f46f658cb51ea3b5727da3e56</code>; the current full audit checkout is <code>a571a9aa04796915db172e2e60280ecbd5ec8926</code>; <code>.env.e2e</code> pins Servatrice <code>2026-05-08-Release-3.0.0</code>. Existing limitations explicitly leave unresolved whether parity follows Cockatrice tip, the submodule, or a coordinated release. Instructions simultaneously call desktop source the spec and generated vendored protocol authoritative.</p>
+<p><strong>Concern.</strong> Agents can correctly reproduce a desktop-tip behavior that cannot be encoded by the pinned protobuf or differs from the e2e server. A passing local unit test then does not answer which product versions are supported.</p>
+<p><strong>Target state.</strong> A committed compatibility contract naming the reference Cockatrice behavior commit/release, protocol-definition commit, supported Servatrice release range, and upgrade procedure. Deviations should be recorded as intentional compatibility decisions.</p>
+<p><strong>Remediation direction.</strong> Add a small machine-readable manifest and render it into docs/build metadata; update the full reference checkout guidance; create a scheduled or upgrade-triggered compatibility job; make parity items cite the selected baseline.</p>
+<p><strong>Dependencies/trade-offs.</strong> Tracking tip maximizes parity freshness but creates churn. Tracking coordinated releases is more reproducible but intentionally lags desktop development.</p>
+<p><strong>Validation criteria.</strong> One command prints the supported trio; generated bindings and Docker image match the manifest; a dependency update PR shows the behavior/protocol/e2e delta and required parity review.</p>
+<h3 id="test-001-strong-test-volume-leaves-important-architecture-contracts-ungated">TEST-001 — Strong test volume leaves important architecture contracts ungated</h3>
+<p><strong>Priority:</strong> P2 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Near-term · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> Webatrice Vitest/Playwright, coverage, recovery, accessibility/browser support.</p>
+<p><strong>Observation — Confirmed.</strong> The repository contains 32/16/2 Sockatrice unit/integration/e2e spec files, 25/7 Datatrice unit/integration files, and 155/34/6 Webatrice unit/integration/e2e files. Recent results passed 2,725 unit, 381 integration, and eight real-server e2e tests. Yet <code>packages/webatrice/playwright.config.ts:38-43</code> defines Chromium only. Webatrice coverage configuration at <code>vite.config.ts:126-137</code> has no thresholds, unlike Sockatrice and Datatrice. The current suite does not force reconnect, cover full command timeout/cancellation (none exists), or establish an accessibility target. Passing unit tests emit React <code>act</code> and selector warnings.</p>
+<p><strong>Concern.</strong> Test count is high, but the contracts most likely to fail across architecture seams—recovery, cancellation, browser persistence/migration, degraded third-party data, focus/keyboard behavior, and non-Chromium APIs—are not release gates. Running coverage without a threshold or retained report adds CI cost but no ratchet.</p>
+<p><strong>Target state.</strong> Contract-driven gates: recovery fault injection, typed command cancellation, representative multi-browser smoke, migration fixtures, external-adapter failure tests, and a modest Webatrice coverage ratchet. Treat unexpected test warnings as failures or budgeted exceptions.</p>
+<p><strong>Remediation direction.</strong> Add tests with each earlier remediation rather than a standalone test rewrite. Start Firefox/WebKit with boot/login/persistence and one gameplay interaction. Establish thresholds from a measured baseline and ratchet. Add an accessibility smoke appropriate to the desktop scope.</p>
+<p><strong>Dependencies/trade-offs.</strong> Real-browser/server jobs are expensive and can be flaky; retain unit/integration ownership for protocol logic and keep e2e to essential seam contracts.</p>
+<p><strong>Validation criteria.</strong> CI fails for a broken reconnect outcome, lost command cancellation, regression below Webatrice thresholds, unexpected warning, and supported-browser smoke failure; retry rates and artifacts remain reviewable.</p>
+<h3 id="obs-001-failures-are-not-observable-enough-for-a-stateful-real-time-client">OBS-001 — Failures are not observable enough for a stateful real-time client</h3>
+<p><strong>Priority:</strong> P2 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Near-term · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> app root, transport/protobuf logging, support diagnostics, deployment.</p>
+<p><strong>Observation — Confirmed.</strong> A scoped search found no React error boundary, global <code>error</code>/<code>unhandledrejection</code> handler, structured logger, or error-reporting integration. <code>ProtobufService.ts:211-237</code> catches decode/dispatch failures and writes only to <code>console.error</code>; WebSocket send failures log or return. <code>analytics.ts</code> defines two product events and deliberately swallows analytics errors; it is not operational telemetry. Release/deploy verifies artifact identity and liveness but not application health.</p>
+<p><strong>Concern.</strong> A render exception can remove a major UI subtree without a recovery surface. Protocol decode, command timeout, reconnect, Dexie migration, and third-party failures cannot be correlated by a user or operator. Console-only evidence disappears, is inconsistent, and can accidentally include sensitive payloads if expanded ad hoc.</p>
+<p><strong>Target state.</strong> A small redacting diagnostics layer with stable event names and correlation identifiers; root and feature error boundaries with reset/reload guidance; a user-exportable support snapshot; optional production reporting controlled by deployment/privacy policy.</p>
+<p><strong>Remediation direction.</strong> Define safe fields before choosing a vendor. Instrument connection transitions, command terminal outcomes, protocol decode failures, persistence migration failures, and root errors. Never log passwords, hashes, tokens, private messages, hidden card identities, or full deck/replay payloads.</p>
+<p><strong>Dependencies/trade-offs.</strong> Telemetry changes the privacy surface and needs retention/consent decisions. A local ring buffer plus user-initiated export provides value before remote reporting.</p>
+<p><strong>Validation criteria.</strong> Injected render, decode, timeout, reconnect, and IndexedDB failures produce a recoverable UI and a redacted correlated record; automated tests assert prohibited fields are absent.</p>
+<h3 id="perf-001-eager-route-composition-and-large-modules-produce-an-oversized-initial-bundle">PERF-001 — Eager route composition and large modules produce an oversized initial bundle</h3>
+<p><strong>Priority:</strong> P2 · <strong>Confidence:</strong> High · <strong>Horizon:</strong> Later · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> router, Vite chunks, deck/game code, deployment caching.</p>
+<p><strong>Observation — Confirmed.</strong> <code>packages/webatrice/src/AppShellRoutes.tsx:4-14</code> eagerly imports every route feature. <code>vite.config.ts:74-104</code> manually splits third-party libraries but not feature code. The current production output contains an app entry of approximately <strong>771.6 KiB</strong> and a generic vendor chunk of <strong>625.4 KiB</strong>, both above Vite's 500 KiB warning threshold, before decompression. No source maps are shipped in the local build artifact.</p>
+<p><strong>Concern.</strong> Login/initialization users parse deck editor and complex game UI they may not visit. Large modules reduce code-splitting opportunities and invalidate large chunks for small changes. Performance impact on production clients is inferred because no network/CPU profile was run.</p>
+<p><strong>Target state.</strong> Lazy route boundaries, stable capability chunks, and an explicit compressed bundle budget tested in CI. Preload only the next likely route after authentication.</p>
+<p><strong>Remediation direction.</strong> Use <code>React.lazy</code>/router lazy loading for deck, game, logs, account, settings, and admin/replay additions; extract shared card-data code before splitting to avoid duplication; measure gzip/Brotli and parse/interaction timing; add a manifest diff/budget.</p>
+<p><strong>Dependencies/trade-offs.</strong> Over-splitting creates request waterfalls and duplicate dependencies. Measure representative desktop Chromium first, then validate supported browsers.</p>
+<p><strong>Validation criteria.</strong> Login shell excludes deck/game feature chunks; largest compressed startup chunks meet an agreed budget; no route regresses loading/error UX; a CI report shows size deltas.</p>
+<h3 id="sec-001-remembered-credentials-and-browser-trust-boundaries-lack-an-explicit-security-contract">SEC-001 — Remembered credentials and browser trust boundaries lack an explicit security contract</h3>
+<p><strong>Priority:</strong> P2 · <strong>Confidence:</strong> Medium · <strong>Horizon:</strong> Near-term · <strong>Effort:</strong> Medium</p>
+<p><strong>Affected components:</strong> known hosts/Dexie, login/auto-connect, external scripts and images, deployment headers.</p>
+<p><strong>Observation — Confirmed.</strong> <code>packages/webatrice/src/types/server.ts:1-16</code> includes <code>hashedPassword</code> on the persisted <code>Host</code>; <code>HostDTO.ts:5-23</code> stores host objects in Dexie; <code>useAutoLogin.ts:38-51</code> uses that hash to authenticate. It is therefore a credential equivalent, even though plaintext is not retained. <code>index.html:17-21</code>, <code>analytics.ts:47-50</code>, and CSS/image references load executable or display resources from external origins. No client-side CSP declaration exists. Production header controls are <strong>unverified</strong> because server configuration is outside this repository.</p>
+<p><strong>Concern.</strong> Any successful same-origin script injection can read IndexedDB and obtain a reusable login verifier. Dynamic analytics and many external resource origins broaden the CSP/availability/privacy design. The repository does not state the threat model, hash portability, logout/forget semantics, storage-eviction behavior, or required deployment headers.</p>
+<p><strong>Target state.</strong> Treat the remembered hash as a credential in design, logging, tests, and UI. Define opt-in storage/forget/logout behavior, origin restrictions, dependency/external-script policy, and deployment security headers. Prefer a server-issued revocable scoped token if Servatrice can support it; otherwise document the verifier's limitations.</p>
+<p><strong>Remediation direction.</strong> Add a browser security/persistence threat model; ensure delete/logout paths purge credentials as promised; prevent credentials from diagnostics/Redux/devtools; inventory external origins; deploy and verify an appropriate CSP and related headers; avoid inline/dynamically generated script where practical.</p>
+<p><strong>Dependencies/trade-offs.</strong> Browser storage cannot protect a credential from same-origin XSS. WebCrypto encryption without an independently protected key does not solve that threat. Server-issued revocable tokens require protocol/server work.</p>
+<p><strong>Validation criteria.</strong> Automated tests cover remember, forget, host deletion, logout, identity switch, and diagnostic redaction; deployment smoke asserts agreed headers; an external-origin inventory matches CSP; the UI accurately describes what is stored.</p>
+<h2 id="project-specific-skill-proposals">5. Project-specific skill proposals</h2>
+<h3 id="prioritized-proposal-summary">Prioritized proposal summary</h3>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th style="text-align: right;">Priority</th>
+<th>Finding IDs</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>webatrice-change-router</code></td>
+<td style="text-align: right;">P1</td>
+<td>AGENT-001, ARCH-001, DOMAIN-001</td>
+<td>Route any change to the correct layers, references, and checks</td>
+</tr>
+<tr>
+<td><code>webatrice-protocol-parity-slice</code></td>
+<td style="text-align: right;">P1</td>
+<td>REL-002, ARCH-001, DOMAIN-001</td>
+<td>Implement one protocol-backed behavior end to end</td>
+</tr>
+<tr>
+<td><code>webatrice-recovery-contract</code></td>
+<td style="text-align: right;">P1</td>
+<td>REL-001, REL-002, OBS-001, TEST-001</td>
+<td>Make transport/session/command recovery explicit and fault-tested</td>
+</tr>
+<tr>
+<td><code>webatrice-quality-gate</code></td>
+<td style="text-align: right;">P1</td>
+<td>QUAL-001, ARCH-001, TEST-001, AGENT-001</td>
+<td>Apply truthful change-aware validation and baseline-delta rules</td>
+</tr>
+<tr>
+<td><code>webatrice-ui-boundary</code></td>
+<td style="text-align: right;">P1</td>
+<td>ARCH-001, QUAL-001, PERF-001</td>
+<td>Enforce feature ownership and safe incremental decomposition</td>
+</tr>
+<tr>
+<td><code>webatrice-external-data-adapter</code></td>
+<td style="text-align: right;">P1</td>
+<td>DATA-001, OBS-001, SEC-001</td>
+<td>Govern third-party requests, degraded results, privacy, and caching</td>
+</tr>
+</tbody>
+</table>
+<p>These proposals complement the existing <code>.github/instructions</code> files. They should link to those files and run or require checks; they should not copy the full invariant prose into six more places.</p>
+<h3 id="webatrice-change-router"><code>webatrice-change-router</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; AGENT-001, ARCH-001, DOMAIN-001.</li>
+<li><strong>Triggers:</strong> Any requested production, test, configuration, protocol, persistence, or architecture change in this repository.</li>
+<li><strong>Responsibilities:</strong> Classify the change as protocol, state, UI, persistence, external integration, build/release, or documentation; load the applicable scoped instructions; identify Cockatrice/Servatrice baseline evidence; produce a layer/test plan; detect generated files and user changes.</li>
+<li><strong>Non-goals:</strong> It does not implement domain behavior, choose parity divergence, or replace specialist skills.</li>
+<li><strong>Rules enforced:</strong> UI uses <code>useWebClient</code>; inbound data changes traverse Datatrice; generated protobuf/i18n files are not hand-edited; desktop divergence requires explicit scope; user changes are preserved.</li>
+<li><strong>References:</strong> root <code>AGENTS.md</code> once created; <code>.github/instructions/</code>; <code>docs/current-state.md</code>; <code>docs/cockatrice-parity-matrix.md</code>; compatibility manifest proposed by DOMAIN-001; package manifests.</li>
+<li><strong>Validation/acceptance:</strong> Output lists touched layers, authoritative references, required tests, generated artifacts, and unresolved decisions before editing. A bundled path-check script verifies every referenced file.</li>
+<li><strong>Supporting resources:</strong> Change-classification checklist, mapping table from paths to instructions/skills, <code>scripts/check-agent-links.*</code>.</li>
+<li><strong>Expected benefit / effort:</strong> Consistent startup context and fewer layer-skipping changes; <strong>Small–Medium</strong>.</li>
+</ul>
+<h3 id="webatrice-protocol-parity-slice"><code>webatrice-protocol-parity-slice</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; REL-002, ARCH-001, DOMAIN-001.</li>
+<li><strong>Triggers:</strong> Adding or changing a Servatrice command, response, event, game action, account/deck/replay/moderation workflow, or Cockatrice parity item.</li>
+<li><strong>Responsibilities:</strong> Trace desktop behavior and server semantics; verify proto fields/presence; implement command → response/event → Datatrice state → selector → UI; define all terminal errors; update the parity item; require the smallest sufficient unit/integration/e2e evidence.</li>
+<li><strong>Non-goals:</strong> Visual redesign unrelated to capability; hand-editing generated bindings; declaring parity from a UI element alone.</li>
+<li><strong>Rules enforced:</strong> Selected compatibility baseline is cited; proto2/proto3 presence is tested; hidden information and judge/observer/owner permissions are preserved; no direct UI server-data mutation except documented exceptions; user-visible failures are handled.</li>
+<li><strong>References:</strong> compatibility manifest; Cockatrice and Servatrice files; <code>vendor/cockatrice/libcockatrice_protocol</code>; Sockatrice/Datatrice/Webatrice scoped instructions; parity matrix row.</li>
+<li><strong>Validation/acceptance:</strong> Layer-specific lint/typecheck; command encoding/presence test; Datatrice state transition test; UI error/success test; integration round trip; real e2e only when the seam requires it.</li>
+<li><strong>Supporting resources:</strong> End-to-end trace template, protocol field-presence checklist, parity-row update template, fixture builders.</li>
+<li><strong>Expected benefit / effort:</strong> Prevents “transport exists, UI partial” and wire/state divergence; <strong>Medium</strong>.</li>
+</ul>
+<h3 id="webatrice-recovery-contract"><code>webatrice-recovery-contract</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; REL-001, REL-002, OBS-001, TEST-001.</li>
+<li><strong>Triggers:</strong> Changes to WebSocket lifecycle, login/session status, keepalive, command correlation, optimistic updates, game rejoin, or loading/error state.</li>
+<li><strong>Responsibilities:</strong> Build a fault matrix; distinguish socket, authentication, room, and game recovery; require typed command terminal outcomes; specify retained/cleared state; add deterministic fake-timer and forced-drop tests; require redacted diagnostics.</li>
+<li><strong>Non-goals:</strong> Blind retries of mutations; storing plaintext credentials; claiming session restoration from an open socket.</li>
+<li><strong>Rules enforced:</strong> Registration/reset intents never auto-replay; pending commands complete once; late responses are safe; optimistic changes have rollback/reconcile behavior; stale state is never presented as authoritative.</li>
+<li><strong>References:</strong> Sockatrice transport instructions; <code>WebSocketService.ts</code>; <code>ProtobufService.ts</code>; <code>connectionState.ts</code>; Datatrice connection reducers/listeners; game lifecycle hooks; Docker e2e helpers.</li>
+<li><strong>Validation/acceptance:</strong> Error→close, close-only, timeout, reconnect exhaustion, successful reauth, failed rejoin, late response, and teardown tests. At least one real-Servatrice forced-drop scenario for the selected product behavior.</li>
+<li><strong>Supporting resources:</strong> Fault-matrix template, controllable WebSocket fake, Docker proxy/drop helper, command outcome test helpers.</li>
+<li><strong>Expected benefit / effort:</strong> Converts the highest-risk implicit behavior into an executable contract; <strong>Medium–Large</strong>.</li>
+</ul>
+<h3 id="webatrice-quality-gate"><code>webatrice-quality-gate</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; QUAL-001, ARCH-001, TEST-001, AGENT-001.</li>
+<li><strong>Triggers:</strong> Before handoff of any code/config/test change; whenever lint/test configuration changes.</li>
+<li><strong>Responsibilities:</strong> Run change-aware semantic lint, typecheck, focused tests, integration/e2e as risk demands, generated-file checks, boundary checks, and <code>git diff --check</code>; compare against an explicit baseline while legacy debt exists; summarize warnings and cached results honestly.</li>
+<li><strong>Non-goals:</strong> Auto-fixing unrelated user code; treating test count or cache replay as fresh execution; running expensive e2e for documentation-only work.</li>
+<li><strong>Rules enforced:</strong> Hooks and boundary rules are always active; no new lint debt; changed production code has focused tests; tracked generated artifacts are regenerated only by their owner command.</li>
+<li><strong>References:</strong> package scripts; CI workflow; lint/Vitest/Playwright configs; onboarding; current baseline file produced during QUAL-001 remediation.</li>
+<li><strong>Validation/acceptance:</strong> Machine-readable summary contains commands, exit codes, cached/fresh status, baseline delta, skipped checks, and reason. CI uses the same core script.</li>
+<li><strong>Supporting resources:</strong> <code>scripts/validate-change.*</code>, lint-baseline JSON limited to legacy formatter debt, warning allowlist with owners/expiry.</li>
+<li><strong>Expected benefit / effort:</strong> Makes “done” reproducible without requiring a disruptive cleanup first; <strong>Medium</strong>.</li>
+</ul>
+<h3 id="webatrice-ui-boundary"><code>webatrice-ui-boundary</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; ARCH-001, QUAL-001, PERF-001.</li>
+<li><strong>Triggers:</strong> New route/feature/widget; imports across feature roots; edits to large modules; new modal, global event listener, portal, drag/drop flow, or shared card capability.</li>
+<li><strong>Responsibilities:</strong> Assign ownership; enforce allowed dependency direction; choose root service vs widget vs wrapper vs feature; require extraction characterization tests; check focus/cleanup/accessibility; assess lazy-loading/chunk impact.</li>
+<li><strong>Non-goals:</strong> Arbitrary line-count refactors; centralizing unrelated UI; moving code without reducing change reasons.</li>
+<li><strong>Rules enforced:</strong> No feature-internal import by another feature; shared components cannot import features; browser globals are isolated and cleaned up; orchestration and presentational concerns are separable; exceptions have owner and expiry.</li>
+<li><strong>References:</strong> Webatrice and game instructions; <code>eslint.boundaries.mjs</code>; route aliases; architecture diagrams; largest-module report.</li>
+<li><strong>Validation/acceptance:</strong> Boundary lint, focused interaction tests, cleanup tests for globals/portals, keyboard behavior, and bundle-size delta when a route boundary changes.</li>
+<li><strong>Supporting resources:</strong> Ownership decision tree, extraction checklist, module-size report script, cross-feature import resolver.</li>
+<li><strong>Expected benefit / effort:</strong> Reduces merge/context risk and gives agents bounded implementation surfaces; <strong>Medium</strong>.</li>
+</ul>
+<h3 id="webatrice-external-data-adapter"><code>webatrice-external-data-adapter</code></h3>
+<ul>
+<li><strong>Priority / findings:</strong> P1; DATA-001, OBS-001, SEC-001.</li>
+<li><strong>Triggers:</strong> Any new or changed <code>fetch</code>, external script/image/data origin, analytics event, pricing/card/combo integration, or cache of remote-derived data.</li>
+<li><strong>Responsibilities:</strong> Define typed success/partial/unavailable outcomes; add timeout/abort, schema validation, provenance/version, cache validity, user disclosure, and redacted diagnostics; update external-origin/CSP inventory.</li>
+<li><strong>Non-goals:</strong> Hiding failures as empty data; remote calls in render-only components; logging request payloads containing credentials, chats, deck/replay content, or hidden game data.</li>
+<li><strong>Rules enforced:</strong> Error sentinel differs from valid empty; degraded data is not authoritative; only minimum necessary data leaves the app; third-party use is visible and testable; no real network in unit/integration suites.</li>
+<li><strong>References:</strong> <code>services/analytics.ts</code>; Scryfall services; deck <code>bracket.ts</code>, <code>pricing.ts</code>, <code>cardLookup.ts</code>; persistence schema; security/persistence contract proposed by SEC-001.</li>
+<li><strong>Validation/acceptance:</strong> Adapter contract tests cover timeout, non-2xx, invalid JSON/schema, partial data, cancellation, cache expiry, and redaction; origin inventory and CSP tests remain synchronized.</li>
+<li><strong>Supporting resources:</strong> Fetch adapter template, fake-response builders, provenance type, privacy/trust checklist, origin manifest.</li>
+<li><strong>Expected benefit / effort:</strong> Prevents silent data corruption and unmanaged trust expansion; <strong>Medium</strong>.</li>
+</ul>
+<h2 id="recommended-remediation-sequence">6. Recommended remediation sequence</h2>
+<h3 id="immediate-risk-reduction">Immediate risk reduction</h3>
+<ol>
+<li>Decide the REL-001 product behavior and remove the misleading intermediate behavior. If full recovery cannot be implemented in one increment, disable raw retry and provide a clear explicit retry rather than advertising reconnect that cannot authenticate.</li>
+<li>Repair semantic lint first: Hooks plugin, invalid suppressions, restricted import, and live boundary errors. Add the app step to CI using a baseline/delta plan for formatter debt.</li>
+<li>Make the bracket result incomplete on upstream failure and stop persisting degraded results. Add disclosure before deciding broader integration policy.</li>
+<li>Add a minimal typed disconnect/timeout outcome to pending commands and apply it to the currently visible P1 command failures.</li>
+<li>Add a root agent entry point and the change-router/quality-gate skills so subsequent remediation follows the same rules.</li>
+</ol>
+<h3 id="foundational-architectural-work">Foundational architectural work</h3>
+<ol>
+<li>Publish the Cockatrice/protocol/Servatrice compatibility baseline.</li>
+<li>Implement the session recovery state machine and command lifecycle together; both own disconnect semantics.</li>
+<li>Move card data lookup out of the decks feature and repair wrapper/component ownership before extracting the largest game and deck modules.</li>
+<li>Add the external-data adapter and diagnostics contracts so new extractions do not preserve silent failure behavior.</li>
+<li>Establish Webatrice coverage/warning/browser ratchets from measured baselines.</li>
+</ol>
+<h3 id="subsequent-maintainability-improvements">Subsequent maintainability improvements</h3>
+<ol>
+<li>Extract <code>PlayerBox</code> behavior seams incrementally, then <code>DeckEditor</code>, <code>Decks</code>, <code>GameBoardCell</code>, and <code>useGameDialogs</code>.</li>
+<li>Add route-level lazy loading and a bundle budget after shared card code has stable ownership.</li>
+<li>Add error boundaries, a redacted local support snapshot, and optional production reporting.</li>
+<li>Formalize remembered-credential and external-origin policy, then verify deployment headers.</li>
+</ol>
+<h3 id="important-dependencies">Important dependencies</h3>
+<ul>
+<li>Game restoration depends on Servatrice duplicate-session/rejoin behavior and the credential contract.</li>
+<li>Command retry depends on idempotency; command timeout/cancellation does not.</li>
+<li>Bundle splitting should follow boundary cleanup to avoid duplicate deck/game card-data chunks.</li>
+<li>Remote error telemetry depends on privacy/retention decisions; local redacted diagnostics do not.</li>
+<li>Multi-browser gating depends on an explicit supported-browser statement.</li>
+</ul>
+<h2 id="evidence-and-validation-record">7. Evidence and validation record</h2>
+<h3 id="commands-executed-in-this-review">Commands executed in this review</h3>
+<table>
+<thead>
+<tr>
+<th>Command/check</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git rev-parse HEAD</code></td>
+<td><code>cfdf276368f6663db71a952665fafb0adee307ec</code></td>
+</tr>
+<tr>
+<td><code>git status --short</code>, <code>git diff --name-only</code>, untracked-file inventory</td>
+<td>Only pre-existing/user audit documentation and audit artifacts were dirty; no production/config/test source changes were present before this report.</td>
+</tr>
+<tr>
+<td>ESLint Node API over <code>packages/webatrice/src</code></td>
+<td>486 files; 69 files with errors; 3,555 errors; 12 warnings. Top counts: indent 1,841; quotes 760; curly 723; max-len 177. Semantic results included 11 missing Hooks-rule definitions, 3 boundary violations, and 1 restricted import.</td>
+</tr>
+<tr>
+<td><code>npm run typecheck</code></td>
+<td>Pass: five Turbo tasks successful. All five were cache hits, so this confirms the current task graph/cache result, not a fresh compiler execution. The unchanged source commit also had a fresh pass in the current-state audit.</td>
+</tr>
+<tr>
+<td>Source line-count inventory excluding generated/dependency/build output</td>
+<td>Confirmed the large-module counts cited in ARCH-001.</td>
+</tr>
+<tr>
+<td>Cross-feature import search under <code>src/features</code></td>
+<td>Confirmed three game PlayerBox modules importing <code>features/decks/cardLookup</code>.</td>
+</tr>
+<tr>
+<td>Current build artifact size inventory</td>
+<td>Confirmed approximately 771.6 KiB app entry and 625.4 KiB generic vendor chunk; zero JavaScript source maps in the local app artifact.</td>
+</tr>
+<tr>
+<td><code>git ls-tree HEAD vendor/cockatrice</code>, direct submodule <code>rev-parse</code>, safe-directory Cockatrice audit <code>rev-parse</code></td>
+<td>Confirmed protocol pin <code>63143f...</code> and full reference <code>a571a9...</code>.</td>
+</tr>
+<tr>
+<td><code>git submodule status vendor/cockatrice</code></td>
+<td>Inconclusive because Git's shell could not find <code>basename</code>, <code>sed</code>, or <code>git-sh-setup</code> on this Windows PATH. The gitlink and checkout commits were verified with the direct commands above; the failed wrapper was not treated as absence.</td>
+</tr>
+<tr>
+<td>Repository searches for <code>AGENTS.md</code>, <code>SKILL.md</code>, error boundaries, structured logging, recovery tests, browser projects, coverage thresholds, and external origins</td>
+<td>Supported AGENT-001, TEST-001, OBS-001, and SEC-001 within the stated negative-search scope.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reused-recent-validation">Reused recent validation</h3>
+<p>Because package source, manifests, generated inputs, and workflows remain at the same audited commit, this review reused the current-state results: 2,725 passing unit tests (2 skipped), 381 passing integration tests (2 skipped), successful production build with chunk warnings, successful development-server probe, and eight passing Docker-backed real-Servatrice e2e tests. Those results establish the cited paths only; they do not establish forced-drop recovery, external services, non-Chromium behavior, or production deployment health.</p>
+<h3 id="evidence-gaps-and-unverified-conclusions">Evidence gaps and unverified conclusions</h3>
+<ul>
+<li>REL-001's code path is confirmed; exact browser timing and what the user sees after a real forced drop are unverified.</li>
+<li>Performance user impact is inferred from artifact size/eager imports; no Core Web Vitals or CPU/network profile was run.</li>
+<li>Production CSP and other HTTP headers are unverified because deploy target configuration is not in the repo and was not contacted.</li>
+<li>The security impact of a remembered hash depends on server behavior and production XSS defenses; the hash's use as an authentication credential is confirmed.</li>
+<li>There is no line-coverage claim for Webatrice. Coverage configuration was inspected but coverage was not executed.</li>
+</ul>
+</article>
+      <footer class="footer"><span>Generated from <a href="../architecture-implementation-review.md">architecture-implementation-review.md</a></span><span>Audited 24 August 2026 · self-contained · print-ready</span></footer>
+    </main>
+  </div>
+  <script>(() => {
+  const article = document.querySelector('.article');
+  const toc = document.querySelector('.toc-links');
+  const headings = [...article.querySelectorAll('h2, h3')];
+  headings.forEach((heading) => {
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    link.className = `depth-${heading.tagName === 'H2' ? 2 : 3}`;
+    toc.append(link);
+  });
+
+  const tocLinks = [...toc.querySelectorAll('a')];
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).at(-1);
+      if (!visible) return;
+      tocLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
+    }, { rootMargin: '-80px 0px -72% 0px', threshold: 0 });
+    headings.forEach((heading) => observer.observe(heading));
+  }
+
+  article.querySelectorAll('a[href$=".md"], a[href*=".md#"]').forEach((link) => {
+    link.setAttribute('href', link.getAttribute('href').replace('.md', '.html'));
+  });
+
+  article.querySelectorAll('table').forEach((table) => {
+    const shell = document.createElement('div');
+    shell.className = 'table-shell';
+    const headerCount = table.querySelectorAll('thead th').length;
+    if (headerCount > 6) shell.classList.add('wide');
+    table.parentNode.insertBefore(shell, table);
+    shell.append(table);
+  });
+
+  const badgeMap = {
+    Complete: 'status-complete', Partial: 'status-partial', Missing: 'status-missing',
+    Divergent: 'status-divergent', Unverified: 'status-unverified',
+    P0: 'priority-p0', P1: 'priority-p1', P2: 'priority-p2', P3: 'priority-p3',
+    Pass: 'result-pass', Fail: 'result-fail', 'Pass with warnings': 'result-warn'
+  };
+  document.querySelectorAll('td').forEach((cell) => {
+    const value = cell.textContent.trim().replace(/\*+/g, '');
+    if (badgeMap[value]) {
+      const badge = document.createElement('span');
+      badge.className = `badge ${badgeMap[value]}`;
+      badge.textContent = value;
+      cell.replaceChildren(badge);
+    }
+  });
+
+  const matrixTables = [...article.querySelectorAll('table')].filter((table) => {
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    return headers.length >= 14 && headers[0] === 'ID' && headers.includes('Status') && headers.includes('Priority');
+  });
+  if (matrixTables.length) setupMatrix(matrixTables);
+
+  function setupMatrix(tables) {
+    const rows = tables.flatMap((table) => {
+      table.classList.add('matrix-table', 'matrix-overview');
+      const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      return [...table.querySelectorAll('tbody tr')].map((row) => {
+        const cells = [...row.cells];
+        const status = cells[5].textContent.trim();
+        const priority = cells[9].textContent.trim();
+        row.dataset.status = status;
+        row.dataset.priority = priority;
+        row.dataset.search = row.textContent.toLocaleLowerCase();
+        row.classList.add(`row-${status.toLocaleLowerCase()}`);
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-label', `${cells[0].textContent.trim()}: ${cells[2].textContent.trim()}. Open details.`);
+        cells.forEach((cell, index) => cell.dataset.label = headers[index]);
+        row.addEventListener('click', (event) => {
+          if (event.target.closest('a, button')) return;
+          toggleDetails(row, headers);
+        });
+        row.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleDetails(row, headers);
+          }
+        });
+        return row;
+      });
+    });
+
+    const tools = document.createElement('div');
+    tools.className = 'matrix-tools';
+    tools.setAttribute('aria-label', 'Matrix filters');
+    tools.innerHTML = `
+      <input id="matrix-search" type="search" placeholder="Search ID, capability, evidence, or notes…" aria-label="Search matrix">
+      <select id="status-filter" aria-label="Filter by parity status"><option value="">All statuses</option>${['Complete','Partial','Missing','Divergent','Unverified'].map(v => `<option>${v}</option>`).join('')}</select>
+      <select id="priority-filter" aria-label="Filter by priority"><option value="">All priorities</option>${['P1','P2','P3'].map(v => `<option>${v}</option>`).join('')}</select>
+      <div class="view-toggle" aria-label="Matrix view">
+        <button type="button" class="active" data-view="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="full" aria-pressed="false">All fields</button>
+      </div>
+      <div class="matrix-count" aria-live="polite"></div>`;
+    matrixTables[0].closest('.table-shell').before(tools);
+
+    const search = tools.querySelector('#matrix-search');
+    const status = tools.querySelector('#status-filter');
+    const priority = tools.querySelector('#priority-filter');
+    const count = tools.querySelector('.matrix-count');
+    const applyFilters = () => {
+      closeDetails();
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const show = (!query || row.dataset.search.includes(query)) &&
+          (!status.value || row.dataset.status === status.value) &&
+          (!priority.value || row.dataset.priority === priority.value);
+        row.classList.toggle('is-filtered-out', !show);
+        if (show) shown++;
+      });
+      tables.forEach((table) => {
+        const visibleInGroup = [...table.querySelectorAll('tbody tr[role="button"]')]
+          .some((row) => !row.classList.contains('is-filtered-out'));
+        const shell = table.closest('.table-shell');
+        shell.classList.toggle('is-filtered-out', !visibleInGroup);
+        let heading = shell.previousElementSibling;
+        while (heading && heading.tagName !== 'H2') heading = heading.previousElementSibling;
+        heading?.classList.toggle('is-filtered-out', !visibleInGroup);
+      });
+      count.textContent = `Showing ${shown} of ${rows.length} planning items. Select a row for all evidence and acceptance details.`;
+    };
+    [search, status, priority].forEach((control) => control.addEventListener('input', applyFilters));
+    tools.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+      const overview = button.dataset.view === 'overview';
+      matrixTables.forEach((table) => table.classList.toggle('matrix-overview', overview));
+      tools.querySelectorAll('[data-view]').forEach((candidate) => {
+        const active = candidate === button;
+        candidate.classList.toggle('active', active);
+        candidate.setAttribute('aria-pressed', String(active));
+      });
+    }));
+    applyFilters();
+  }
+
+  function closeDetails() {
+    const open = document.querySelector('.detail-row');
+    if (!open) return;
+    open.previousElementSibling?.setAttribute('aria-expanded', 'false');
+    open.remove();
+  }
+
+  function toggleDetails(row, headers) {
+    const wasOpen = row.getAttribute('aria-expanded') === 'true';
+    closeDetails();
+    if (wasOpen) return;
+    const detail = document.createElement('tr');
+    detail.className = 'detail-row';
+    const cell = document.createElement('td');
+    cell.colSpan = row.cells.length;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'detail-close';
+    close.textContent = 'Close details';
+    close.addEventListener('click', (event) => { event.stopPropagation(); closeDetails(); row.focus(); });
+    cell.append(close);
+    const list = document.createElement('dl');
+    list.className = 'detail-grid';
+    [...row.cells].forEach((source, index) => {
+      const group = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = headers[index];
+      const definition = document.createElement('dd');
+      [...source.childNodes].forEach((node) => definition.append(node.cloneNode(true)));
+      group.append(term, definition);
+      list.append(group);
+    });
+    cell.append(list);
+    detail.append(cell);
+    row.after(detail);
+    row.setAttribute('aria-expanded', 'true');
+  }
+})();</script>
+</body>
+</html>
