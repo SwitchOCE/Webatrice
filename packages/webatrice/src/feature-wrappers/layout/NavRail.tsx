@@ -31,7 +31,7 @@ export default function NavRail() {
         hidden ? 'flex w-10 flex-col items-center pt-2' : 'grid w-[76px] grid-rows-[1fr_auto_1fr] justify-items-center pb-2 pt-2.5',
       ].join(' ')}
     >
-      <div className="flex flex-col items-center gap-2 self-start">
+      <div className={['flex flex-col items-center gap-2', hidden ? '' : 'self-start'].join(' ')}>
         {!hidden && (
           <NavLink end to={generatePath(RouteEnum.SERVER)} aria-label={t('NavRail.home')} className={`rounded-ui ${focusRing}`}>
             <img src={Images.Logo} alt="" className="h-[34px] w-[34px] rounded-ui-sm" />
