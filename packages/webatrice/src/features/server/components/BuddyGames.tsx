@@ -55,19 +55,11 @@ export default function BuddyGames({ home, renderCard }: { home: HomeData; rende
   const room = home.usualRoom;
   const shown = home.buddyGames.slice(0, BUDDY_GAMES_LIMIT);
 
-  let where: string | undefined;
-  if (home.joinedRooms.length === 1) {
-    where = t('BuddyGames.whereOne', { room: home.joinedRooms[0].info.name });
-  } else if (home.joinedRooms.length > 1) {
-    where = t('BuddyGames.whereMany', { count: home.joinedRooms.length });
-  }
-
   return (
     <section className="flex shrink-0 flex-col gap-2.5" aria-labelledby="home-buddy-games">
       <SectionHead
         id="home-buddy-games"
         title={t('BuddyGames.title')}
-        count={shown.length > 0 ? where : undefined}
         action={shown.length > 0 && room && home.usualRoomJoined && (
           <Button size="sm" variant="ghost" onClick={home.play}>
             {t('BuddyGames.allGames', { room: room.info.name })}
