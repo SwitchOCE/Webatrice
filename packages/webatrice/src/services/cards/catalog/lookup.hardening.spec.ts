@@ -28,6 +28,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it('stores collection hits under both the requested face name and the combined name', async () => {
+  const name = 'Soldier Token';
+  vi.mocked(fetchCollection).mockResolvedValue(new Map([[name, { id: 'token', name: 'Goblin // Soldier' }]]));
+  await lookupCards([name]);
+  expect(dexieService.scryfallCache.bulkPut).toHaveBeenCalledWith([
+    expect.objectContaining({ name: 'Goblin // Soldier', found: true }),
+    expect.objectContaining({ name, found: true }),
+  ]);
+});
+
 it.each(['single', 'batch'] as const)('preserves a stale row when a %s refresh fails, then replaces it on success', async (kind) => {
   const name = `Stale ${kind}`;
   const stale = {
