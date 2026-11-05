@@ -40,7 +40,7 @@ function relatedTokenAction(ref: RelatedCardRef, tok: LookupResult | undefined, 
       ? 'm'
       : tok.colors[0].toLowerCase()
     : '';
-  const tokProviderId = tok?.pinnedPrintingId ?? '';
+  const tokProviderId = tok?.pinnedPrintingId ?? ref.scryfallId ?? '';
   const countPrefix = ref.count === 'x'
     ? 'X '
     : ref.count && /^\d+$/.test(ref.count) && Number(ref.count) > 1
@@ -50,7 +50,7 @@ function relatedTokenAction(ref: RelatedCardRef, tok: LookupResult | undefined, 
   const { variable, count } = relationCount(ref);
   const fireCount = variable ? 1 : count;
   const request: CreateTokenRequest = {
-    name: tok?.name ?? ref.name,
+    name: ref.name,
     color: tokColor,
     pt: tokPT ?? '',
     annotation: annotate ? tok?.text ?? '' : '',
@@ -185,13 +185,13 @@ export interface CreateAllRelated {
 
 function repeatTokenRequest(ref: RelatedCardRef, tok: LookupResult | undefined, annotate: boolean): CreateTokenRequest {
   return {
-    name: tok?.name ?? ref.name,
+    name: ref.name,
     color: tok?.colors?.[0]?.toLowerCase() ?? '',
     pt: tok?.power != null && tok.toughness != null ? `${tok.power}/${tok.toughness}` : '',
     annotation: annotate ? tok?.text ?? '' : '',
     destroyOnZoneChange: true,
     faceDown: false,
-    providerId: tok?.pinnedPrintingId ?? '',
+    providerId: tok?.pinnedPrintingId ?? ref.scryfallId ?? '',
   };
 }
 

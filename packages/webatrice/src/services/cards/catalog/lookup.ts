@@ -50,6 +50,9 @@ export async function lookupCard(name: string, signal?: AbortSignal): Promise<Lo
       // Write-through to the persistent cache. Fire-and-forget —
       // a stalled Dexie write shouldn't hold up the caller.
       void putScryfallCache(scryfallLookup);
+      if (scryfallLookup.name !== name) {
+        void putScryfallCache({ ...scryfallLookup, name });
+      }
     }
   }
 
@@ -300,6 +303,9 @@ async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Prom
         const parsed = { ...scryfallToLookup(hit), fetchedAt: Date.now() };
         scryfallLookups.set(hint.name, parsed);
         toCache.push(parsed);
+        if (parsed.name !== hint.name) {
+          toCache.push({ ...parsed, name: hint.name });
+        }
       }
     }
     // Retry batch misses individually via `/cards/named?exact=`. The
@@ -330,6 +336,9 @@ async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Prom
           const parsed = { ...scryfallToLookup(hit), fetchedAt: Date.now() };
           scryfallLookups.set(stillMissing[i].name, parsed);
           toCache.push(parsed);
+          if (parsed.name !== stillMissing[i].name) {
+            toCache.push({ ...parsed, name: stillMissing[i].name });
+          }
         }
       }
     } else if (stillMissing.length > SCRYFALL_NAMED_RETRY_CAP) {
