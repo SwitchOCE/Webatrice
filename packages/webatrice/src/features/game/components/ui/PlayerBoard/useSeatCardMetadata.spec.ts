@@ -1,8 +1,12 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { createElement } from 'react';
+import { endSession } from '@app/services/session';
+import { render, renderHook, waitFor } from '@testing-library/react';
 import type { LookupResult } from '@app/services';
 
 import type { BattlefieldCardViewModel, SeatDeckCard } from './playerBoard.types';
 import { seatCardMetaFromLookup, useSeatCardMetadata, type UseSeatCardMetadataArgs } from './useSeatCardMetadata';
+import { lookupGameCard, primeGameCards } from '../../../services/cardImages';
+import Card from '../SeatCard/SeatCard';
 
 const catalog = vi.hoisted(() => ({
   lookupCard: vi.fn(),
@@ -12,12 +16,15 @@ const catalog = vi.hoisted(() => ({
 
 vi.mock('@app/hooks', () => ({
   useCardDataPreferences: () => ({ value: catalog.preferences }),
+  usePreference: () => false,
 }));
 
 vi.mock('@app/services', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/services')>()),
   ...catalog,
 }));
+
+afterEach(endSession);
 
 const record = (name: string, extra: Partial<LookupResult> = {}): LookupResult => ({
   found: true,
@@ -60,7 +67,8 @@ beforeEach(() => {
   catalog.preferences = { cardOverrides: {} };
   catalog.lookupCard.mockImplementation(async (name: string) => RECORDS[name] ?? record(name));
   catalog.lookupCards.mockImplementation(async (names: string[]) =>
-    new Map(names.filter((n) => n !== 'Unknown token').map((n) => [n, record(n)])));
+    new Map(await Promise.all(names.filter((n) => n !== 'Unknown token').map(async (n) =>
+      [n, await catalog.lookupCard.getMockImplementation()!(n)] as const))));
 });
 
 describe('seatCardMetaFromLookup', () => {
@@ -97,13 +105,14 @@ describe('seatCardMetaFromLookup', () => {
 describe('useSeatCardMetadata', () => {
   it('looks up the own deck list once per name, and none for another seat', async () => {
     const deckCards: SeatDeckCard[] = [
-      { name: 'Bear', scryfallId: 'b', sideboard: false, commander: false },
-      { name: 'Bear', scryfallId: 'b', sideboard: false, commander: false },
+      { name: 'Bear', scryfallId: 'b1111111-aaaa-bbbb-cccc-111111111111', sideboard: false, commander: false },
+      { name: 'Bear', scryfallId: 'b1111111-aaaa-bbbb-cccc-111111111111', sideboard: false, commander: false },
       { name: 'Maker', scryfallId: '', sideboard: true, commander: false },
     ];
     const { result } = renderMetadata({ deckCards });
     await waitFor(() => expect(result.current.cardMetaByName.get('Maker')?.typeLine).toBe('Creature'));
-    expect(catalog.lookupCard.mock.calls.map(([name]) => name)).toEqual(['Bear', 'Maker']);
+    expect(catalog.lookupCard).not.toHaveBeenCalled();
+    expect(catalog.lookupCards).toHaveBeenCalledWith(['Bear', 'Maker']);
     expect(result.current.cardMetaByName.get('Bear')?.pt).toBe('2/2');
 
     catalog.lookupCard.mockClear();
@@ -111,7 +120,7 @@ describe('useSeatCardMetadata', () => {
     expect(catalog.lookupCard).not.toHaveBeenCalled();
   });
 
-  it('preloads the own main-deck images, by name when a row has no printing', () => {
+  it('preloads the own main-deck images with the same looked-up printing as the board', async () => {
     const images: string[] = [];
     const ImageSpy = vi.spyOn(window, 'Image').mockImplementation(function image(this: HTMLImageElement) {
       Object.defineProperty(this, 'src', { set: (src: string) => images.push(src) });
@@ -119,15 +128,15 @@ describe('useSeatCardMetadata', () => {
     } as unknown as () => HTMLImageElement);
     renderMetadata({
       deckCards: [
-        { name: 'Bear', scryfallId: 'b', sideboard: false, commander: false },
+        { name: 'Bear', scryfallId: 'b1111111-aaaa-bbbb-cccc-111111111111', sideboard: false, commander: false },
         { name: 'Maker', scryfallId: '', sideboard: false, commander: false },
         { name: 'Delver', scryfallId: 'd', sideboard: true, commander: false },
       ],
     });
-    expect(images).toEqual([
-      'https://api.scryfall.com/cards/b?format=image&version=large',
-      'https://api.scryfall.com/cards/named?exact=Maker&format=image&version=large',
-    ]);
+    await waitFor(() => expect(images).toEqual([
+      'https://cards.scryfall.io/large/front/b/1/b1111111-aaaa-bbbb-cccc-111111111111.jpg',
+      'https://cards.scryfall.io/large/front/M/a/Maker-id.jpg',
+    ]));
     ImageSpy.mockRestore();
   });
 
@@ -152,19 +161,15 @@ describe('useSeatCardMetadata', () => {
     catalog.preferences = { cardOverrides: { Goblin: 'pin-b' } };
     rerender();
     expect(result.current.tokenMetaByName.get('Goblin')?.pinnedPrintingId).toBe('pin-b');
-    expect(catalog.lookupCards).toHaveBeenCalledOnce();
+    expect(catalog.lookupCards.mock.calls.filter(([names]) => names.length === 1 && names[0] === 'Goblin')).toHaveLength(1);
   });
 
-  it('caches a token the catalog does not know as unknown, so it is not asked again', async () => {
+  it('does not remember an unsuccessful related-token lookup', async () => {
     const lonely = record('Lonely', { related: [{ name: 'Unknown token', origin: 'scryfall' }] });
     catalog.lookupCard.mockImplementation(async () => lonely);
     const { result } = renderMetadata({ battlefieldCards: [battlefieldCard(1, 'Lonely')] });
-    await waitFor(() => expect(result.current.tokenMetaByName.get('Unknown token')).toEqual({
-      found: false,
-      source: 'unknown',
-      name: 'Unknown token',
-      printings: [],
-    }));
+    await waitFor(() => expect(catalog.lookupCards).toHaveBeenCalledWith(['Unknown token']));
+    expect(result.current.tokenMetaByName.has('Unknown token')).toBe(false);
   });
 
   it('resolves the face image of a transformed card, and nothing for a single-faced one', async () => {
@@ -174,4 +179,61 @@ describe('useSeatCardMetadata', () => {
     expect(result.current.resolveFaceImageUri('Delver')).toBe('front.jpg');
     expect(result.current.resolveFaceImageUri('Bear')).toBeUndefined();
   });
+
+  it('matches a token face after cleaning suffixes and spaces, using its Scryfall P/T and colours', async () => {
+    catalog.lookupCard.mockResolvedValue(record('Goblin // Soldier', {
+      faces: [{ name: 'Goblin', imageUri: 'goblin.jpg' }, {
+        name: 'Soldier', imageUri: 'soldier.jpg', power: '1', toughness: '1', colors: ['W'],
+      }],
+    }));
+    const { result } = renderMetadata({ battlefieldCards: [battlefieldCard(1, 'Soldier (Token) ')] });
+    await waitFor(() => expect(result.current.cardMetaByName.has('Soldier (Token) ')).toBe(true));
+    expect(result.current.resolveFaceImageUri('Soldier (Token) ')).toBe('soldier.jpg');
+    expect(result.current.cardMetaByName.get('Soldier (Token) ')).toMatchObject({ pt: '1/1', colors: ['W'] });
+  });
+});
+
+it('renders a board face through a mocked batch prime before any per-name cache read', async () => {
+  const id = '64f4dc68-aaaa-bbbb-cccc-111111111111';
+  const face = `https://cards.scryfall.io/large/back/6/4/${id}.jpg`;
+  const cached = new Map<string, LookupResult>();
+  catalog.lookupCards.mockImplementation(async (names: string[]) => {
+    for (const name of names) {
+      cached.set(name, record('Goblin // Soldier', {
+        layout: 'double_faced_token', printings: [{ scryfallId: id }], faces: [{ name: 'Goblin' }, { name: 'Soldier', imageUri: face }],
+      }));
+    }
+    return new Map(cached);
+  });
+  catalog.lookupCard.mockImplementation(async (name: string) => {
+    const hit = cached.get(name);
+    if (!hit) {
+      throw new Error('Unexpected unprimed name lookup');
+    }
+    return hit;
+  });
+  const battlefieldCards = [battlefieldCard(1, 'Soldier Token')];
+  function Seat() {
+    useSeatCardMetadata({ isSelf: false, deckCards: NO_DECK, battlefieldCards });
+    return createElement(Card, { name: 'Soldier Token' });
+  }
+  const view = render(createElement(Seat));
+  await waitFor(() => expect(view.container.querySelector('.seat-card img')).toHaveAttribute('src', face));
+  expect(catalog.lookupCards).toHaveBeenCalledExactlyOnceWith(['Soldier Token']);
+  expect(catalog.lookupCard).not.toHaveBeenCalled();
+});
+
+it('releases a rejected prime and permits another batch for an unresolved name', async () => {
+  catalog.lookupCards.mockRejectedValueOnce(new Error('Rate limited'));
+  catalog.lookupCard.mockResolvedValue({ found: false, source: 'unknown', name: 'Retry Token', printings: [] });
+  await primeGameCards(['Retry Token']);
+  expect((await lookupGameCard('Retry Token')).card.found).toBe(false);
+  await primeGameCards(['Retry Token']);
+  expect(catalog.lookupCards).toHaveBeenCalledTimes(2);
+});
+
+it('does not batch a name already cached successfully this session', async () => {
+  await lookupGameCard('Cached');
+  await primeGameCards(['Cached', 'New']);
+  expect(catalog.lookupCards).toHaveBeenCalledExactlyOnceWith(['New']);
 });
