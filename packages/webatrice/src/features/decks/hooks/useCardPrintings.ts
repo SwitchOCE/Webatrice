@@ -56,19 +56,16 @@ export function useCardPrintings(cardName: string | undefined): CardPrintings {
           .filter((p) => p.scryfallId)
           .map((p) => ({ scryfallId: p.scryfallId!, name: cardName }));
         if (cards.length > 0) {
-          fetchPricesForCards(cards, (partial) => {
-            if (controller.signal.aborted) {
-              return;
-            }
-            setPrices(partial);
-          })
+          fetchPricesForCards(cards)
             .then((lookup) => {
               if (controller.signal.aborted) {
                 return;
               }
               setPrices(lookup);
             })
-            .catch(() => {});
+            .catch(() => {
+              /* silent — tiles just render without a price */
+            });
         }
       } catch (e) {
         if (controller.signal.aborted) {

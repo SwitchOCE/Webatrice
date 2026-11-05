@@ -18,19 +18,12 @@ export interface DeckPricing {
   loading: boolean;
 }
 
-interface PriceState {
-  priceKey: string;
-  prices: PriceLookup;
-  status: 'loading' | 'partial' | 'success' | 'failed';
-}
-
 export function useDeckPricing(
   deck: HydratedDeck | null,
   persistPrice: (priceUsd: number | undefined, priceMissingCount: number | undefined) => void,
 ): DeckPricing {
-  const [state, setState] = useState<PriceState>(() => ({
-    priceKey: '', prices: emptyPriceLookup(), status: 'loading',
-  }));
+  const [prices, setPrices] = useState<PriceLookup>(() => emptyPriceLookup());
+  const [loading, setLoading] = useState(false);
 
   const priceKey = useMemo(() => deckPriceKey(deck), [deck]);
 
@@ -39,24 +32,24 @@ export function useDeckPricing(
       return;
     }
     let cancelled = false;
-    setState((current) => ({ priceKey, prices: current.prices, status: 'loading' }));
+    setLoading(true);
     fetchPricesForCards(deck.cards, (partial) => {
       if (cancelled) {
         return;
       }
-      setState({ priceKey, prices: partial, status: 'partial' });
+      setPrices(partial);
     })
-      .then((prices) => {
+      .then(() => {
         if (cancelled) {
           return;
         }
-        setState({ priceKey, prices, status: 'success' });
+        setLoading(false);
       })
       .catch(() => {
         if (cancelled) {
           return;
         }
-        setState((current) => ({ ...current, status: 'failed' }));
+        setLoading(false);
       });
     return () => {
       cancelled = true;
@@ -65,26 +58,15 @@ export function useDeckPricing(
   }, [priceKey]);
 
   useEffect(() => {
-    if (!deck) {
+    if (!deck || loading) {
       return;
     }
-    if (deck.cards.length === 0) {
-      persistPrice(undefined, undefined);
-      return;
-    }
-    if (state.priceKey !== priceKey || state.status !== 'success') {
-      return;
-    }
-    const { total, missing } = computeDeckPrice(deck.cards, state.prices);
-    const allMissing = missing === deck.cards.reduce((count, card) => count + card.quantity, 0);
+    const { total, missing } = computeDeckPrice(deck.cards, prices);
     persistPrice(
-      allMissing ? undefined : Number(total.toFixed(2)),
+      total > 0 ? Number(total.toFixed(2)) : undefined,
       missing > 0 ? missing : undefined,
     );
-  }, [deck, priceKey, state, persistPrice]);
+  }, [deck, prices, loading, persistPrice]);
 
-  return {
-    prices: state.prices,
-    loading: Boolean(priceKey) && (state.priceKey !== priceKey || state.status === 'loading' || state.status === 'partial'),
-  };
+  return { prices, loading };
 }

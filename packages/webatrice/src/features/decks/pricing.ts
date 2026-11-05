@@ -1,5 +1,5 @@
 import { chunkForCollection, postCollection } from '../../services/scryfall/client';
-import { isCancellationOrRateLimit, rethrowCancellationOrRateLimit } from '../../services/scryfall/scheduler';
+import { rethrowCancellationOrRateLimit } from '../../services/scryfall/scheduler';
 import { dexieService } from '../../services/dexie/DexieService';
 
 import type { DeckCard } from './types';
@@ -149,9 +149,6 @@ const inFlight = new Map<string, Promise<void>>();
  * onProgress emission. Useful for showing the deck total counting up
  * as Scryfall responses arrive on decks big enough to need multiple
  * batches.
- * A rate limit or cancellation stops the remaining chunks. After any
- * other failed chunk the rest are still attempted. Either way, progress
- * is emitted before the promise rejects with the first failure.
  */
 export async function fetchPricesForCards(
   cards: ReadonlyArray<{ scryfallId?: string; name: string }>,
@@ -199,14 +196,11 @@ export async function fetchPricesForCards(
   // another caller.
   const toFetch: Identifier[] = [];
   const waitingOn: Array<Promise<void>> = [];
-  let failure: { error: unknown } | undefined;
   for (let i = 0; i < identifiers.length; i++) {
     const key = cacheKeys[i];
     const pending = inFlight.get(key);
     if (pending) {
-      waitingOn.push(pending.catch((error) => {
-        failure ??= { error };
-      }));
+      waitingOn.push(pending);
     } else {
       toFetch.push(identifiers[i]);
     }
@@ -286,7 +280,6 @@ export async function fetchPricesForCards(
             `[pricing] Scryfall /cards/collection chunk failed (${chunk.length} identifiers). ` +
               'Cards left unpriced for this render; will retry on next fetch.',
           );
-          throw new Error('Price fetch failed');
         }
         onProgress?.(assemble());
         if (writes.length) {
@@ -305,12 +298,6 @@ export async function fetchPricesForCards(
       }
       try {
         await chunkPromise;
-      } catch (error) {
-        failure ??= { error };
-        onProgress?.(assemble());
-        if (isCancellationOrRateLimit(error)) {
-          break;
-        }
       } finally {
         for (const k of chunkKeys) {
           inFlight.delete(k);
@@ -322,9 +309,6 @@ export async function fetchPricesForCards(
   await Promise.all(waitingOn);
   const final = assemble();
   onProgress?.(final);
-  if (failure) {
-    throw failure.error;
-  }
   return final;
 }
 
