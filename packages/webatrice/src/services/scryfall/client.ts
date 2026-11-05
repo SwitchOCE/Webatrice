@@ -12,7 +12,7 @@ const shareCard = createSharedRequestPool<ScryfallCard | null>();
 const sharePrintings = createSharedRequestPool<ScryfallCard[]>();
 
 export function cleanScryfallName(name: string): string {
-  return name.replace(TOKEN_SUFFIX_RE, '');
+  return name.trim().replace(TOKEN_SUFFIX_RE, '').trim();
 }
 
 function normalizedName(name: string): string {
@@ -112,7 +112,7 @@ async function fetchChunk(chunk: PendingCard[]): Promise<void> {
       const matchesName = (card: ScryfallCard) => {
         const name = card.name.normalize('NFC').toLowerCase();
         const requested = normalizedName(hint.name).toLowerCase();
-        return name === requested || name.split(' // ')[0] === requested;
+        return name === requested || name.split(' // ').includes(requested);
       };
       const exact = hint.scryfallId ? cards.find((card) => card.id === hint.scryfallId)
         : hint.set ? cards.find((card) => card.set?.toLowerCase() === hint.set!.toLowerCase()
