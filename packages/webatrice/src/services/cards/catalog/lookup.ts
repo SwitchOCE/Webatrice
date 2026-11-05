@@ -50,6 +50,9 @@ export async function lookupCard(name: string, signal?: AbortSignal): Promise<Lo
       // Write-through to the persistent cache. Fire-and-forget —
       // a stalled Dexie write shouldn't hold up the caller.
       void putScryfallCache(scryfallLookup);
+      if (scryfallLookup.name !== name) {
+        void putScryfallCache({ ...scryfallLookup, name });
+      }
     }
   }
 
@@ -134,6 +137,7 @@ export async function lookupCardsCached(
 export async function lookupCards(
   input: LookupInput[],
   signal?: AbortSignal,
+  options?: { waitForCache?: boolean },
 ): Promise<Map<string, LookupResult>> {
   throwIfAborted(signal);
   const out = new Map<string, LookupResult>();
@@ -161,7 +165,7 @@ export async function lookupCards(
   // because we want Scryfall's `all_parts` list for the related-
   // tokens menu.
   const needScryfall = hints.filter((hint) => local.get(printingKey(hint))!.needsRefresh);
-  const fetched = await fetchLookupBatch(needScryfall, signal);
+  const fetched = await fetchLookupBatch(needScryfall, signal, options?.waitForCache);
   for (const hint of hints) {
     const entry = local.get(printingKey(hint))!;
     const refreshed = fetched.get(hint.name);
@@ -289,7 +293,7 @@ function mergeLookup(
   };
 }
 
-async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Promise<Map<string, LookupResult>> {
+async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal, waitForCache = false): Promise<Map<string, LookupResult>> {
   const scryfallLookups = new Map<string, LookupResult>();
   if (hints.length > 0) {
     const collected = await fetchForLookup(fetchCollection(hints, signal));
@@ -300,6 +304,9 @@ async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Prom
         const parsed = { ...scryfallToLookup(hit), fetchedAt: Date.now() };
         scryfallLookups.set(hint.name, parsed);
         toCache.push(parsed);
+        if (parsed.name !== hint.name) {
+          toCache.push({ ...parsed, name: hint.name });
+        }
       }
     }
     // Retry batch misses individually via `/cards/named?exact=`. The
@@ -330,6 +337,9 @@ async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Prom
           const parsed = { ...scryfallToLookup(hit), fetchedAt: Date.now() };
           scryfallLookups.set(stillMissing[i].name, parsed);
           toCache.push(parsed);
+          if (parsed.name !== stillMissing[i].name) {
+            toCache.push({ ...parsed, name: stillMissing[i].name });
+          }
         }
       }
     } else if (stillMissing.length > SCRYFALL_NAMED_RETRY_CAP) {
@@ -339,9 +349,10 @@ async function fetchLookupBatch(hints: LookupHint[], signal?: AbortSignal): Prom
       );
     }
     if (toCache.length > 0) {
-      // Fire-and-forget. Cache misses on write don't affect the
-      // return value — we've already got the parsed data in-hand.
-      void bulkPutScryfallCache(toCache);
+      const write = bulkPutScryfallCache(toCache);
+      if (waitForCache) {
+        await write;
+      }
     }
   }
 
